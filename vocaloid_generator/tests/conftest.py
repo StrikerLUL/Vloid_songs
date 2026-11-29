@@ -267,6 +267,24 @@ def without_new_composition(monkeypatch):
     monkeypatch.setattr(pipeline, "COMPOSITION_EXTRAS", ())
 
 
+@pytest.fixture(autouse=True)
+def without_voice_variety(monkeypatch):
+    """Stimme je Song und Stimmfarbe (1.12.0) ändern in den Tests nichts: jeder Song singt die eingestellte Stimme mit
+    den eingestellten Reglern; test_vielfalt_1120.py holt es sich zurück."""
+    import stimmenwahl
+    monkeypatch.setattr(stimmenwahl, "ACTIVE", False)
+
+
+@pytest.fixture
+def new_1120(monkeypatch):
+    """Alle Neuerungen in den Noten an, auch die aus 1.12.0 (Melodie-Gestalt, Klangvielfalt)."""
+    import pipeline
+    import style_dna
+    monkeypatch.setattr(pipeline, "COMPOSITION_EXTRAS", pipeline.NEW_COMPOSITION + pipeline.NEW_140 + pipeline.NEW_150
+                        + pipeline.NEW_170 + ("musical_coherence",) + pipeline.NEW_1120)
+    monkeypatch.setattr(style_dna, "SOUNDS", style_dna.STYLE_SOUNDS)
+
+
 @pytest.fixture
 def new_composition(monkeypatch):
     """Alle Neuerungen aus 1.3.0 in den Noten wieder an."""

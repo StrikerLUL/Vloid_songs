@@ -38,7 +38,8 @@ def song_panel(s: SongSettings, pick: PickFn, apply_template: Callable[[SongSett
     with ui.grid(columns=2).classes("w-full gap-x-4"):
         with ui.row().classes("items-end no-wrap"):
             ui.select(list(STYLES), label="Stil").bind_value(s, "style").classes("col").mark("style") \
-                .on("update:model-value", lambda: ui.timer(0.05, lambda: favorite_voice(s), once=True))
+                .on("update:model-value", lambda: ui.timer(0.05, lambda: (favorite_voice(s), seed_notice(s)),
+                                                           once=True))
             ui.button(icon="auto_fix_high", on_click=typical).props("flat round dense").mark("typical") \
                 .tooltip("Typische Werte für diesen Stil: Tempo, Tonart, Ablauf und Lautstärken")
         ui.select(list(KEYS), label="Tonart").bind_value(s, "key")
@@ -141,6 +142,11 @@ VOICE_SWITCHES = (
                                              "gefiltertem Rauschen; das ist jetzt 6 dB leiser und dunkler statt "
                                              "eines breiten Rauschens. Ob Aufnahmen da sind, zeigt Einrichten › "
                                              "System prüfen"),
+    # 1.12.0
+    ("voice_color", "Stimmfarbe je Song", "Jeder Song verschiebt StyleShift um bis zu eins, Vibrato um etwa ±20 % und "
+                                          "den Hauch ein wenig, passend zum Stil (Ballade weicher, Rock kräftiger). "
+                                          "Deine Regler bleiben die Mitte; der Steckbrief unter dem Player sagt, "
+                                          "was der Song bekam"),
 )
 # (Einstellung, Text, von, bis, Schritt, Erklärung), 0 = aus
 VOICE_SLIDERS = (
@@ -207,6 +213,15 @@ BAND_SWITCHES = (
                                            "App würfelt Klänge, Grooves, Spielweisen und Akkordfolgen danach öfter, "
                                            "was dir gefiel, und seltener, was nicht. Ist für einen Stil keine "
                                            "Stimme gemerkt, singt die mit den meisten Daumen hoch"),
+    # 1.12.0
+    ("sound_variety", "Klangvielfalt je Song", "Jeder Song würfelt aus mehr Klangsets (vier bis sechs je Stil, mit "
+                                               "eigenem Bass), dazu Schlagzeug-Kit, Grooves und Spielweisen auch in "
+                                               "Pre-Chorus und Bridge. Mit dem echten Schlagzeug spielen Room und "
+                                               "Power aus anderen Aufnahmen als Standard und Jazz. Aus = wie 1.11"),
+    ("producer_bells", "Erkennungsklang auch für die Glocken", "Der Erkennungsklang aus deinem Produzentenstil spielt "
+                                                               "die Glocken in jedem Song (wie bis 1.11). Aus: die "
+                                                               "Glocken klingen wie der Song gewürfelt hat, der Tag "
+                                                               "behält seine vier Töne"),
 )
 
 # Melodie 1.3.0 und 1.4.0, jede Neuerung mit Schalter
@@ -253,6 +268,12 @@ MELODY_SWITCHES = (
                                              "und hat den höchsten Ton; die Bridge beginnt tief und ruhig und steigt "
                                              "zum letzten Refrain, mit weniger Tonwiederholungen. Bis 1.6 lagen bei "
                                              "Stimmen mit kleinem Umfang alle Sektionen fast gleich hoch"),
+    # 1.12.0
+    ("melody_shape", "Melodie-Gestalt je Song", "Jeder Song würfelt eine eigene Linie: der Refrain fällt, steigt, "
+                                                "wölbt sich, wellt oder bleibt oben; die Strophe erzählt, steigt oder "
+                                                "fällt. Dazu Phrasenfolge, Lage, Abstand Strophe/Refrain, "
+                                                "Sprungfreude und ein zweiter Rhythmus. Bis 1.11 hatte jeder Refrain "
+                                                "eines Stils dieselbe Kontur"),
 )
 # (Einstellung, Text, von, bis, Schritt, Erklärung): Regler der Neuerungen aus 1.3.0, 0 = aus
 MELODY_SLIDERS = (
@@ -925,6 +946,93 @@ def vst_editor(s: SongSettings) -> None:
                 .bind_visibility_from(s, "vst_sounds", backward=lambda d, p=part: p in d).mark(f"vst-forget-{part}")
 
 
+def seed_notice(s: SongSettings) -> None:
+    """1.12.0 (FIR-75): Wechsel des Stils mit festgehaltenem Seed. Der neue Song übernimmt dann Melodie-Rhythmen,
+    Akkordwürfel und Ablauf des alten; das war bis 1.11 unsichtbar (im Verlauf zehn Songs mit demselben Seed)."""
+    if s.seed is None:
+        return
+    ui.notify(f"Seed {s.seed} ist festgehalten: der Song im neuen Stil übernimmt Melodie-Rhythmen und Ablauf des "
+              "alten. Oben auf „Seed … fest“ klicken gibt ihn frei.", type="warning", multi_line=True, timeout=10000,
+              close_button="OK")
+
+
+def release_seed(s: SongSettings) -> None:
+    """Den festgehaltenen Seed freigeben: „Song erzeugen“ macht wieder jedes Mal einen neuen Song."""
+    if s.seed is None:
+        return
+    old = s.seed
+    s.seed = None
+    s.variations = {}
+    ui.notify(f"Seed {old} freigegeben: „Song erzeugen“ macht wieder jedes Mal einen neuen Song")
+
+
+NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "H")
+
+
+def _note(pitch: int) -> str:
+    return f"{NOTE_NAMES[pitch % 12]}{pitch // 12 - 1}"
+
+
+def voice_fit_text(singer: str, style: str, bpm: float) -> tuple:
+    """(Text, passt?) für die Stimmen-Übersicht: ob eine Stimme zu Stil und Tempo passt (stimmenwahl.fit)."""
+    import stimmenwahl
+    from styles import get_style
+    f = stimmenwahl.fit(singer, style, bpm)
+    if f["male"] and not f["genre"] and get_style(style).vocal_center >= stimmenwahl.HIGH_CENTER:
+        return f"zu tief für {style}", False
+    if f["genre"] and f["tempo"]:
+        return f"passt zu {style} und {bpm:g} BPM", True
+    if f["genre"]:
+        return f"passt zu {style}, Tempo außerhalb", True
+    if f["tempo"]:
+        return f"Tempo passt, {style} nicht ihr Genre", True
+    return "passt weniger", False
+
+
+def voice_overview(s: SongSettings, singers: list) -> None:
+    """1.12.0 (FIR-77): die installierten Stimmen nebeneinander: Frau oder Mann, Umfang, Wohlfühltempo, Genres und ob
+    sie zu Stil und Tempo des Songs passt. Ein Klick wählt sie."""
+    import stimmenwahl
+    box = ui.column().classes("w-full gap-1").mark("voice-overview")
+    seen = {"key": None}
+
+    def choose(name: str) -> None:
+        s.singer = name
+        draw(force=True)
+
+    def draw(force: bool = False) -> None:
+        key = (s.style, s.bpm, s.singer, tuple(singers))
+        if key == seen["key"] and not force:
+            return
+        seen["key"] = key
+        box.clear()
+        with box:
+            if not singers:
+                ui.label("Keine NEUTRINO-Stimme gefunden (Ordner model). Unter Hilfe › Einrichten lässt sich "
+                         "NEUTRINO einrichten.").classes("text-caption text-grey-5").mark("voice-overview-empty")
+                return
+            for name in singers:
+                f = stimmenwahl.fit(name, s.style, s.bpm)
+                text, good = voice_fit_text(name, s.style, s.bpm)
+                with ui.row().classes("w-full items-center flex-wrap gap-x-3 gap-y-0").mark(f"voice-row-{name}"):
+                    ui.button(name, on_click=lambda _, n=name: choose(n)) \
+                        .props("dense no-caps " + ("unelevated color=secondary" if name == s.singer else "outline")) \
+                        .classes("w-28").mark(f"voice-pick-{name}").tooltip(f"{name} singen lassen")
+                    ui.label("Mann, eine Oktave tiefer" if f["male"] else "Frau").classes("text-caption w-40")
+                    lo_hi = f["range"]
+                    ui.label(f"{_note(lo_hi[0])} bis {_note(lo_hi[1])}" if lo_hi else "Umfang unbekannt") \
+                        .classes("text-caption w-24")
+                    comfort = f["comfort"]
+                    ui.label(f"{comfort[0]} bis {comfort[1]} BPM" if comfort else "Tempo unbekannt") \
+                        .classes("text-caption w-28")
+                    ui.label(", ".join(f["genres"]) or "Genres unbekannt").classes("text-caption text-grey-5 col")
+                    ui.label(("✓ " if good else "– ") + text) \
+                        .classes("text-caption " + ("text-positive" if good else "text-grey-6")) \
+                        .mark(f"voice-fit-{name}")
+    draw()
+    ui.timer(1.0, draw)
+
+
 def favorite_voice(s: SongSettings) -> None:
     """Nach einem Wechsel des Stils: die Lieblingsstimme aus dem Stimmen-Casting wählen, wenn eine gemerkt ist."""
     import casting
@@ -1030,6 +1138,14 @@ def voice_panel(s: SongSettings, singers: list, pick: PickFn | None = None) -> t
     options = sorted(set(singers) | {s.singer})
     singer = ui.select(options, label="Stimme").bind_value(s, "singer").classes("w-full").mark("singer")
     hint("Die Stimmen aus dem Ordner model von NEUTRINO. Die Melodie passt sich ihrem Tonumfang an.")
+    ui.switch("Stimme je Song abwechseln").bind_value(s, "voice_rotation").props("dense") \
+        .mark("switch-voice_rotation") \
+        .tooltip("Jeder neue Song singt mit einer installierten Stimme, die zu Stil und Tempo passt; die hier "
+                 "gewählte zählt doppelt, die der letzten Songs seltener. Männerstimmen singen in hohen Stilen nur, "
+                 "wenn der Stil zu ihnen passt. Derselbe Seed und neu gewürfelte Teile behalten die Stimme. Aus: "
+                 "immer die gewählte Stimme")
+    with ui.expansion("Stimmen im Vergleich", icon="compare").classes("w-full").mark("voice-overview-box"):
+        voice_overview(s, sorted(set(singers)))
     duet = ui.select(duet_options(singers, s), label="Duett mit").bind_value(s, "duet_singer") \
         .classes("w-full").mark("duet")
     hint("Im Duett wechseln sich die Stimmen in den Strophen ab, die Bridge singt die zweite, im Refrain singt "

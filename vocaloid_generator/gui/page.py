@@ -217,6 +217,14 @@ def build() -> None:
         album_button = ui.button("Album", icon="nightlight", on_click=lambda: open_album()) \
             .props("outline no-caps color=white").mark("album") \
             .tooltip("Album über Nacht: viele Songs am Stück, morgens nach Note sortiert in einem eigenen Ordner")
+        # 1.12.0 (FIR-75): ein festgehaltener Seed bleibt über Stilwechsel und Neustart; bis 1.11 sah man das nur im
+        # Tab Song, und neue Songs klangen wie der alte. Klick gibt ihn frei.
+        ui.button(icon="lock", on_click=lambda: panels.release_seed(settings)) \
+            .bind_text_from(settings, "seed", backward=lambda v: f"Seed {v} fest" if v is not None else "") \
+            .bind_visibility_from(settings, "seed", backward=lambda v: v is not None) \
+            .props("outline no-caps color=amber").mark("seed-locked") \
+            .tooltip("Der Seed ist festgehalten: jeder neue Song übernimmt Melodie-Rhythmen, Akkorde und Ablauf. "
+                     "Klick gibt ihn frei, dann macht „Song erzeugen“ wieder jedes Mal einen neuen Song.")
         generate_button = ui.button("Song erzeugen", icon="auto_awesome", on_click=lambda: generate()) \
             .props("unelevated size=lg color=secondary no-caps").mark("generate")
         stop_button = ui.button("Abbrechen", icon="stop", on_click=lambda: stop()) \
@@ -250,6 +258,8 @@ def build() -> None:
                         .tooltip("Der Song bleibt, auch wenn du Mix, Gesang oder Text änderst.")
                 player = WavePlayer().classes("w-full").mark("player")
                 sung_label = ui.label().classes("text-caption text-grey-5").mark("sung-by")
+                profile_label = ui.label().classes("text-caption text-grey-4").mark("song-profile")
+                profile_label.set_visibility(False)
                 hearing_label = ui.label().classes("text-caption text-grey-5").mark("hearing-check")
                 render_label = ui.label().classes("text-caption text-warning").mark("render-warning")
                 lyrics_view = Karaoke().classes("w-full").mark("karaoke") \
@@ -411,6 +421,11 @@ def build() -> None:
                             .mark("library-favorites").tooltip("Nur Favoriten zeigen")
                         library_sort = ui.select(history.SORTS, value="neu", on_change=lambda: show_history()) \
                             .props("dense outlined").classes("w-44").mark("library-sort")
+                        # 1.12.0 (FIR-78): nach Stil und Stimme filtern
+                        library_style = ui.select({"": "alle Stile"}, value="", on_change=lambda: show_history()) \
+                            .props("dense outlined").classes("w-44").mark("library-style")
+                        library_singer = ui.select({"": "alle Stimmen"}, value="", on_change=lambda: show_history()) \
+                            .props("dense outlined").classes("w-40").mark("library-singer")
                     history_box = ui.column().classes("w-full")
                 with ui.tab_panel("Pfade"):
                     paths_status = ui.column().classes("gap-0 q-mb-md")
@@ -440,7 +455,7 @@ def build() -> None:
                 ui.notify("Erst einen Song erzeugen, dann einzelne Teile neu würfeln.", type="warning")
                 return
             current = current.with_updates(seed=result.seed, variations=result.settings.variations,
-                                           taste_snapshot=result.settings.taste_snapshot)
+                                           taste_snapshot=result.settings.taste_snapshot, **_same_voice(result))
         elif current.seed is None:
             current = current.with_updates(variations={}, melody_edits={}, melody_lengths={}, phrase_fixes={},
                                            remix_from="", remix_bpm=0)
@@ -694,7 +709,7 @@ def build() -> None:
         result = state["result"]
         if result is not None:
             current = current.with_updates(seed=result.seed, variations=result.settings.variations,
-                                           taste_snapshot=result.settings.taste_snapshot)
+                                           taste_snapshot=result.settings.taste_snapshot, **_same_voice(result))
         return current
 
     def open_duel() -> None:
@@ -1192,6 +1207,9 @@ def build() -> None:
         text, warn = media.sung_by(result)
         sung_label.set_text(text)
         sung_label.set_visibility(bool(text))
+        profile = await run.io_bound(media.profile, result)
+        profile_label.set_text(profile)
+        profile_label.set_visibility(bool(profile))
         sung_label.classes(replace="text-caption " + ("text-negative text-weight-bold" if warn else "text-grey-5"))
         text, warn = media.hearing(result)
         hearing_label.set_text(text)
@@ -1250,6 +1268,8 @@ def build() -> None:
         settings.seed = result.seed
         settings.variations = result.settings.variations
         settings.taste_snapshot = result.settings.taste_snapshot      # derselbe Song: mit demselben Geschmack
+        for name, value in _same_voice(result).items():               # 1.12.0: und mit der Stimme, die ihn sang
+            setattr(settings, name, value)
         ui.notify(f"Seed {result.seed} festgehalten: „Song erzeugen“ macht jetzt diesen Song mit deinen Änderungen")
 
     def download_mp3() -> None:
@@ -1365,12 +1385,20 @@ def build() -> None:
     def clear_history_filters() -> None:
         library_search.set_value("")
         library_favorites.set_value(False)
+        library_style.set_value("")
+        library_singer.set_value("")
         show_history()
 
     def show_history() -> None:
         every = history.entries(settings.output_dir())
+        styles, singers = history.choices(every)
+        for select, found, everything in ((library_style, styles, "alle Stile"),
+                                          (library_singer, singers, "alle Stimmen")):
+            keep = select.value if select.value in found else ""
+            select.set_options({"": everything, **{name: name for name in found}}, value=keep)
         entries = history.find(every, library_search.value or "", bool(library_favorites.value),
-                               library_sort.value or "neu")
+                               library_sort.value or "neu", style=library_style.value or "",
+                               singer=library_singer.value or "")
         history_box.clear()
         with history_box:
             if not every:
@@ -1398,7 +1426,8 @@ def build() -> None:
                         with ui.column().classes("col min-w-40 gap-0"):
                             if entry.label:
                                 ui.label(entry.label).classes("text-body2 text-weight-medium").mark("history-name")
-                            ui.label(f"{entry.created:%d.%m. %H:%M}  {describe(entry.settings)}") \
+                            sang = f" · {entry.settings.singer}" if entry.settings.singer else ""     # 1.12.0
+                            ui.label(f"{entry.created:%d.%m. %H:%M}  {describe(entry.settings)}{sang}") \
                                 .classes("text-caption text-grey-5" if entry.label else "text-body2")
                             extra = " · ".join(x for x in (entry.album and f"Album {entry.album}", entry.note) if x)
                             if extra:
@@ -1592,6 +1621,15 @@ def build() -> None:
     show_view()
     offer_resume()
     on_start()
+
+
+def _same_voice(result) -> dict:
+    """1.12.0: derselbe Song (neu gewürfelte Teile, „Richtig machen“, Seed festhalten) singt mit der Stimme, die ihn
+    gesungen hat; mit „Stimme je Song abwechseln“ ist das nicht unbedingt die in den Einstellungen gewählte."""
+    used = getattr(result, "settings", None)
+    if used is None:
+        return {}
+    return {"singer": used.singer, "support_singer": used.support_singer}
 
 
 def describe(s: SongSettings) -> str:

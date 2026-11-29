@@ -144,6 +144,12 @@ ELSEWHERE = {
     "section_registers": "test_lyric_video_170.py::test_the_chorus_sings_higher_than_the_verse_and_the_bridge_rises",
     "soft_breaths": "test_lyric_video_170.py::test_the_stand_in_breath_is_softer_and_darker",
     "dynamic_arc": "test_lyric_video_170.py::test_calm_songs_start_quiet_grow_to_the_last_chorus_and_fade",
+    # 1.12.0
+    "melody_shape": "test_vielfalt_1120.py::test_each_song_sings_its_own_melody_shape",
+    "sound_variety": "test_vielfalt_1120.py::test_with_sound_variety_room_and_power_play_from_other_recordings",
+    "producer_bells": "test_vielfalt_1120.py::test_the_producer_sound_plays_the_bells_only_with_its_switch",
+    "voice_rotation": "test_vielfalt_1120.py::test_new_songs_rotate_between_fitting_installed_voices",
+    "voice_color": "test_vielfalt_1120.py::test_each_song_colors_the_voice_a_little",
 }
 # Bedienung der App, ändert den Song nicht
 APP = ("show_karaoke", "reuse_steps", "log_file", "update_check", "setup_wizard", "done_notice", "lyric_hints",

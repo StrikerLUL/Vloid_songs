@@ -2,6 +2,65 @@
 
 Jede Version hat hier einen Abschnitt. Die App zeigt ihn einmal nach einem Update (Hilfe › Was ist neu).
 
+## 1.12.0
+
+Grundlage war Strikers Eindruck: alle Songs klingen sehr ähnlich, ähnliche Melodien, immer dieselben Instrumente und
+dieselbe Stimme. Ein neues Messskript (`scripts/vielfalt.py`) hat das bestätigt und die Ursachen gezeigt; jede
+Änderung hat einen Schalter (ab Werk an, die Glocken ab Werk aus). Mit allen Schaltern aus entstehen dieselben Noten
+wie in 1.11.0 (geprüft an 78 Songs).
+
+**Melodie**
+
+- **Melodie-Gestalt je Song** (Tab Song): Bis 1.11 hatte jeder Refrain eines Stils dieselbe Kontur (oben anfangen,
+  wellig fallen) und dieselbe Phrasenfolge, jede Strophe war ein Bogen, die Lage hing nur am Stil. Jetzt würfelt jeder
+  Song eine eigene Gestalt: der Refrain fällt, steigt, wölbt sich, wellt, springt hoch oder bleibt oben; die Strophe
+  erzählt, steigt, fällt oder wellt; dazu Phrasenfolge (AA'AB, AAA'B …), Lage (bis zwei Halbtöne), wie weit der
+  Refrain über der Strophe liegt, Sprungfreude mit einem Lieblingsintervall und ein zweiter Rhythmus. „Melodie neu
+  würfeln“ würfelt die Gestalt mit, „nur der Refrain“ nur seine Kontur.
+- Die Suche nach der besten Phrase hat wieder einen kleinen Zufall je Fassung (bis 1.8 hatte ihn die Tonwahl), und
+  „Beste Melodie suchen“ misst Umfang und Sprünge an der Gestalt des Songs statt an festen Idealwerten. Die
+  Akkordpassung bleibt das stärkste Kriterium.
+
+**Instrumente**
+
+- **Klangvielfalt je Song** (Tab Band): vier bis sechs geprüfte Klangsets je Stil statt einem oder zwei, viele mit
+  eigenem Bass (Fretless, Slap, Kontrabass, Synth-Bass). Synth-Stimmen, die ein Set nicht festlegt, würfelt der Song.
+  Dazu je Song ein Schlagzeug-Kit (Standard, Room, Power, Jazz, Besen, 808 …), Hyperpop wechselt zwischen 808 und
+  909, und alle Stile würfeln Spielweisen und Grooves, auch in Pre-Chorus und Bridge. Mit dem echten Schlagzeug
+  spielen Room und Power aus den AVL-Aufnahmen, Standard und Jazz aus dem DRS Kit: so klingt nicht jeder Song mit
+  demselben Schlagzeug.
+- **Erkennungsklang auch für die Glocken** (Tab Band, ab Werk aus): bis 1.11 spielte der Erkennungsklang aus dem
+  Produzentennamen die Glocken jedes Songs. Jetzt klingen sie, wie der Song würfelt; der Producer-Tag behält seine vier
+  Töne und spielt mit den Glocken des Songs.
+
+**Stimme**
+
+- **Stimme je Song abwechseln** (Tab Gesang und einfache Ansicht): jeder neue Song singt mit einer installierten
+  NEUTRINO-Stimme, die zu Stil und Tempo passt. Die gewählte Stimme zählt doppelt, die Stimmen der letzten Songs im
+  Verlauf seltener; Männerstimmen singen in hohen Stilen (Kawaii, Idol-Pop, Future Bass, Hyperpop) nur, wenn der Stil
+  zu ihnen passt. Derselbe Seed, neu gewürfelte Teile und Songs aus dem Verlauf behalten ihre Stimme. Eine
+  Support-Stimme anderen Geschlechts fällt für diesen Song weg.
+- **Stimmfarbe je Song** (Tab Gesang): StyleShift um bis zu eins, Vibrato um etwa ±20 % und der Hauch leicht anders,
+  passend zum Stil. Deine Regler bleiben die Mitte.
+
+**Oberfläche**
+
+- **Festgehaltener Seed sichtbar:** neben „Song erzeugen“ steht „Seed … fest“, ein Klick gibt ihn frei. Beim
+  Wechsel des Stils mit festem Seed sagt die App, dass der neue Song Melodie-Rhythmen und Ablauf übernimmt. Im Verlauf
+  waren zehn Songs in fünf Stilen mit demselben Seed entstanden.
+- **Steckbrief unter dem Player:** Stimme, Stimmfarbe, Klangset, Bass, Schlagzeug, Refrain-Groove und Melodie-Gestalt
+  des Songs.
+- **Stimmen im Vergleich** (Tab Gesang): jede installierte Stimme mit Frau/Mann, Umfang, Wohlfühltempo, Genres und ob
+  sie zu Stil und Tempo passt; ein Klick wählt sie.
+- **Verlauf nach Stil und Stimme filtern**, zusammen mit Suche und Favoriten; die Suche findet auch die Stimme.
+
+**Messung** (13 Stile × 6 Seeds, je zwei Songs desselben Stils verglichen, vorher → nachher): verschiedene
+Instrumentenklänge 17 % → 44 %, Spielweisen 10 % → 32 %, Grooves 26 % → 42 %, Kontur-Gleichlauf der Refrains
+0,33 → 0,11 (kleiner = verschiedener), Strophen 0,33 → 0,10, Lage der Strophen 0,5 → 1,8 Halbtöne Unterschied,
+Klangsets je Stil 1 bis 6 → 5 bis 6. Mit Strikers Einstellungen sangen vorher 2 Stimmen (12 von 13 Stilen MERROW),
+nachher alle 5 installierten. Kaum verändert haben sich der Rhythmus des Refrains und die Anteile von Schritten und
+Sprüngen; das ist der nächste Ansatzpunkt. Ob es besser klingt, entscheidet das Hören.
+
 ## 1.11.0
 
 Grundlage war ein Lyric-Video aus 1.10.0 (Dark Vocaloid mit dem Text „Mottenlicht“): oben stand „f“ als Titel, alle

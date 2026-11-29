@@ -393,6 +393,14 @@ class SongSettings(BaseModel):
     section_registers: bool = True     # Strophe tiefer, Refrain höher, Bridge mit eigener steigender Linie
     soft_breaths: bool = True          # der Ersatz-Atmer ohne Aufnahmen leiser und dunkler (kein breites Rauschen)
     dynamic_arc: bool = True           # ruhige Stile fangen leise an, der letzte Refrain ist am größten; Ballade klingt aus
+    # 1.12.0: mehr Abwechslung zwischen den Songs; jedes hat einen Schalter
+    melody_shape: bool = True          # jede Melodie mit eigener Gestalt: Kontur, Phrasenfolge, Lage, Sprünge (gestalt.py)
+    sound_variety: bool = True         # mehr Klangsets, Bass, Schlagzeug-Kit und Spielweisen je Song (song_character.py)
+    producer_bells: bool = False       # der Erkennungsklang des Produzenten spielt auch die Glocken jedes Songs
+    voice_rotation: bool = True        # jeder neue Song mit einer passenden installierten Stimme (stimmenwahl.py)
+    voice_color: bool = True           # Stimmfarbe je Song: StyleShift, Vibrato und Hauch leicht anders (stimmenwahl.py)
+    # die eingestellten Werte vor der Stimmfarbe und der Seed, für den sie gilt (stimmenwahl.colored); leer = ungefärbt
+    voice_color_base: dict[str, float] = Field(default_factory=dict)
 
     channels: dict[str, ChannelSettings] = Field(default_factory=_default_channels)
 

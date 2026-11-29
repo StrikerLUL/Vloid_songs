@@ -52,7 +52,9 @@ NEW_150 = ("key_words", "catchy_chorus", "chorus_lift", "jpop_idol_split", "prod
            "style_blend")
 # Neuerungen aus 1.7.0, die die Noten ändern (Platz für die Stimme, Lagen je Sektion, Lautstärke-Bogen und Schluss)
 NEW_170 = ("vocal_room", "section_registers", "dynamic_arc")
-COMPOSITION_EXTRAS = NEW_COMPOSITION + NEW_140 + NEW_150 + NEW_170 + ("musical_coherence",)
+# Neuerungen aus 1.12.0, die die Noten ändern: jede Melodie mit eigener Gestalt, mehr Klänge und Spielweisen je Song
+NEW_1120 = ("melody_shape", "sound_variety")
+COMPOSITION_EXTRAS = NEW_COMPOSITION + NEW_140 + NEW_150 + NEW_170 + ("musical_coherence",) + NEW_1120
 
 
 @dataclass
@@ -117,6 +119,8 @@ def composition_extras(settings: SongSettings) -> dict:
         found = produzent.profile(settings)
         if found:
             extras["producer"] = found
+            if settings.producer_bells:
+                extras["producer_bells"] = True
     from styles import STYLES
     if extras.pop("style_blend", False) and settings.blend_style in STYLES and settings.blend_style != settings.style:
         extras["blend"] = (settings.blend_style, settings.blend_share)
@@ -139,6 +143,18 @@ def with_taste(settings: SongSettings, seed: Optional[int] = None) -> SongSettin
     return settings.with_updates(taste_snapshot=geschmack.snapshot(settings))
 
 
+def with_voice(settings: SongSettings, seed: Optional[int] = None) -> tuple:
+    """1.12.0 (stimmenwahl.py): ein neuer Song (ohne Seed) singt mit einer passenden Stimme (voice_rotation), jeder
+    Song mit seiner Stimmfarbe (voice_color). Rückgabe: (Einstellungen, Seed); der Seed steht danach fest."""
+    import stimmenwahl
+    fresh = seed is None and settings.seed is None
+    if seed is None:
+        seed = settings.seed if settings.seed is not None else new_seed()
+    if fresh:
+        settings = stimmenwahl.rotated(settings, seed)
+    return stimmenwahl.colored(settings, seed), seed
+
+
 def song_character(tracks: dict) -> dict:
     """Was der Song gewürfelt hat (Charakter und Akkordfolgen), für die Daumen im Verlauf (geschmack.py)."""
     from dataclasses import asdict
@@ -151,6 +167,10 @@ def song_character(tracks: dict) -> dict:
         out["style"] = plan.style.name
     if tracks.get("melody_features"):
         out["melody_features"] = tracks["melody_features"]
+    if tracks.get("melody_shape") is not None:
+        out["melody_shape"] = tracks["melody_shape"].describe()          # 1.12.0: für den Steckbrief
+    if character is not None:
+        out["summary"] = character.summary()
     return out
 
 
@@ -293,6 +313,7 @@ def generate_song(settings: SongSettings, progress: Optional[ProgressFn] = None,
 
     report(0.05, "Komponiere Song...")
     settings = with_taste(settings, seed)
+    settings, seed = with_voice(settings, seed)
     tracks, seed = compose(settings, seed)
     log.info("Seed: %d (mit diesem Seed entsteht derselbe Song noch einmal)", seed)
     settings = settings.with_updates(seed=seed)

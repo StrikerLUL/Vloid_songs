@@ -190,10 +190,13 @@ def set_album(audio: str, album: str) -> None:
         log.warning("Album nicht im Verlauf gespeichert: %s", e)
 
 
-def find(entries: list, text: str = "", favorites: bool = False, sort: str = "neu") -> list:
-    """Suche in Name, Notiz, Album, Stil, Tonart, Tempo, Seed und Datum; jedes Wort muss vorkommen."""
+def find(entries: list, text: str = "", favorites: bool = False, sort: str = "neu", style: str = "",
+         singer: str = "") -> list:
+    """Suche in Name, Notiz, Album, Stil, Tonart, Tempo, Seed, Stimme und Datum; jedes Wort muss vorkommen. style und
+    singer (1.12.0): nur Songs in diesem Stil, mit dieser Stimme."""
     words = text.lower().split()
-    found = [e for e in entries if (e.favorite or not favorites) and all(w in _haystack(e) for w in words)]
+    found = [e for e in entries if (e.favorite or not favorites) and all(w in _haystack(e) for w in words)
+             and (not style or e.settings.style == style) and (not singer or e.settings.singer == singer)]
     if sort == "bewertung":
         found.sort(key=lambda e: (e.score is None, -(e.score or 0.0)))
     elif sort == "name":
@@ -201,10 +204,15 @@ def find(entries: list, text: str = "", favorites: bool = False, sort: str = "ne
     return found
 
 
+def choices(entries: list) -> tuple:
+    """(Stile, Stimmen), die im Verlauf vorkommen, sortiert: für die Filter im Tab Verlauf."""
+    return sorted({e.settings.style for e in entries}), sorted({e.settings.singer for e in entries if e.settings.singer})
+
+
 def _haystack(e: Entry) -> str:
     s = e.settings
     return " ".join([e.label, e.note, e.album, s.style, s.key, s.scale, f"{s.bpm} bpm", f"seed {s.seed}", str(s.seed),
-                     f"{e.created:%d.%m.%Y %H:%M}"]).lower()
+                     s.singer, f"{e.created:%d.%m.%Y %H:%M}"]).lower()
 
 
 def _info(audio: str) -> str:

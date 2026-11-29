@@ -178,7 +178,8 @@ def test_mixer_takes_the_kit_for_drum_tracks(kit, tmp_path):
 
 def test_switch_and_own_soundfont_decide(tmp_path):
     job = rendering._render_job(SongSettings(), str(tmp_path), "drums")
-    assert job["real_drums"] is True
+    assert job["real_drums"] == drum_kit.VARIETY_KITS      # 1.12.0: Room und Power aus den AVL-Kits
+    assert rendering._render_job(SongSettings(sound_variety=False), str(tmp_path), "drums")["real_drums"] is True
     assert rendering._render_job(SongSettings(), str(tmp_path), "perc")["real_drums"] is False
     assert rendering._render_job(SongSettings(real_drums=False), str(tmp_path), "drums")["real_drums"] is False
     own = tmp_path / "mein.sf2"

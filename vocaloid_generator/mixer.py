@@ -102,7 +102,8 @@ def midi_zu_wav(midi_pfad: str, wav_pfad: str, is_drum: bool = False, instrument
         synths.append(audio)
     elif is_drum and real_drums and not vst_pfad:
         import drum_kit
-        audio, midi.instruments = drum_kit.render(midi, SAMPLE_RATE)
+        kits = tuple(real_drums) if isinstance(real_drums, (tuple, list)) else drum_kit.ACOUSTIC_KITS
+        audio, midi.instruments = drum_kit.render(midi, SAMPLE_RATE, kits)
         if audio is not None:
             synths.append(audio)
     if amp and not vst_pfad:

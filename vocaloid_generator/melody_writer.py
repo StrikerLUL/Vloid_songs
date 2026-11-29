@@ -166,8 +166,11 @@ class _Slot:
     last: bool
 
 
-def roles_for(kind: str, n_phrases: int, registers: bool = False) -> list:
-    seq = BRIDGE_ROLES if registers and kind == "Bridge" else ROLE_SEQUENCES.get(kind, ROLE_SEQUENCES["Verse"])
+def roles_for(kind: str, n_phrases: int, registers: bool = False, shape=None) -> list:
+    """shape: die Melodie-Gestalt des Songs (gestalt.py, 1.12.0); sie kann eine eigene Phrasenfolge haben."""
+    own = shape.roles(kind) if shape is not None else None
+    seq = list(own) if own else BRIDGE_ROLES if registers and kind == "Bridge" else \
+        ROLE_SEQUENCES.get(kind, ROLE_SEQUENCES["Verse"])
     if n_phrases <= 1:
         return [seq[-1]]
     if n_phrases <= len(seq):
@@ -204,11 +207,14 @@ def _local_scale(tonic: int, mode: str, chord: Chord) -> set:
     return pcs
 
 
-def register_window(vocal_center: int, lo: int, hi: int, kind: str) -> tuple:
+def register_window(vocal_center: int, lo: int, hi: int, kind: str, offsets: Optional[dict] = None) -> tuple:
     """1.7.0 (section_registers): (Mitte, tiefster, höchster Ton) einer Sektion. Der Refrain liegt REGISTER_OFFSET
-    höher als die Strophe und hat den höchsten Ton des Songs; die anderen bleiben REGISTER_BELOW_CHORUS darunter."""
+    höher als die Strophe und hat den höchsten Ton des Songs; die anderen bleiben REGISTER_BELOW_CHORUS darunter.
+    offsets: eigene Abstände zur Mitte je Sektionsart (Melodie-Gestalt, 1.12.0), sonst REGISTER_OFFSET."""
+    own = {**REGISTER_OFFSET, **(offsets or {})}
+
     def window(which: str) -> tuple:
-        center = vocal_center + REGISTER_OFFSET.get(which, 0)
+        center = vocal_center + own.get(which, 0)
         center = max(lo + REGISTER_MARGIN[0], min(hi - REGISTER_MARGIN[1], center))
         return center, max(lo, center - 8), min(hi, center + 8)
     center, low, high = window(kind)
@@ -219,10 +225,12 @@ def register_window(vocal_center: int, lo: int, hi: int, kind: str) -> tuple:
 
 
 class SectionMelodyWriter:
-    def __init__(self, plan: SongPlan, section: Section, rng: random.Random, motifs=None, extras=()):
+    def __init__(self, plan: SongPlan, section: Section, rng: random.Random, motifs=None, extras=(), shape=None):
         """motifs: zusätzliche Rhythmen und Gesten (motifs.Motifs); None = nur die eingebauten.
-        extras: eingeschaltete Neuerungen aus 1.3.0 (pipeline.COMPOSITION_EXTRAS), z. B. "melody_pickups"."""
+        extras: eingeschaltete Neuerungen aus 1.3.0 (pipeline.COMPOSITION_EXTRAS), z. B. "melody_pickups".
+        shape: die Melodie-Gestalt des Songs (gestalt.Gestalt, 1.12.0): Kontur, Phrasenfolge, Lage, Sprünge."""
         self.plan = plan
+        self.shape = shape
         self.sec = section
         self.rng = rng
         self.extra = motifs
@@ -231,10 +239,12 @@ class SectionMelodyWriter:
         self.kind = "Rap" if section.kind == "Spoken" else section.kind if section.kind in ROLE_SEQUENCES else "Verse"
         lo, hi = plan.vocal_range
         self.registers = "section_registers" in extras
+        middle = plan.style.vocal_center + (shape.shift if shape is not None else 0)
         if self.registers:
-            self.center, self.lo, self.hi = register_window(plan.style.vocal_center, lo, hi, self.kind)
+            offsets = {"Chorus": shape.lift, "Verse": shape.verse_drop} if shape is not None else None
+            self.center, self.lo, self.hi = register_window(middle, lo, hi, self.kind, offsets)
         else:
-            center = plan.style.vocal_center + KIND_OFFSET.get(self.kind, 0)
+            center = middle + KIND_OFFSET.get(self.kind, 0)
             self.center = max(lo + 7, min(hi - 8, center))
             self.lo = max(lo, self.center - 7)
             self.hi = min(hi, self.center + 8)
@@ -258,6 +268,8 @@ class SectionMelodyWriter:
             import style_dna
             self.char = style_dna.character(plan.style.name)
         self.costs = INTERVAL_COST if self.char is None else _interval_costs(self.char)
+        if shape is not None and self.kind != "Rap":
+            self.costs = shape.costs(self.costs)
         self.avoid = ()
         if self.char is not None and self.char.avoid:
             major = (self.sec.tonic + 4) % 12 in scale_pcs(self.sec.tonic, self.sec.mode)
@@ -314,10 +326,14 @@ class SectionMelodyWriter:
             if self.char is not None and not self.waltz:
                 import style_dna
                 options += style_dna.EXTRA_RHYTHMS.get(self.char.rhythm, {}).get(count, [])
+            if self._second_rhythm():
+                import style_dna
+                options += style_dna.EXTRA_RHYTHMS.get(self.shape.rhythm, {}).get(count, [])
             first = self.motifs.get((count, 0))
             if variant and first in options and len(set(options)) > 1:
                 options = [o for o in options if o != first]
-            motif = self.rng.choice(options) if self.char is None else self._styled_choice(options)
+            motif = self.rng.choice(options) if self.char is None and not self._second_rhythm() \
+                else self._styled_choice(options)
         else:
             eighths = set(range(0, self.bar_steps, 2))
             extra = [s for s in (3, 11, 7, 15, 1, 9, 5, 13) if s < self.bar_steps][:count - len(eighths)]
@@ -325,12 +341,28 @@ class SectionMelodyWriter:
         self.motifs[key] = motif
         return motif
 
+    def _second_rhythm(self) -> bool:
+        """1.12.0: die Gestalt des Songs bringt einen zweiten Rhythmus mit (nur im 4/4-Takt, nicht im Rap)."""
+        return self.shape is not None and not self.waltz and self.kind != "Rap"
+
     def _styled_choice(self, options: list) -> tuple:
-        """Ein Rhythmus, gewichtet nach dem Rhythmus des Stils (style_dna.rhythm_fit)."""
+        """Ein Rhythmus, gewichtet nach dem Rhythmus des Stils (style_dna.rhythm_fit) und dem zweiten Rhythmus der
+        Melodie-Gestalt."""
+        import gestalt
         import style_dna
-        weights = [math.exp(self.char.rhythm_pull * style_dna.rhythm_fit(o, self.char.rhythm, self.bar_steps))
-                   for o in options]
-        return self.rng.choices(options, weights)[0]
+
+        def pull(o) -> float:
+            value = self.char.rhythm_pull * style_dna.rhythm_fit(o, self.char.rhythm, self.bar_steps) \
+                if self.char is not None else 0.0
+            if self._second_rhythm():
+                value += gestalt.SECOND_PULL * style_dna.rhythm_fit(o, self.shape.rhythm, self.bar_steps)
+            return value
+        return self.rng.choices(options, [math.exp(pull(o)) for o in options])[0]
+
+    def contour(self, role: str):
+        """Die Kontur einer Rolle: aus der Melodie-Gestalt des Songs, sonst aus CONTOURS."""
+        own = self.shape.contour(self.kind, role) if self.shape is not None else None
+        return own or CONTOURS.get(role, CONTOURS["A"])
 
     def _end_rhythm(self, count: int, role: str) -> tuple:
         key = ("end", role, count)
@@ -474,7 +506,7 @@ class SectionMelodyWriter:
         accents += [0] * (len(slots) - len(accents))
         special = [str(w) in SPECIAL_MORAE for w in (words or [])] + [False] * len(slots)
         total = max(slots[-1].step + slots[-1].dur, 1)
-        contour = CONTOURS.get(role, CONTOURS["A"])
+        contour = self.contour(role)
         out, history, prev_move = [], [], 0
         ref_by_step = {s.step: p for s, p in reference} if reference else {}
         gesture = self._gesture_offsets(slots, role)
@@ -538,7 +570,7 @@ class SectionMelodyWriter:
     # ── Ganze Sektion ────────────────────────────────────────────────────────────
     def write(self, syllables: list) -> list:
         pb, chunks = self.allocate(syllables)
-        roles = roles_for(self.kind, len(chunks), self.registers)
+        roles = roles_for(self.kind, len(chunks), self.registers, self.shape)
         notes, prev = [], None
         written = {}
         for ph, (chunk, role) in enumerate(zip(chunks, roles)):
@@ -813,7 +845,8 @@ def _scale_shift(scale: list, pitch: int, steps: int) -> Optional[int]:
 
 # ── Ganzer Song ──────────────────────────────────────────────────────────────────
 def write_vocal_melody(plan: SongPlan, lyrics: dict, rng: random.Random, rerolls: Optional[dict] = None,
-                       imported: Optional[dict] = None, motifs=None, singable: bool = False, extras=()) -> list:
+                       imported: Optional[dict] = None, motifs=None, singable: bool = False, extras=(),
+                       shape=None) -> list:
     """
     Melodie für alle Sektionen mit Gesang. Jede Sektionsart wird einmal komponiert; spätere Vorkommen
     singen dieselbe Melodie (im Schlussrefrain höher, wenn der Song die Tonart wechselt). Hat ein späteres Vorkommen
@@ -824,6 +857,7 @@ def write_vocal_melody(plan: SongPlan, lyrics: dict, rng: random.Random, rerolls
     singable: die komponierten Töne danach auf Singbarkeit prüfen (make_singable).
     extras: eingeschaltete Neuerungen aus 1.3.0; "best_melody" schreibt jede Sektionsart mehrmals und nimmt die
     Fassung mit den meisten Punkten (melody_score.py).
+    shape: die Melodie-Gestalt des Songs (gestalt.choose, 1.12.0); None = wie bis 1.11.
     """
     if "musical_coherence" in extras:
         extras = dict(extras) if isinstance(extras, dict) else dict.fromkeys(extras, True)
@@ -844,9 +878,9 @@ def write_vocal_melody(plan: SongPlan, lyrics: dict, rng: random.Random, rerolls
                 words = lyrics.get(sec.kind, [])
                 if "best_melody" in extras and sec.kind not in ("Rap", "Spoken"):
                     before = [n for kind, (_, ns) in written.items() if kind in ("Verse", "PreChorus") for n in ns]
-                    sec_notes = _best_of(plan, sec, kind_rng, motifs, words, extras, before)
+                    sec_notes = _best_of(plan, sec, kind_rng, motifs, words, extras, before, shape)
                 else:
-                    sec_notes = SectionMelodyWriter(plan, sec, kind_rng, motifs, extras).write(words)
+                    sec_notes = SectionMelodyWriter(plan, sec, kind_rng, motifs, extras, shape).write(words)
                     if "musical_coherence" in extras:
                         sec_notes = _finish_section(plan, sec_notes, extras)
                 if sec.kind in ("Rap", "Spoken"):
@@ -881,12 +915,14 @@ def write_vocal_melody(plan: SongPlan, lyrics: dict, rng: random.Random, rerolls
     return notes
 
 
-def _best_of(plan: SongPlan, sec: Section, rng: random.Random, motifs, words: list, extras, before: list) -> list:
+def _best_of(plan: SongPlan, sec: Section, rng: random.Random, motifs, words: list, extras, before: list,
+             shape=None) -> list:
     """M1: die Sektion melody_score.CANDIDATES-mal schreiben, die Fassung mit den meisten Punkten gewinnt.
-    before: Töne der Strophe und des Pre-Chorus, über die der Refrain hinausgehen soll."""
+    before: Töne der Strophe und des Pre-Chorus, über die der Refrain hinausgehen soll. shape: die Melodie-Gestalt;
+    mit ihr misst die Bewertung Umfang und Sprünge an der Gestalt statt an festen Idealwerten (1.12.0)."""
     import melody_score
     base = rng.getrandbits(64)
-    candidates = [SectionMelodyWriter(plan, sec, random.Random(f"{base}:{i}"), motifs, extras).write(words)
+    candidates = [SectionMelodyWriter(plan, sec, random.Random(f"{base}:{i}"), motifs, extras, shape).write(words)
                   for i in range(melody_score.CANDIDATES)]
     coherent = "musical_coherence" in extras
     if coherent:
@@ -895,6 +931,8 @@ def _best_of(plan: SongPlan, sec: Section, rng: random.Random, motifs, words: li
     if "melody_character" in extras:
         import style_dna
         targets = style_dna.character(plan.style.name).score or None
+    if shape is not None:
+        targets = shape.score_targets(targets)
     args = (candidates, sec.kind, before, plan.vocal_range[1], sec.bar_beats, targets, tuple(extras))
     context = {"plan": plan, "taste": extras.get("taste") if isinstance(extras, dict) else None} if coherent else {}
     best, points, mean = melody_score.pick(*args, **context)

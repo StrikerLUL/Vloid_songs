@@ -138,9 +138,15 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
     if extras.get("tension"):
         log.info("Spannungskurve: %s", spannung.describe(tension))
     real = m.plan(plan)          # Sektionen und Akkorde an ihren Plätzen im Takt
+    shape = None
+    if "melody_shape" in extras:                 # 1.12.0: jede Melodie mit eigener Gestalt (gestalt.py)
+        import gestalt
+        again = {key.partition(":")[2]: n for key, n in dice.variations.items() if key.startswith("melody:")}
+        shape = gestalt.choose(profile.name, dice.label("melody"), again)
+        log.info("Melodie-Gestalt: %s", shape.describe())
     melody = write_vocal_melody(real if m.native else plan, sung, dice.part("melody"),
                                 rerolls=dice.rerolled_kinds("melody"), imported=imported_melody, motifs=motifs,
-                                singable=singable, extras=extras)
+                                singable=singable, extras=extras, shape=shape)
     _apply_edits(melody, melody_edits or {}, melody_lengths or {})
     band, character = _styled_band(band, extras, dice, producer)
     for done in {id(plan): plan, id(real): real}.values():   # ab hier spielt die Band (im Remix ein anderer Stil)
@@ -283,6 +289,7 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
     tracks["silben"] = syllables
     tracks["plan"] = real
     tracks["character"] = character          # 1.5.0: der Verlauf merkt ihn sich für die Daumen (geschmack.py)
+    tracks["melody_shape"] = shape           # 1.12.0: für den Steckbrief des Songs
     tracks["musical_report"] = musical_report
     if "musical_coherence" in extras:
         from musicality import melody_features
@@ -312,10 +319,12 @@ def _styled_band(band, extras: dict, dice: "Dice", producer=None) -> tuple:
         import song_character
         character = song_character.choose(band.name, dice.label("character"), split="jpop_idol_split" in extras,
                                           taste=extras.get("taste"), arc="dynamic_arc" in extras,
-                                          coherent="musical_coherence" in extras)
+                                          coherent="musical_coherence" in extras, variety="sound_variety" in extras)
         band = song_character.apply(band, character)
         log.info("Charakter: %s", character.describe())
-    if producer and producer.sound:
+    # 1.12.0: mit „Klangvielfalt je Song“ spielen die Glocken den Klang des Songs; der Erkennungsklang des Produzenten
+    # gilt für sie nur noch mit dem Schalter producer_bells (der Tag behält seine vier Töne)
+    if producer and producer.sound and ("producer_bells" in extras or "sound_variety" not in extras):
         band = changed(band, programs={**band.programs, "bells": producer.sound})
     if extras.get("blend"):
         name, share = extras["blend"]

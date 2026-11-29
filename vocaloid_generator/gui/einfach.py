@@ -40,7 +40,7 @@ def run_kind(settings: SongSettings, quality: str) -> str:
 def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Callable, on_duel: Callable,
                  on_build_text: Callable, on_hooks: Callable = None) -> Callable[[], None]:
     """Baut die einfache Ansicht; Rückgabe: refresh() für Stimmen, Länge und Zeitschätzung."""
-    from gui.panels import favorite_voice, hint
+    from gui.panels import favorite_voice, hint, seed_notice
 
     def style_changed() -> None:
         from preset_manager import preset_settings
@@ -50,6 +50,7 @@ def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Call
             for ch, data in new.channels.items():
                 s.channels[ch].volume, s.channels[ch].pan = data.volume, data.pan
         favorite_voice(s)
+        seed_notice(s)
         refresh()
 
     def length_changed(value) -> None:
@@ -72,6 +73,9 @@ def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Call
                          "Fills und Becken, alle spielen mit")
             ui.label("wild").classes("text-caption text-grey-5")
         voice = ui.select([s.singer], label="Stimme").bind_value(s, "singer").classes("w-full").mark("simple-singer")
+        ui.switch("Stimme je Song abwechseln").bind_value(s, "voice_rotation").props("dense") \
+            .mark("simple-voice-rotation") \
+            .tooltip("Jeder neue Song singt mit einer passenden installierten Stimme; die gewählte kommt am öftesten")
         with ui.row().classes("w-full items-center flex-wrap gap-3"):
             ui.label("Länge").classes("w-24")
             length = ui.toggle(list(labels.STRUCTURES), value=length_of(s.active_sections) or None,

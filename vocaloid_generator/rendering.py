@@ -66,7 +66,8 @@ def _render_instruments(settings: SongSettings, tracks: dict, out: str, report: 
             log.info("%s", drum_kit.status())
             extra = extra + [drum_kit.SFZ_NAME, str(os.path.getmtime(drum_kit.path()))]
     active = [inst for inst in INSTRUMENTS if settings.channels[inst].enabled and tracks.get(inst)]
-    jobs = {inst: _render_job(settings, out, inst, tracks.get("voices")) for inst in active}
+    machine = getattr(tracks.get("character"), "machine", "")       # 1.12.0: Drum-Machine des Songs
+    jobs = {inst: _render_job(settings, out, inst, tracks.get("voices"), machine) for inst in active}
     keys = {inst: _render_key(jobs[inst], extra) for inst in active}
     kept = [inst for inst in active if _rendered_before(jobs[inst]["wav_pfad"], keys[inst])]
     for inst in INSTRUMENTS:
@@ -148,9 +149,11 @@ def _remember_render(wav: str, key: str) -> None:
         log.debug("Fingerabdruck für %s nicht gespeichert: %s", wav, e)
 
 
-def _render_job(settings: SongSettings, out: str, inst: str, song_voices: Optional[dict] = None) -> dict:
+def _render_job(settings: SongSettings, out: str, inst: str, song_voices: Optional[dict] = None,
+                machine: str = "") -> dict:
     """Die Angaben für mixer.midi_zu_wav: welche Klänge diese Spur spielen. song_voices: die eigenen Synth-Stimmen
-    des Songs (tracks["voices"], song_character.py); None = die des Stils."""
+    des Songs (tracks["voices"], song_character.py); None = die des Stils. machine: die Drum-Machine des Songs
+    (song_character, 1.12.0), leer = die des Stils."""
     from styles import get_style
     voices = (song_voices if song_voices is not None else get_style(settings.style).voices).get(inst)
     vst, state = _vst_for(settings, inst)
@@ -163,11 +166,11 @@ def _render_job(settings: SongSettings, out: str, inst: str, song_voices: Option
         soundfont_pfad=settings.soundfont_file(),
         voices=None if settings.draft else voices,     # eigene Synths brauchen Zeit
         library=settings.sound_library and not settings.own_soundfont(),
-        drum_machine=_drum_machine(settings) if inst == "drums" else None,
+        drum_machine=_drum_machine(settings, machine) if inst == "drums" else None,
         amp=settings.guitar_amp,
         cabinet_ir=settings.cabinet_ir,
         samples=_samples(settings),
-        real_drums=settings.real_drums and not settings.own_soundfont() and inst == "drums",
+        real_drums=_real_drums(settings) if inst == "drums" else False,
         band=_band(settings),
         surge=_surge(settings, voices),
         amp_models=_amp_models(settings),
@@ -216,12 +219,26 @@ def _vst_for(settings: SongSettings, inst: str) -> tuple:
     return None, ""
 
 
-def _drum_machine(settings: SongSettings) -> Optional[str]:
-    """ "808" oder "909", wenn das Schlagzeug aus der Drum-Machine kommt: so gewählt oder vom Stil vorgegeben."""
+def _drum_machine(settings: SongSettings, machine: str = "") -> Optional[str]:
+    """ "808" oder "909", wenn das Schlagzeug aus der Drum-Machine kommt: so gewählt, vom Song gewürfelt (machine,
+    nur in Stilen mit Drum-Machine) oder vom Stil vorgegeben."""
     from styles import get_style
     chosen = settings.channels["drums"].style
     if chosen in ("808", "909"):
         return chosen
     if chosen == "soundfont":
         return None
-    return get_style(settings.style).drum_machine or None
+    own = get_style(settings.style).drum_machine
+    return (machine if own and machine in ("808", "909") else own) or None
+
+
+def _real_drums(settings: SongSettings):
+    """Ob akustische Kits aus dem DRS Kit spielen: False, True (alle) oder die Kits, die es spielt. Mit „Klangvielfalt
+    je Song“ (1.12.0) nur Standard und Jazz; Room und Power spielen dann aus den AVL-Kits (sound_library.KITS), so
+    klingt nicht jeder Song mit demselben Schlagzeug."""
+    if not settings.real_drums or settings.own_soundfont():
+        return False
+    if settings.sound_variety:
+        import drum_kit
+        return drum_kit.VARIETY_KITS
+    return True

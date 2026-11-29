@@ -179,7 +179,14 @@ def phrase_path(writer, slots, phrase_start, role, previous, reference, words) -
     from melody_writer import CONTOURS, STEPS_PER_BEAT, accent_moves
     total = max(slots[-1].step + slots[-1].dur, 1)
     offsets = writer._gesture_offsets(slots, role)
-    contour = CONTOURS.get(role, CONTOURS["A"])
+    contour = writer.contour(role) if hasattr(writer, "contour") else CONTOURS.get(role, CONTOURS["A"])
+    # 1.12.0 (Melodie-Gestalt): ein kleiner Zufall je Kandidat, sonst landen alle Fassungen von „Beste Melodie“ bei
+    # gleichem Rhythmus auf denselben Tönen (bis 1.8 tat das der Zufall in melody_writer._choose)
+    shape = getattr(writer, "shape", None)
+    noise = 0.0
+    if shape is not None:
+        import gestalt
+        noise = gestalt.NOISE
     accents = accent_moves(words or []) + [0] * len(slots)
     refs = {s.step: p for s, p in reference} if reference else {}
     end_chord = writer._chord_at_step(phrase_start, slots[-1].step)
@@ -220,6 +227,8 @@ def phrase_path(writer, slots, phrase_start, role, previous, reference, words) -
                     value += max(0, min(abs(pitch - g) for g in goals) - 2 * remaining) * 0.7
                 if pitch % 12 not in chord.pcs:
                     value += 0.15
+                if noise:
+                    value += writer.rng.random() * noise
                 expanded.append((cost + value, path + [pitch], pitch, delta))
         # Verschiedene Endzustände erhalten, damit die Suche nicht zwölf Kopien desselben Pfads behält.
         unique = {}

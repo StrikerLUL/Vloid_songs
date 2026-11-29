@@ -102,6 +102,107 @@ SPLIT = {
                                   "Chorus": {"guitar": ["power_chords"]}}},
     "Idol-Pop": {"programs": {"brass": [62, 63]}, "patterns": {"Chorus": {"bass": ["octaves"]}}},
 }
+# 1.12.0 (sound_variety): mehr, was jeder Song würfelt. Bis 1.11 waren Bass-Klang und Schlagzeug-Kit je Stil fest, drei
+# Stile würfelten gar keine Spielweisen, und alle anderen nur Bass, Klavier und Gitarre in Strophe und Refrain.
+# Klänge (General MIDI) je Instrument, zusätzlich zu PROGRAMS; der Bass ist neu
+MORE_PROGRAMS = {
+    "J-Pop Energy": {"bass": [33, 34, 38], "strings": [48, 49]},
+    "Dark Vocaloid": {"bass": [34, 33, 38]},
+    "Kawaii Chiptune": {"bass": [38, 39], "strings": [50, 48]},
+    "Rock": {"bass": [34, 33, 35], "piano": [0, 18, 4]},
+    "Ballade": {"bass": [33, 35, 32]},
+    "City Pop": {"bass": [33, 36, 35]},
+    "Future Bass": {"strings": [49, 48]},
+    "Drum and Bass": {"strings": [49, 48]},
+    "Lo-Fi": {"bass": [33, 32, 35]},
+    "Idol-Pop": {"bass": [33, 38, 36]},
+    "Wafuu-Rock": {"bass": [34, 33], "guitar": [30, 29]},
+    "Electro-Swing": {"bass": [32, 33], "piano": [0, 3, 4]},
+    "Hyperpop": {"strings": [50, 48]},
+}
+# Schlagzeug-Kits (Preset in Bank 128) je Stil: 0 Standard, 8 Room, 16 Power, 24 Electronic, 25 TR-808, 32 Jazz,
+# 40 Brush. Mit dem echten Schlagzeug spielt das DRS Kit Standard und Jazz, Room und Power die AVL-Kits (drum_kit.py)
+KITS = {
+    "J-Pop Energy": [0, 16, 8], "Dark Vocaloid": [16, 0, 8], "Kawaii Chiptune": [25, 24, 0], "Rock": [16, 8, 0],
+    "Ballade": [8, 0, 40, 32], "City Pop": [0, 8, 32], "Drum and Bass": [8, 0, 24], "Lo-Fi": [0, 32, 40, 8],
+    "Idol-Pop": [0, 8, 24], "Wafuu-Rock": [16, 8, 0], "Electro-Swing": [0, 32, 8],
+}
+# Drum-Machine je Stil (nur Stile, die schon eine spielen)
+MACHINES = {"Hyperpop": ["808", "909"]}
+# Spielweisen je Sektion, zusätzlich zu PATTERNS (nur, wo der Stil das Instrument dort schon spielt)
+MORE_PATTERNS = {
+    "J-Pop Energy": {"PreChorus": {"bass": ["driving", "octaves", "sync"], "piano": ["stabs", "eighths", "arpeggio16"],
+                                   "strings": ["legato", "staccato", "build"]},
+                     "Chorus": {"bells": ["sparkle", "sparkle16", "accents"],
+                                "perc": ["claps", "tambourine", "claps+shaker"]},
+                     "Bridge": {"piano": ["arpeggio", "ballad_arp", "chords"], "strings": ["legato", "pizzicato"],
+                                "bells": ["music_box", "accents"]}},
+    "Dark Vocaloid": {"Verse": {"guitar": ["riff"]},
+                      "PreChorus": {"strings": ["staccato", "pizzicato", "build"], "piano": ["stabs", "arpeggio16"]},
+                      "Chorus": {"strings": ["legato", "staccato"], "guitar": ["power_chords", "strummed"]},
+                      "Bridge": {"piano": ["arpeggio", "ballad_arp"], "bells": ["music_box", "accents"]}},
+    "Kawaii Chiptune": {"PreChorus": {"piano": ["stabs", "eighths"], "bass": ["sub_pulse", "octaves"]},
+                        "Chorus": {"bells": ["sparkle16", "sparkle", "accents"], "brass": ["stabs", "accents"]},
+                        "Bridge": {"piano": ["arpeggio", "chords"], "bass": ["root", "sub_pulse"]}},
+    "Rock": {"PreChorus": {"bass": ["driving", "octaves"], "guitar": ["strummed", "power_chords", "palm_mute"]},
+             "Bridge": {"guitar": ["chill_riff", "strummed", "riff"], "bass": ["root", "sync"]}},
+    "Ballade": {"Verse": {"bass": ["root", "lazy"]},
+                "PreChorus": {"piano": ["ballad_arp", "arpeggio", "chords"],
+                              "strings": ["legato+harp", "legato", "pizzicato"]},
+                "Chorus": {"strings": ["legato", "legato+harp"], "bells": ["accents", "music_box"],
+                           "guitar": ["chill_riff", "strummed"]},
+                "Bridge": {"piano": ["ballad_arp", "chords"],
+                           "strings": ["legato+harp+timpani", "legato+timpani", "legato"]}},
+    "City Pop": {"Verse": {"piano": ["jazz_ch", "stabs", "chords"]},
+                 "PreChorus": {"bass": ["sync", "octaves"], "strings": ["legato", "pizzicato"]},
+                 "Chorus": {"piano": ["jazz_ch", "stabs", "eighths"], "brass": ["stabs", "accents"],
+                            "perc": ["congas", "shaker", "tambourine"]},
+                 "Bridge": {"bass": ["lazy", "root", "walking"], "piano": ["jazz_ch", "ballad_arp"]}},
+    "Future Bass": {"PreChorus": {"bass": ["root", "sync"], "strings": ["build", "legato"]},
+                    "Chorus": {"bells": ["sparkle", "sparkle16", "accents"], "perc": ["claps", "claps+shaker"]},
+                    "Bridge": {"piano": ["chords", "arpeggio", "ballad_arp"], "bells": ["music_box", "accents"]}},
+    "Drum and Bass": {"Verse": {"bass": ["rolling", "sync", "root"]},
+                      "PreChorus": {"piano": ["arpeggio16", "arpeggio"], "strings": ["legato", "build"]},
+                      "Chorus": {"bass": ["rolling", "octaves"], "piano": ["stabs", "chords", "arpeggio16"],
+                                 "strings": ["legato", "staccato"]},
+                      "Bridge": {"piano": ["arpeggio", "ballad_arp", "jazz_ch"]}},
+    "Lo-Fi": {"PreChorus": {"bass": ["lazy", "root"]},
+              "Chorus": {"bass": ["lazy", "root", "walking"], "piano": ["jazz_ch", "ballad_arp", "chords"],
+                         "guitar": ["chill_riff", "cutting"], "bells": ["accents", "music_box"]},
+              "Bridge": {"piano": ["ballad_arp", "jazz_ch"]}},
+    "Idol-Pop": {"PreChorus": {"bass": ["driving", "octaves"], "piano": ["eighths", "stabs"],
+                               "strings": ["build", "legato"]},
+                 "Chorus": {"perc": ["claps+tambourine", "claps", "tambourine"], "bells": ["sparkle", "sparkle16"]},
+                 "Bridge": {"piano": ["arpeggio", "chords"], "strings": ["legato", "pizzicato"]}},
+    "Wafuu-Rock": {"Verse": {"bass": ["sync", "driving"], "guitar": ["palm_mute", "riff", "chill_riff"],
+                             "piano": ["arpeggio", "arpeggio16"]},
+                   "PreChorus": {"strings": ["staccato", "pizzicato", "legato"], "guitar": ["strummed", "power_chords"]},
+                   "Chorus": {"bass": ["driving", "octaves"], "guitar": ["power_chords", "strummed"],
+                              "piano": ["arpeggio16", "arpeggio"]},
+                   "Bridge": {"piano": ["ballad_arp", "arpeggio"]}},
+    "Electro-Swing": {"Verse": {"piano": ["stabs", "jazz_ch", "eighths"], "guitar": ["cutting", "chill_riff"]},
+                      "PreChorus": {"strings": ["pizzicato", "staccato"], "brass": ["stabs", "accents"]},
+                      "Chorus": {"piano": ["stabs", "eighths", "jazz_ch"], "brass": ["stabs", "accents", "horns"],
+                                 "perc": ["claps", "tambourine"]},
+                      "Bridge": {"strings": ["pizzicato", "legato"], "piano": ["jazz_ch", "stabs"]}},
+    "Hyperpop": {"Verse": {"bass": ["sub_pulse", "octaves", "wobble"], "piano": ["stabs", "eighths"]},
+                 "PreChorus": {"bass": ["sub_pulse", "octaves"], "bells": ["sparkle16", "accents"]},
+                 "Chorus": {"bass": ["wobble", "octaves"], "guitar": ["power_chords", "strummed"],
+                            "bells": ["sparkle16", "sparkle"]},
+                 "Bridge": {"piano": ["chords", "arpeggio"]}},
+}
+# Grooves je Sektion, zusätzlich zu GROOVES
+MORE_GROOVES = {
+    "J-Pop Energy": {"PreChorus": ["pop_pre", "rock_verse", "tom_verse"], "Bridge": ["halftime", "pop_verse"]},
+    "Dark Vocaloid": {"PreChorus": ["pop_pre", "tom_verse", "rock_verse"], "Bridge": ["halftime", "tom_verse"]},
+    "Kawaii Chiptune": {"PreChorus": ["build", "idol_verse", "edm_verse"]},
+    "Rock": {"PreChorus": ["pop_pre", "tom_verse"], "Bridge": ["halftime", "tom_verse"]},
+    "City Pop": {"PreChorus": ["citypop", "disco"], "Bridge": ["halftime", "citypop"]},
+    "Idol-Pop": {"PreChorus": ["pop_pre", "idol_verse"], "Bridge": ["halftime", "idol_verse"]},
+    "Wafuu-Rock": {"PreChorus": ["tom_verse", "pop_pre"], "Bridge": ["halftime", "tom_verse"]},
+    "Electro-Swing": {"Bridge": ["swing_verse", "halftime"]},
+    "Hyperpop": {"PreChorus": ["hyper_verse", "build"]},
+}
 # Wie das Intro beginnt und wie der Song endet, mit Gewichten je Stil
 INTROS = ("full", "quiet", "drums", "hook")
 ENDINGS = ("ring", "stop", "fade")
@@ -122,10 +223,15 @@ SOUND_NAMES = {0: "Flügel", 1: "helles Klavier", 2: "E-Flügel", 4: "Rhodes", 5
                42: "Cello", 48: "Streicher", 49: "weiche Streicher", 56: "Trompete", 61: "Bläsersatz",
                62: "Synth-Bläser", 65: "Altsax", 66: "Tenorsax", 68: "Oboe", 71: "Klarinette", 73: "Flöte",
                81: "Saw-Lead", 89: "warme Fläche", 3: "Honky-Tonk-Klavier", 10: "Spieluhr", 46: "Harfe",
-               59: "gedämpfte Trompete", 63: "Synth-Bläser 2", 77: "Shakuhachi", 106: "Shamisen", 107: "Koto", 108: "Kalimba"}
+               59: "gedämpfte Trompete", 63: "Synth-Bläser 2", 77: "Shakuhachi", 106: "Shamisen", 107: "Koto", 108: "Kalimba",
+               18: "Rock-Orgel", 32: "Kontrabass", 33: "Fingerbass", 34: "Plektrumbass", 35: "Fretless-Bass",
+               36: "Slap-Bass", 38: "Synth-Bass", 39: "Synth-Bass 2", 50: "Synth-Streicher", 12: "Marimba"}
+KIT_NAMES = {0: "Standard-Kit", 8: "Room-Kit", 16: "Power-Kit", 24: "Elektro-Kit", 25: "TR-808", 32: "Jazz-Kit",
+             40: "Besen-Kit"}
 PART_NAMES = {"piano": "Klavier", "guitar": "Gitarre", "melody": "Lead", "bells": "Glocken", "counter": "Gegenstimme",
-              "brass": "Bläser", "strings": "Streicher", "synth": "Synth", "bass": "Bass"}
-SECTION_NAMES = {"Verse": "Strophe", "Chorus": "Refrain"}
+              "brass": "Bläser", "strings": "Streicher", "synth": "Synth", "bass": "Bass", "perc": "Percussion",
+              "choir": "Chor"}
+SECTION_NAMES = {"Verse": "Strophe", "Chorus": "Refrain", "PreChorus": "Pre-Chorus", "Bridge": "Bridge"}
 FADE_TO = 0.35            # so leise (Anteil der Anschlagstärke) spielt die Band am Ende eines leiser werdenden Outros
 STOP_BEATS = 0.6          # so lange klingt der Schlussakkord bei einem harten Stopp
 
@@ -139,6 +245,8 @@ class Character:
     intro: str = "full"
     ending: str = "ring"
     palette: str = ""
+    kit: int = -1                  # 1.12.0: Schlagzeug-Kit des Songs, -1 = das des Stils
+    machine: str = ""              # 1.12.0: Drum-Machine des Songs, leer = die des Stils
 
     def describe(self) -> str:
         def part(inst: str) -> str:
@@ -153,14 +261,33 @@ class Character:
         bits += [f"Groove {section(sec)} {groove}" for sec, groove in sorted(self.grooves.items())]
         bits += [f"{part(inst)} {section(sec)} {pattern}" for sec, insts in sorted(self.patterns.items())
                  for inst, pattern in sorted(insts.items())]
+        if self.kit >= 0:
+            bits.append(f"Schlagzeug {KIT_NAMES.get(self.kit, f'Kit {self.kit}')}")
+        if self.machine:
+            bits.append(f"Drum-Machine {self.machine}")
         bits += [f"Intro {INTRO_NAMES[self.intro]}", f"Schluss {ENDING_NAMES[self.ending]}"]
         return ", ".join(bits)
 
+    def summary(self) -> str:
+        """Kurz für den Steckbrief (1.12.0): Klangset, Bass, Schlagzeug, Grooves."""
+        bits = [f"Klangset {self.palette}"] if self.palette else []
+        if "bass" in self.programs:
+            bits.append(SOUND_NAMES.get(self.programs["bass"], f"Bass {self.programs['bass']}"))
+        if self.kit >= 0:
+            bits.append(KIT_NAMES.get(self.kit, f"Kit {self.kit}"))
+        if self.machine:
+            bits.append(f"Drum-Machine {self.machine}")
+        if self.grooves.get("Chorus"):
+            bits.append(f"Refrain-Groove {self.grooves['Chorus']}")
+        return ", ".join(bits)
 
-def choose(style: str, seed: str, split: bool = False, taste=None, arc: bool = False, coherent: bool = False) -> Character:
+
+def choose(style: str, seed: str, split: bool = False, taste=None, arc: bool = False, coherent: bool = False,
+           variety: bool = False) -> Character:
     """Der Charakter eines Songs in diesem Stil; derselbe Seed gibt denselben Charakter. split: J-Pop Energy und
     Idol-Pop getrennt (SPLIT). taste: der Geschmack aus den Daumen im Verlauf (geschmack.Taste, 1.5.0); was dir
-    gefiel, kommt öfter."""
+    gefiel, kommt öfter. variety (1.12.0): dazu Bass, Kit, mehr Spielweisen und Grooves und die weiteren Klangsets;
+    die Synth-Stimmen, die ein Klangset nicht festlegt, bleiben beim Würfel des Songs."""
     from geschmack import pick
     rng = random.Random(f"{seed}:{style}")
     own = SPLIT.get(style, {}) if split else {}
@@ -177,14 +304,34 @@ def choose(style: str, seed: str, split: bool = False, taste=None, arc: bool = F
     intro = rng.choices(INTROS, _tasted(INTRO_WEIGHTS.get(style, DEFAULT_INTRO), INTROS, "intro", taste))[0]
     weights = (ARC_ENDING_WEIGHTS if arc and style in ARC_ENDING_WEIGHTS else ENDING_WEIGHTS).get(style, DEFAULT_ENDING)
     ending = rng.choices(ENDINGS, _tasted(weights, ENDINGS, "ending", taste))[0]
+    kit, machine = -1, ""
+    if variety:
+        more = random.Random(f"{seed}:{style}:vielfalt")
+        for inst, pool in sorted(MORE_PROGRAMS.get(style, {}).items()):
+            programs[inst] = pick(more, pool, taste, lambda p, i=inst: ("program", i, p))
+        for sec, insts in sorted(MORE_PATTERNS.get(style, {}).items()):
+            for inst, pool in sorted(insts.items()):
+                pool = list(dict.fromkeys(PATTERNS.get(style, {}).get(sec, {}).get(inst, []) + pool))
+                patterns.setdefault(sec, {})[inst] = pick(more, pool, taste, lambda p, s=sec, i=inst: ("pattern", s, i, p))
+        for sec, pool in sorted(MORE_GROOVES.get(style, {}).items()):
+            grooves[sec] = pick(more, pool, taste, lambda g, s=sec: ("groove", s, g))
+        if KITS.get(style):
+            kit = more.choice(KITS[style])
+        if MACHINES.get(style):
+            machine = more.choice(MACHINES[style])
     palette = None
     if coherent:
         import sound_palettes
-        palette = sound_palettes.choose(style, random.Random(f"{seed}:{style}:palette"), taste)
+        palette = sound_palettes.choose(style, random.Random(f"{seed}:{style}:palette"), taste, variety)
         if palette:
             programs.update(palette["programs"])
-            voices = palette["voices"]
-    return Character(programs, voices, grooves, patterns, intro, ending, palette["name"] if palette else "")
+            if variety:
+                for inst, layers in palette["voices"].items():
+                    voices[inst] = {**voices.get(inst, {}), **layers}
+            else:
+                voices = palette["voices"]
+    return Character(programs, voices, grooves, patterns, intro, ending, palette["name"] if palette else "", kit,
+                     machine)
 
 
 def _tasted(weights: tuple, options: tuple, what: str, taste) -> tuple:
@@ -210,7 +357,10 @@ def apply(profile, character: Character):
             if parts.get(sec, {}).get(inst):        # nur, was der Stil dort schon spielt
                 parts[sec][inst] = pattern
     parts["Intro"], grooves["Intro"] = _intro(profile, parts, grooves, character.intro)
-    return replace(profile, programs=programs, voices=voices, grooves=grooves, parts=parts)
+    kit = character.kit if character.kit >= 0 and not profile.drum_machine else profile.drum_kit
+    machine = character.machine if character.machine and profile.drum_machine else profile.drum_machine
+    return replace(profile, programs=programs, voices=voices, grooves=grooves, parts=parts, drum_kit=kit,
+                   drum_machine=machine)
 
 
 def _intro(profile, parts: dict, grooves: dict, intro: str) -> tuple:

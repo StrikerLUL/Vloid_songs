@@ -130,6 +130,27 @@ def sung_by(result) -> tuple:
     return vocal_check.describe(vocal_check.read(result.output_dir))
 
 
+def profile(result) -> str:
+    """1.12.0 (FIR-76): der Steckbrief unter dem Player: was diesen Song anders macht (Stimme, Stimmfarbe, Klangset,
+    Bass, Schlagzeug, Melodie-Gestalt). Leer ohne Song."""
+    import history
+    import stimmenwahl
+    settings = getattr(result, "settings", None)
+    if result is None or settings is None:
+        return ""
+    bits = [stimmenwahl.describe(settings)] if not settings.draft else []
+    try:
+        entry = history.for_result(result) if getattr(result, "output_dir", "") else None
+    except (OSError, ValueError, AttributeError):
+        entry = None
+    character = entry.character if entry is not None else {}
+    if character.get("summary"):
+        bits.append(character["summary"])
+    if character.get("melody_shape"):
+        bits.append("Melodie: " + character["melody_shape"])
+    return "Steckbrief: " + " · ".join(bits) if bits else ""
+
+
 def hearing(result) -> tuple:
     """(Zeile unter dem Player, Warnung?): was der Hör-Check verstanden hat (hoercheck.py, 1.5.0)."""
     import hoercheck

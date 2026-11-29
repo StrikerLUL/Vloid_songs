@@ -17,6 +17,7 @@ FOLDER = os.path.join(config.REPO_ROOT, "tools", "drums", "DRSKit")
 SFZ_NAME = "DRSKit.sfz"
 SAMPLE_RATE = 44100
 ACOUSTIC_KITS = (0, 8, 16, 32)  # General-MIDI-Kits Standard, Room, Power, Jazz; elektronische bleiben beim SoundFont
+VARIETY_KITS = (0, 32)          # 1.12.0, Klangvielfalt je Song: Room und Power spielen aus den AVL-Kits (sound_library)
 RING_HITS = 2                   # ein Klang klingt, bis er zum übernächsten Mal kommt (zwei Stimmen pro Trommel)
 LONGEST = 8.0                   # länger klingt kein Schlag (die Aufnahmen enden meist vorher)
 GAIN = 0.5                      # so laut wie das Kit des SoundFonts bei gleichem Anschlag
@@ -81,14 +82,15 @@ def keys() -> set:
         return set()
 
 
-def covers(inst: pretty_midi.Instrument) -> bool:
-    return inst.is_drum and inst.program in ACOUSTIC_KITS and bool(inst.notes)
+def covers(inst: pretty_midi.Instrument, kits: tuple = ACOUSTIC_KITS) -> bool:
+    return inst.is_drum and inst.program in kits and bool(inst.notes)
 
 
-def render(midi: pretty_midi.PrettyMIDI, sample_rate: int = SAMPLE_RATE) -> tuple:
+def render(midi: pretty_midi.PrettyMIDI, sample_rate: int = SAMPLE_RATE, kits: tuple = ACOUSTIC_KITS) -> tuple:
     """
     Spielt die akustischen Schlagzeug-Spuren mit dem Kit. Rückgabe: (Stereo-Audio (2, Samples) oder None, die
-    Spuren mit allem, was das Kit nicht spielt); die übrigen spielt danach der SoundFont.
+    Spuren mit allem, was das Kit nicht spielt); die übrigen spielt danach der SoundFont. kits: die Kits (Presets),
+    die das DRS Kit spielt (1.12.0: mit Klangvielfalt nur VARIETY_KITS).
     """
     import sfz
     playable = keys()
@@ -97,7 +99,7 @@ def render(midi: pretty_midi.PrettyMIDI, sample_rate: int = SAMPLE_RATE) -> tupl
     instrument = sfz.load(path())
     pieces, rest = [], []
     for inst in midi.instruments:
-        if not covers(inst):
+        if not covers(inst, kits):
             rest.append(inst)
             continue
         mine = [n for n in inst.notes if GM.get(n.pitch) in playable]

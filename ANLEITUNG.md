@@ -3,6 +3,15 @@
 In fünf Schritten zum ersten Song. Alles Weitere steht darunter; wenn etwas nicht klappt, hilft
 **Hilfe › Fehlerbehebung**.
 
+## Neu in 1.12: mehr Abwechslung
+
+Jeder neue Song würfelt mehr als bisher: eine eigene **Melodie-Gestalt** (Tab Song: wie der Refrain verläuft, Lage,
+Sprünge), mehr **Klangsets**, Bass, Schlagzeug-Kit und Spielweisen (Tab Band, „Klangvielfalt je Song“), und mit
+**Stimme je Song abwechseln** (Tab Gesang und einfache Ansicht) eine installierte Stimme, die zu Stil und Tempo passt;
+die gewählte kommt am öftesten. Was der Song bekommen hat, steht im **Steckbrief** unter dem Player. **Stimmen im
+Vergleich** (Tab Gesang) zeigt, welche Stimme zu deinem Stil passt. Steht neben „Song erzeugen“ **Seed … fest**, wird
+jeder neue Song dem alten ähnlich: ein Klick gibt den Seed frei. Der Verlauf lässt sich nach Stil und Stimme filtern.
+
 ## Neu in 1.8: eine Phrase reparieren
 
 Unter dem Player steht **Eine Gesangsphrase reparieren**. Nach einem Song mit NEUTRINO eine Phrase anhand ihres
@@ -551,6 +560,9 @@ löscht ihn (neu einrichten geht jederzeit). Darunter: wie groß Songs und aufge
 | Platz für die Stimme im Refrain, Vibrato auf langen Tönen, Leisere Ersatz-Atmer (1.7) | Tab Gesang |
 | Lage je Sektion (1.7) | Tab Song |
 | Lautstärke-Bogen (1.7) | Tab Mix |
+| Melodie-Gestalt je Song (1.12) | Tab Song |
+| Klangvielfalt je Song, Erkennungsklang auch für die Glocken (1.12) | Tab Band |
+| Stimme je Song abwechseln, Stimmfarbe je Song (1.12) | Tab Gesang |
 
 ## Wo was liegt
 

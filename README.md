@@ -5,9 +5,9 @@ Melodie und Harmonie, die abgestimmte Band, natürliche Stimme und den Ablauf mi
 
 Erzeugt komplette Vocaloid-Songs auf Knopfdruck: Akkorde, Bass, Schlagzeug, Melodie und Begleitung, Gesang mit NEUTRINO oder VOICEVOX (oder einer lokalen Vorschau-Stimme), Mix mit Kompressor und Limiter und am Ende eine fertige MP3.
 
-Läuft unter Windows. Version 1.12.0 macht die Songs verschiedener: jede Melodie hat ihre eigene Gestalt, jeder Song
-würfelt aus mehr Klangsets, Bass, Schlagzeug-Kit und Spielweisen, und neue Songs wechseln zwischen den passenden
-installierten Stimmen. Alle Änderungen stehen im [Changelog](CHANGELOG.md).
+Läuft unter Windows. Version 1.13.0 bringt die Song-Werkstatt: den Song geführt Schritt für Schritt und Part für Part
+selbst bauen, mit Skizzen in Sekunden, drei Varianten je Part, eigener Besetzung je Part, Rückgängig und Bauplänen,
+einfach oder mit allen Reglern. Alle Änderungen stehen im [Changelog](CHANGELOG.md).
 
 | Zum Lesen | Was drinsteht |
 | --- | --- |

@@ -167,10 +167,12 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
     drummer = grooves.for_song(bpm, dice.label("drums")) if real_grooves and swing < GROOVE_SWING_UNTIL else None
     riff = riffs.compose(plan, random.Random(dice.label("melody") + ":riff"), m.drop) if "intro_riff" in extras else None
     drops = []                   # 3/4: (Anfang, Ende, ausfallender Schlag) je Teil der Sektion, für das Schlagzeug
+    chosen_parts = extras.get("part_instruments") or {}      # 1.13.0: wer in welchem Vorkommen spielt (Werkstatt)
     seen = {}
     for sec in plan.sections:
         seen[sec.kind] = seen.get(sec.kind, 0) + 1
         rngs = {inst: dice.section(inst, sec.kind, seen[sec.kind]) for inst in INSTRUMENTS}
+        chosen = chosen_parts.get(spannung.key(sec.kind, seen[sec.kind]))
         for piece in _pieces(sec):
             if "musical_coherence" in extras:
                 import ensemble
@@ -182,11 +184,15 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
                 shared = ensemble.rhythm(piece, rhythm_drums)
                 contexts["bass"]["rhythm"] = shared
             for inst, part in PARTS.items():
+                if chosen is not None and inst not in chosen:
+                    continue
                 pattern = _pattern(profile, piece, inst, instrument_styles)
+                if not pattern and chosen is not None and piece.feel != "breakdown":
+                    pattern = _borrowed(profile, inst, instrument_styles)
                 for single in (pattern or "").split("+"):
                     if single:
                         events[inst] += part(single, piece, plan, rngs[inst], contexts[inst])
-            lead = _pattern(profile, piece, "melody")
+            lead = _pattern(profile, piece, "melody") if chosen is None or "melody" in chosen else None
             if lead == "hook" and riff is not None:
                 events["melody"] += riffs.play(riff, piece, final=piece.end >= plan.total_beats - 1e-6)
             elif lead == "hook":
@@ -195,15 +201,19 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
                 events["melody"] += lead_solo(piece, plan, vocal_notes, rngs["melody"])
             if riff is not None and sec.kind == "Chorus" and sec.is_last_of_kind and piece.end >= sec.end - 1e-6:
                 events["melody"] += riffs.last_chorus(riff, sec)
+            drums_play = chosen is None or "drums" in chosen
             if piece.feel == "breakdown":
-                events["drums"] += lead_in(piece, rngs["drums"])
+                if drums_play:
+                    events["drums"] += lead_in(piece, rngs["drums"])
                 drops.append((piece.start, piece.end, m.drop))
             else:
                 groove = "halftime" if piece.feel == "halftime" else profile.groove(sec.kind)
                 if "anison_grooves" in extras:
                     groove = anison.groove_for(piece, profile.name, bpm, groove, dice.label("drums"))
-                events["drums"] += rhythm_drums if "musical_coherence" in extras else \
+                beats = rhythm_drums if "musical_coherence" in extras else \
                     drum_section(piece, groove, rngs["drums"], drummer)
+                if drums_play:
+                    events["drums"] += beats
                 drops.append((piece.start, piece.end, meters.drum_drop(GROOVES.get(groove, {})) if m.native else None))
 
     if "anison_grooves" in extras:
@@ -249,6 +259,9 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
     if character is not None:
         import song_character
         song_character.finish(plan, events, character, DRUM_TRACKS)
+    if chosen_parts:
+        log.info("Werkstatt: eigene Besetzung in %s, %d Töne fallen weg", ", ".join(sorted(chosen_parts)),
+                 _keep_chosen(plan, events, chosen_parts))
     _spread_stereo(plan, profile, events, instrument_styles)
     if "band_groove" in extras:
         import groove_feel
@@ -430,6 +443,48 @@ def _pattern(profile, sec, inst: str, overrides: dict = None):
         return chosen
     unused_by_style = not any(parts.get(inst) for parts in profile.parts.values())
     return chosen if unused_by_style and sec.kind in FULL_BAND else None
+
+
+# Woher ein Instrument seine Spielweise nimmt, wenn es in einem Part spielen soll, in dem der Stil es nicht einsetzt
+BORROW_FROM = ("Chorus", "Verse", "PreChorus", "Bridge", "Intro", "Outro")
+
+
+def _borrowed(profile, inst: str, overrides: dict = None):
+    """1.13.0: die Spielweise eines Instruments für einen Part, in dem der Stil es nicht einsetzt, das es aber nach
+    der Werkstatt spielen soll: die in der App gewählte, sonst die aus dem Refrain (oder der ersten Sektion, in der der
+    Stil es spielt). None, wenn der Stil das Instrument gar nicht kennt."""
+    own = (overrides or {}).get(inst)
+    if own and own != "default":
+        return own
+    for kind in BORROW_FROM:
+        for name in (kind, f"{kind}:2", f"{kind}:last"):
+            found = (profile.parts.get(name) or {}).get(inst)
+            if found:
+                return found
+    return next((parts[inst] for name, parts in profile.parts.items()
+                 if name != "breakdown" and (parts or {}).get(inst)), None)
+
+
+def _keep_chosen(plan, events: dict, chosen_parts: dict) -> int:
+    """1.13.0: in Parts mit eigener Besetzung (Werkstatt) schweigen alle anderen Instrumente, auch was Läufe, Fills
+    und der Schlussakkord nachträglich hineingeschrieben haben. Rückgabe: so viele Töne fallen weg."""
+    windows = {}
+    for sec in plan.sections:
+        chosen = chosen_parts.get(spannung.key(sec.kind, sec.occurrence))
+        if chosen is None:
+            continue
+        for inst in INSTRUMENTS:
+            if inst not in chosen:
+                windows.setdefault(inst, []).append((sec.start, sec.end))
+    dropped = 0
+    for inst, spans in windows.items():
+        evs = events.get(inst)
+        if not evs:
+            continue
+        kept = [e for e in evs if not any(a - 1e-6 <= e.start < b - 1e-6 for a, b in spans)]
+        dropped += len(evs) - len(kept)
+        evs[:] = kept
+    return dropped
 
 
 def _breaks_before_chorus(plan, events: dict) -> None:

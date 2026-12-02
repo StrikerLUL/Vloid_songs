@@ -3,6 +3,20 @@
 In fünf Schritten zum ersten Song. Alles Weitere steht darunter; wenn etwas nicht klappt, hilft
 **Hilfe › Fehlerbehebung**.
 
+## Neu in 1.13: die Song-Werkstatt
+
+Im Tab **Werkstatt** (auch in der einfachen Ansicht, dort über „Song selbst bauen“) baust du den Song selbst, Schritt
+für Schritt: **Idee** (Name, Thema, Stimmung), **Stil und Klang**, **Aufbau** (Parts verschieben, verdoppeln,
+löschen, Vorlagen), **Part für Part**, **Gesang**, **Mix** und **Fertig**. Oben rechts wechselst du zwischen
+**Einfach** und **Profi**; daneben sind Rückgängig und das Menü für **Baupläne** (speichern, laden, neu anfangen).
+
+Im Schritt **Part für Part** klickst du einen Part in der Song-Karte an und hörst ihn mit **Anhören** in wenigen
+Sekunden als Skizze (die Melodie spielt dort ein Synth, gesungen wird erst beim fertigen Song). Dann: Energie ziehen,
+Akkorde aus den Vorschlägen wählen, **3 andere Melodien** oder **3 andere Schlagzeug-Rhythmen** anhören und eine
+**nehmen**, festlegen, wer in diesem Part spielt, den Text des Parts schreiben oder bauen lassen, den Part sperren.
+Akkorde, Melodien und Rhythmen gelten für alle Parts derselben Art (alle Strophen), Text, Energie und Besetzung nur
+für diesen einen. **Fertig** zeigt, was noch fehlt, und macht mit **Song machen** genau diesen Song.
+
 ## Neu in 1.12: mehr Abwechslung
 
 Jeder neue Song würfelt mehr als bisher: eine eigene **Melodie-Gestalt** (Tab Song: wie der Refrain verläuft, Lage,

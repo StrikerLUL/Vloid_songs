@@ -401,6 +401,10 @@ class SongSettings(BaseModel):
     voice_color: bool = True           # Stimmfarbe je Song: StyleShift, Vibrato und Hauch leicht anders (stimmenwahl.py)
     # die eingestellten Werte vor der Stimmfarbe und der Seed, für den sie gilt (stimmenwahl.colored); leer = ungefärbt
     voice_color_base: dict[str, float] = Field(default_factory=dict)
+    # 1.13.0: Song-Werkstatt (werkstatt.py, gui/werkstatt.py)
+    werkstatt_profi: bool = False      # die Werkstatt zeigt alle Regler je Schritt (aus: nur die wichtigsten)
+    # wer in einem Vorkommen spielt: {„Verse#1“: [„piano“, „bass“]}; fehlt es, entscheidet der Stil wie bisher
+    part_instruments: dict[str, list[str]] = Field(default_factory=dict)
 
     channels: dict[str, ChannelSettings] = Field(default_factory=_default_channels)
 
@@ -445,6 +449,17 @@ class SongSettings(BaseModel):
             kind, _, number = str(key).partition("#")
             if kind in config.SECTION_CONFIG and (not number or number.isdigit()):
                 out[f"{kind}#{int(number or 1)}"] = min(1.0, max(0.0, float(level)))
+        return out
+
+    @field_validator("part_instruments", mode="before")
+    @classmethod
+    def _check_part_instruments(cls, value: dict) -> dict:
+        """{„Verse#2“: [Instrument]}; Schlüssel ohne Nummer gelten fürs erste Vorkommen, Unbekanntes fällt weg."""
+        out = {}
+        for key, names in (value or {}).items():
+            kind, _, number = str(key).partition("#")
+            if kind in config.SECTION_CONFIG and (not number or number.isdigit()) and isinstance(names, (list, tuple)):
+                out[f"{kind}#{int(number or 1)}"] = [n for n in INSTRUMENTS if n in names]
         return out
 
     @field_validator("active_sections")

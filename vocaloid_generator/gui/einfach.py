@@ -38,7 +38,8 @@ def run_kind(settings: SongSettings, quality: str) -> str:
 
 
 def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Callable, on_duel: Callable,
-                 on_build_text: Callable, on_hooks: Callable = None) -> Callable[[], None]:
+                 on_build_text: Callable, on_hooks: Callable = None,
+                 on_werkstatt: Callable = None) -> Callable[[], None]:
     """Baut die einfache Ansicht; Rückgabe: refresh() für Stimmen, Länge und Zeitschätzung."""
     from gui.panels import favorite_voice, hint, seed_notice
 
@@ -109,6 +110,11 @@ def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Call
         if on_hooks is not None:
             hint("Wähle zuerst eine Melodie, die dir gefällt. Mit „nehmen“ baust du den Song darum auf. "
                  "„Song machen“ erzeugt auch direkt einen Song.")
+        if on_werkstatt is not None:          # 1.13.0
+            with ui.row().classes("w-full items-center gap-2 q-mt-sm"):
+                ui.button("Song selbst bauen", icon="construction", on_click=lambda: on_werkstatt()) \
+                    .props("outline no-caps").mark("simple-werkstatt")
+                hint("In der Werkstatt baust du den Song Schritt für Schritt und Part für Part.")
 
     def refresh() -> None:
         names = sorted(set(singers()) | {s.singer})

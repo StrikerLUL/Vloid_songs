@@ -131,6 +131,8 @@ def composition_extras(settings: SongSettings) -> dict:
     tension = spannung.extras(settings)
     if tension:
         extras["tension"] = tension
+    if settings.part_instruments:            # 1.13.0: eigene Besetzung je Part aus der Werkstatt
+        extras["part_instruments"] = {key: tuple(names) for key, names in settings.part_instruments.items()}
     return extras
 
 

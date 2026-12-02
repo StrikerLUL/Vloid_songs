@@ -1,4 +1,4 @@
-# Testliste für Vloid Songs 1.8.0
+# Testliste für Vloid Songs 1.13.0
 
 ## Neu in 1.8: gezielte Reparatur und Vergleich
 
@@ -12,8 +12,9 @@
 - [ ] Auf einem Windows ohne vorherige Installation die Setup.exe installieren, starten und deinstallieren;
       eigene Songs und Einstellungen müssen erhalten bleiben.
 
-Etwa zwei Stunden auf deinem PC, davon viel Warten. 1.1 bis 1.6 sind noch nicht ganz getestet, deshalb stehen
-ihre Punkte (A bis M) weiter hier; neu in 1.7 ist Teil N, und der ist der wichtigste. Wenig Zeit: A, B, C und N.
+Etwa zwei Stunden auf deinem PC, davon viel Warten. 1.1 bis 1.7 sind noch nicht ganz getestet, deshalb stehen
+ihre Punkte (A bis N) weiter hier; neu in 1.13 ist Teil O (die Song-Werkstatt), und der ist der wichtigste. Wenig Zeit:
+A, B, C und O.
 Hak ab, was klappt, und schreib zu allem anderen eine Zeile, was passiert ist. Am Ende **Hilfe › Fehlerbericht speichern** und das ZIP zusammen mit der
 Liste zurückschicken.
 
@@ -267,6 +268,34 @@ Schriften unter Windows. Bitte die drei zuerst. Für den Vergleich mit 1.6 gibt 
 - [ ] **Atmer:** Hilfe › System prüfen, Zeile „Atmer“: Was steht da? Stören die Atmer zwischen den Zeilen noch?
 - [ ] **Lautstärke-Bogen:** Fängt die Ballade leiser an, ist der letzte Refrain am größten? Klingt sie am Ende aus,
       statt hart aufzuhören?
+
+## O. Neu in 1.13: die Song-Werkstatt (30 Minuten)
+
+Drei Dinge konnte ich hier nicht echt ausprobieren: die Skizzen mit FluidSynth unter Windows (hier lief der
+eingebaute SoundFont-Spieler), einen Song mit NEUTRINO, der in der Werkstatt gebaut wurde, und wie sich die Werkstatt
+mit Maus und auf deinem Bildschirm anfühlt. Bitte die drei zuerst.
+
+- [ ] **Skizze:** Tab Werkstatt, Schritt 2, „So klingt der Refrain“. Kommt nach wenigen Sekunden eine Skizze in den
+      Player? Wie lange hat es gedauert (steht unten beim Fortschritt)? Sind Band und Synth-Melodie gleich laut genug?
+- [ ] **Ganz durch, Einfach:** Schritt 1 einen Namen eintippen, Thema wählen; Schritt 3 die Vorlage „Mit Solo“; Schritt
+      4 jeden Part mit Gesang anklicken und „Text für diesen Part bauen“; Schritt 7 „Song machen“. Singt NEUTRINO den
+      gebauten Text, Part für Part? Steht der Name im Verlauf und im Video?
+- [ ] **Varianten:** In Schritt 4 beim Refrain „3 andere Melodien“. Kommen vier Knöpfe (jetzt, A, B, C)? Klingen A, B
+      und C verschieden und gleich laut? Eine „nehmen“ und „Anhören“: ist es die genommene?
+- [ ] **Wer spielt hier:** die erste Strophe auf „nur Begleitung“, dann „Anhören“. Spielt nur noch ein Instrument?
+      Klingen die anderen Strophen wie vorher? Im fertigen Song auch?
+- [ ] **Profi:** oben auf „Profi“. Bei der Bridge einzelne Instrumente an- und ausklicken, „Chor“ dazunehmen: singt der
+      Chor jetzt in der Bridge mit? Eigene Akkorde eintippen (z. B. „F G Em Am“): spielt die Skizze sie?
+- [ ] **Aufbau:** in Schritt 3 die zweite Strophe nach oben schieben und eine löschen. Bleibt der Text beim richtigen
+      Part (Schritt 4, Feld Text)? Rückgängig (Pfeil oben rechts): ist alles wieder da?
+- [ ] **Sperren:** den Refrain sperren, „Ungesperrtes neu würfeln“, ganzen Song anhören. Ist der Refrain gleich
+      geblieben, der Rest neu?
+- [ ] **Baupläne:** Ordner-Symbol oben rechts, „Bauplan speichern …“. „Neu anfangen“, dann „Bauplan laden …“: ist der
+      Song wieder da, auch Text, Besetzung und der Schritt, in dem du warst? Die App neu starten: steht die Werkstatt
+      wieder dort?
+- [ ] **Aus einem Bauplan holen:** in einem neuen Song beim Refrain „Aus einem Bauplan holen …“, Text und Melodie
+      vom Refrain des gespeicherten. Singt der neue Song diese Melodie (auch wenn er in einer anderen Tonart steht)?
+- [ ] **Gefühl:** Ist die Werkstatt verständlich, ohne die Anleitung zu lesen? Wo hast du gesucht? Was fehlt dir zuerst?
 
 ## Wenn du mehr Zeit hast
 

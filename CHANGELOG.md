@@ -2,6 +2,57 @@
 
 Jede Version hat hier einen Abschnitt. Die App zeigt ihn einmal nach einem Update (Hilfe › Was ist neu).
 
+## 1.13.0
+
+Neu ist die **Song-Werkstatt** (eigener Tab, in der einfachen und der Profi-Ansicht): Den Song baust du selbst,
+geführt in sieben Schritten und Part für Part, statt ihn auf einen Schlag würfeln zu lassen. Grundlage war Strikers
+Wunsch, mehr selbst am Song zu machen, ohne dass es kompliziert wird. Der Schalter oben in der Werkstatt wechselt
+zwischen **Einfach** (je Schritt das Wichtigste, mit Vorschlägen) und **Profi** (alle Regler). Die Werkstatt ändert
+dieselben Einstellungen wie die Tabs; „Song machen“ erzeugt genau den Song, den du gebaut hast. Ohne die Werkstatt
+entstehen dieselben Songs wie in 1.12.0.
+
+**Die sieben Schritte**
+
+1. **Idee:** Name des Songs (steht als „Titel: …“ über dem Text und kommt so ins Video und auf YouTube), worum es geht,
+   Thema, Stimmung und Titelwort für den Text, die Stimmung der Musik. „Überrasch mich“ würfelt Stil, Tempo und Thema.
+2. **Stil und Klang:** Stil mit einem Satz, was er ist; Einfach: langsamer, schneller, typisch, Dur oder Moll. Profi:
+   Tempo, Tonart, Tonleiter, Takt, zweiter Stil zum Mischen, Swing. „So klingt der Refrain“ spielt sofort eine Skizze.
+3. **Aufbau:** die Parts als Liste: verschieben, verdoppeln, löschen, dazunehmen, Vorlagen (Kurz, Standard, Refrain
+   zuerst, Mit Solo, Mit Rap, Mit Drop, Lang), die Länge des Songs. Text, Energie, Besetzung und Notiz gehen mit ihrem
+   Part mit, auch wenn aus der zweiten Strophe die erste wird. Profi: Takte je Art.
+4. **Part für Part:** eine Song-Karte (jeder Part so breit, wie er lang ist, so hell, wie viel Energie er hat). Je Part:
+   anhören, Energie, Akkorde (Vorschläge aus dem Stil in der Tonart des Songs, „3 andere Akkordfolgen“, Profi: eigene
+   eintippen), „3 andere Melodien“ und „3 andere Schlagzeug-Rhythmen“ zum Vergleichen und Nehmen (Profi: auch jedes
+   Instrument einzeln), wer spielt (Einfach: wie der Stil, volle Band, schlank, ohne Schlagzeug, nur Begleitung, nur
+   Gesang; Profi: jedes Instrument einzeln), der Text des Parts mit Silben-Prüfung je Zeile und „Text für diesen Part
+   bauen“ aus dem Text-Baukasten, sperren, Notiz, „Aus einem Bauplan holen“.
+5. **Gesang:** Stimme mit „passt zu …“, Stimmen-Casting direkt in der Werkstatt, zweite Stimme und Chor; Profi:
+   StyleShift, Strophe ruhiger und Refrain kräftiger, Duett, Gruppe, Fassungen.
+6. **Mix:** Lautstärke je Spur (Einfach die wichtigsten, Profi alle mit Stumm und Solo) und Lautheit, mit Skizze.
+7. **Fertig:** was noch fehlt (kein Name, Part ohne Text, Zeilen zu lang, Text, der nicht gesungen wird, sehr kurz
+   oder lang) mit „hingehen“, dazu Skizze, Entwurf und Song machen.
+
+**Neu dahinter**
+
+- **Skizze in Sekunden** (`werkstatt.skizze`): ein Part oder der ganze Song, komponiert wie der echte, die Band aus dem
+  SoundFont, die Gesangsmelodie als Synth, mit den Lautstärken aus dem Mix. Ein Refrain braucht im Test etwa 5
+  Sekunden statt Minuten.
+- **Varianten je Part** (`werkstatt.varianten`): drei neue Fassungen eines Teils in einer Sektionsart neben der
+  jetzigen, gleich laut, damit die lautere nicht nur deshalb besser klingt. „nehmen“ übernimmt den Würfel
+  (`variations`), wie „Neu würfeln“ in der Profi-Ansicht; er gilt für alle Parts dieser Art.
+- **Besetzung je Part** (neue Einstellung `part_instruments`): wer in genau diesem Vorkommen spielt, z. B. die erste
+  Strophe nur mit Klavier und Bass. Ein Instrument, das der Stil dort sonst nicht einsetzt, übernimmt die Spielweise aus
+  dem Refrain; was Läufe, Fills und Schlussakkord nachträglich hineinschreiben, fällt in diesem Part auch weg.
+- **Sperren:** gesperrte Parts bleiben, wenn „Ungesperrtes neu würfeln“ den Rest neu macht; geänderte Töne in ihnen
+  auch.
+- **Rückgängig** (die letzten 30 Schritte der Werkstatt) und **Baupläne**: den ganzen Song speichern und laden (Seed,
+  Ablauf, Text, Akkorde, Varianten, Besetzung, Stimme, Mix und wo du in der Werkstatt stehst; ohne Audio und Pfade),
+  „Neu anfangen“, und einzelne Parts aus einem anderen Bauplan holen (Text, Energie, Besetzung, Akkorde, Melodie;
+  Akkorde und Melodie werden in die Tonart des Songs gerückt, von Dur nach Moll in die Paralleltonart).
+- Die Werkstatt hält den Seed fest, damit der Song zwischen zwei Skizzen derselbe bleibt (oben steht dann „Seed … fest“).
+  Deshalb singt dort die gewählte Stimme, auch wenn „Stimme je Song abwechseln“ an ist.
+- Einfache Ansicht: „Song selbst bauen“ führt in die Werkstatt.
+
 ## 1.12.0
 
 Grundlage war Strikers Eindruck: alle Songs klingen sehr ähnlich, ähnliche Melodien, immer dieselben Instrumente und

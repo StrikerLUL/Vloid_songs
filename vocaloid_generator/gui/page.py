@@ -31,6 +31,7 @@ import resume
 import updates
 import youtube
 from gui import dialogs, einfach, hoerduell, labels, media, panels
+from gui import werkstatt as werkstatt_gui
 from gui.components import Karaoke, PianoRoll, WavePlayer, add_style
 from settings import ChannelSettings, SongSettings, edit_key
 from styles import STYLES
@@ -382,21 +383,31 @@ def build() -> None:
 
         # ── Rechts: Einstellungen und Verlauf ─────────────────────────────────────
         with ui.card().classes("bg-grey-9").style("flex: 2; min-width: 440px"):
-            refresh_simple = refresh_text = lambda: None       # bis die Tabs stehen (der Tab-Wechsel ruft sie)
+            refresh_simple = refresh_text = refresh_werkstatt = lambda: None    # bis die Tabs stehen
             with ui.tabs().props("dense no-caps align=left").classes("w-full") as tabs:
                 tab_items = {}
-                for name, icon in (("Einfach", "auto_awesome"), ("Song", "music_note"), ("Text", "notes"),
+                for name, icon in (("Einfach", "auto_awesome"), ("Werkstatt", "construction"), ("Song", "music_note"),
+                                   ("Text", "notes"),
                                    ("Band", "piano"), ("Gesang", "mic"), ("Mix", "tune"), ("Video", "movie"),
                                    ("Verlauf", "history"), ("Pfade", "folder")):
                     tab_items[name] = ui.tab(name, icon=icon).mark(f"tab-{name}")
             tabs.on_value_change(lambda e: refresh_text() if e.value == "Text" else
-                                 refresh_simple() if e.value == "Einfach" else None)
+                                 refresh_simple() if e.value == "Einfach" else
+                                 refresh_werkstatt() if e.value == "Werkstatt" else None)
             with ui.tab_panels(tabs, value="Einfach" if settings.simple_view else "Song") \
                     .classes("w-full bg-transparent") as panel_box:
                 with ui.tab_panel("Einfach"):
                     refresh_simple = einfach.simple_panel(settings, lambda: _singers(settings),
                                                           lambda: generate(), lambda: open_duel(),
-                                                          lambda: open_text_builder(), lambda: hooks())
+                                                          lambda: open_text_builder(), lambda: hooks(),
+                                                          lambda: panel_box.set_value("Werkstatt"))
+                # 1.13.0: die Song-Werkstatt, in beiden Ansichten
+                with ui.tab_panel("Werkstatt"):
+                    refresh_werkstatt = werkstatt_gui.werkstatt_panel(settings, werkstatt_gui.Werkzeuge(
+                        job=job, set_busy=lambda busy: set_busy(busy), play=lambda name, path: play(name, path),
+                        generate=lambda **kwargs: generate(**kwargs), singers=lambda: _singers(settings),
+                        save_settings=lambda: save_settings(), host=dialog_host,
+                        changed=lambda: (refresh_text(), refresh_simple())))
                 with ui.tab_panel("Song"):
                     panels.song_panel(settings, picker, lambda new: assign(settings, new))
                 with ui.tab_panel("Text"):
@@ -722,13 +733,14 @@ def build() -> None:
         tidy()
 
     def show_view() -> None:
-        """Einfach: nur die Tabs Einfach und Verlauf, ohne Noten, Neu würfeln, Album und Fassungen. Profi: alles."""
+        """Einfach: nur die Tabs Einfach, Werkstatt und Verlauf, ohne Noten, Neu würfeln, Album und Fassungen. Profi:
+        alles außer Einfach."""
         simple = settings.simple_view
         for name, tab in tab_items.items():
-            tab.set_visibility(name in ("Einfach", "Verlauf") if simple else name != "Einfach")
+            tab.set_visibility(name in ("Einfach", "Werkstatt", "Verlauf") if simple else name != "Einfach")
         for element in (notes_card, reroll_card, album_button, count, zip_button, notes_button):
             element.set_visibility(not simple)
-        if simple and panel_box.value not in ("Einfach", "Verlauf"):
+        if simple and panel_box.value not in ("Einfach", "Werkstatt", "Verlauf"):
             panel_box.set_value("Einfach")
         elif not simple and panel_box.value == "Einfach":
             panel_box.set_value("Song")

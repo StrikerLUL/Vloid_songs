@@ -1,4 +1,4 @@
-# Testliste für Vloid Songs 1.13.0
+# Testliste für Vloid Songs 1.14.0
 
 ## Neu in 1.8: gezielte Reparatur und Vergleich
 
@@ -13,8 +13,8 @@
       eigene Songs und Einstellungen müssen erhalten bleiben.
 
 Etwa zwei Stunden auf deinem PC, davon viel Warten. 1.1 bis 1.7 sind noch nicht ganz getestet, deshalb stehen
-ihre Punkte (A bis N) weiter hier; neu in 1.13 ist Teil O (die Song-Werkstatt), und der ist der wichtigste. Wenig Zeit:
-A, B, C und O.
+ihre Punkte (A bis N) weiter hier; neu sind Teil O (die Song-Werkstatt, 1.13) und Teil P (die Werkstatt fragt, 1.14),
+und die sind die wichtigsten. Wenig Zeit: A, B, C, P und O.
 Hak ab, was klappt, und schreib zu allem anderen eine Zeile, was passiert ist. Am Ende **Hilfe › Fehlerbericht speichern** und das ZIP zusammen mit der
 Liste zurückschicken.
 
@@ -268,6 +268,30 @@ Schriften unter Windows. Bitte die drei zuerst. Für den Vergleich mit 1.6 gibt 
 - [ ] **Atmer:** Hilfe › System prüfen, Zeile „Atmer“: Was steht da? Stören die Atmer zwischen den Zeilen noch?
 - [ ] **Lautstärke-Bogen:** Fängt die Ballade leiser an, ist der letzte Refrain am größten? Klingt sie am Ende aus,
       statt hart aufzuhören?
+
+## P. Neu in 1.14: die Werkstatt fragt (20 Minuten)
+
+Hier lief alles im Browser des Containers, mit Skizzen aus dem eingebauten SoundFont-Spieler. Nicht ausprobiert:
+wie sich die Fragen bei dir anfühlen, das Hör-Duell mit FluidSynth unter Windows, und ein ganzer Song mit NEUTRINO aus
+lauter Antworten. Bitte diese drei zuerst.
+
+- [ ] **Einmal ganz durch, nur mit Antworten:** Tab Werkstatt, alle Fragen beantworten (gern auch mal „Entscheide
+      du“), bis „Fertig“, dann „Song machen“. Passt der Song zu dem, was du geantwortet hast (Gefühl, Stil, Länge,
+      Stimme)? Wie lange hat es gedauert?
+- [ ] **Verständlich?** Sind die Fragen und Antworten klar? Welche Frage fehlt dir, welche ist überflüssig? Sagt der
+      grüne Satz nach jeder Antwort, was passiert ist?
+- [ ] **Eigene Idee:** bei „Worum soll dein Song gehen?“ unten in eigenen Worten schreiben (z. B. „Erster Schnee im
+      Dezember“). Erkennt die Werkstatt das Thema (Winter)?
+- [ ] **Hörprobe:** bei „Welcher Stil passt?“ auf ▶ neben zwei Stilen. Klingt der Refrain jeweils in diesem Stil? Bleibt
+      der Stil des Songs, bis du einen anklickst?
+- [ ] **Hör-Duell:** in Part für Part bei der Strophe „Fassungen vergleichen“. Wie lange dauert es, bis Runde 1 kommt?
+      Klingen die beiden Fassungen verschieden? Am Ende: spielt „Anhören“ die Gewinnerin?
+- [ ] **Aufbau:** „kurz“, „mit dem Refrain“, „ein ruhiger Moment“, „mit einem doppelten Refrain“, dann bei „ändern“
+      die Länge auf „normal“. Beginnt der Song noch mit dem Refrain, ist vor dem Schluss die stille Bridge?
+- [ ] **Zurück und Rückgängig:** eine Antwort ändern (in der Übersicht „ändern“) und danach Rückgängig. Ist die alte
+      Antwort wieder da?
+- [ ] **Feinschliff:** unter einer Frage „Feinschliff“ aufklappen. Sind die Regler von 1.13 alle da? Oben „Fragen“
+      ausschalten: sieht die Werkstatt aus wie in 1.13?
 
 ## O. Neu in 1.13: die Song-Werkstatt (30 Minuten)
 

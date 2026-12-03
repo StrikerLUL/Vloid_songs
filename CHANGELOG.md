@@ -2,6 +2,55 @@
 
 Jede Version hat hier einen Abschnitt. Die App zeigt ihn einmal nach einem Update (Hilfe › Was ist neu).
 
+## 1.14.0
+
+Die **Song-Werkstatt fragt** jetzt: Strikers Wunsch nach 1.13 war, dass sie noch viel mehr führt, mit Fragen. Jeder
+Schritt beginnt mit ein paar Fragen in Alltagssprache, **eine nach der anderen**, mit großen Antwort-Knöpfen. Jede
+Antwort stellt sofort etwas ein und sagt in einem grünen Satz, was („Tempo 128 BPM.“). Wer lieber schiebt, findet
+alle Regler von 1.13 darunter unter **Feinschliff**, kann „gleich alle Regler“ wählen oder oben den Schalter
+**Fragen** ausmachen. Ohne die Werkstatt entstehen dieselben Songs wie in 1.13.0.
+
+**Die Fragen** (zum Song 19, in Profi 22; dazu je Part bis zu 5, in Profi 6)
+
+- **Idee:** Worum soll dein Song gehen? (acht Themen oder in eigenen Worten: die Werkstatt erkennt das Thema, z. B.
+  „Regen in Tokyo“ → Stadt bei Nacht) · Wie soll man sich danach fühlen? (stimmt Text und Musik) · Welches Wort soll
+  im Refrain immer wiederkommen? · Wie soll der Song heißen? (Vorschläge zum Thema und Titelwort oder ein eigener)
+- **Stil und Klang:** Wo hörst du den Song am liebsten? (als Anime-Opening, beim Tanzen, abends mit Kopfhörern …) ·
+  Welcher Stil passt? (die passenden zu Ort und Gefühl, jeder mit ▶ **Hörprobe**: der Refrain in diesem Stil, bevor du
+  wählst; „alle Stile zeigen“) · Wie schnell? (ruhiger, typisch, treibender, mit BPM) · Hell oder dunkel? (Dur oder
+  Moll, empfohlen nach dem Gefühl) · Profi: Soll ein zweiter Stil mitmischen?
+- **Aufbau:** Wie lang? (kurz, normal, lang, mit Minuten) · Wie soll er anfangen? (Intro, gleich Gesang, Refrain
+  zuerst) · Was vor dem letzten Refrain? (Bridge, Solo, Drop, ein ruhiger Moment, nichts) · Wie soll er enden?
+  (Outro, doppelter Refrain, kurz und knapp). Die vier Antworten wirken zusammen, in jeder Reihenfolge: wer später die
+  Länge ändert, behält Anfang, Höhepunkt und Ende. Der „ruhige Moment“ ist eine fast stille Bridge (Energie 0,2),
+  aus der die Spannungskurve einen Breakdown macht.
+- **Part für Part:** jeder Part einzeln: Wie soll er sich anfühlen? (ganz ruhig bis volle Kraft) · Wer soll spielen?
+  · Was soll gesungen werden? (Vorschlag aus dem Text-Baukasten, derselbe Text wie beim ersten Mal, oder selbst
+  schreiben) · Welche Melodie gefällt dir besser? · Welche Akkorde? · Profi: Welcher Rhythmus? Nach dem letzten Part
+  geht es zum Gesang.
+- **Gesang:** Wer soll singen? (mit „passt zu …“ und Casting) · Wie soll die Stimme klingen? · Soll sie im Refrain
+  aufdrehen? · Wie viele Stimmen im Refrain? · Profi: Atmen? Duett?
+- **Mix:** Was soll man am deutlichsten hören? · Wie viel Bass und Bums? · Wo soll der Song laufen? (YouTube und
+  Spotify, Apple Music, Club, Standard)
+
+**Neu dabei**
+
+- **Hör-Duell der Fassungen:** Bei Melodie, Akkorden und Rhythmus eines Parts entstehen drei neue Fassungen; dann
+  hörst du immer zwei („jetzige Fassung“ gegen „Fassung A“) und behältst die bessere, bis eine übrig ist. Das war eine
+  der Ideen aus dem 1.13-Bericht.
+- **Entscheide du:** bei jeder Frage. Die Werkstatt nimmt die Antwort, die sie empfiehlt, und sagt, warum („Passt zu
+  bittersüß.“, „Die Bridge macht den letzten Refrain stärker.“).
+- **So klingt es jetzt:** nach Antworten, die man hört (Stil, Tempo, Aufbau, Gefühl eines Parts …), eine Skizze auf
+  Knopfdruck.
+- **Übersicht oben:** Name, Thema, Gefühl, Stil, Tempo, Tonart, Länge und Stimme des Songs, jeweils ein Klick zum
+  Schritt; wie viele Fragen beantwortet sind und „nächste offene Frage“.
+- Nach der letzten Frage eines Schritts steht da, **was feststeht**, mit „ändern“ je Antwort, Anhören und Weiter.
+- Die Antworten kommen in den **Bauplan** und bleiben bei ihrem Part, wenn du den Aufbau umbaust. **Rückgängig** nimmt
+  jetzt auch die Antwort zurück, nicht nur den Song. „Neu anfangen“ behält die Antworten zu Stil, Gesang und Mix.
+- Die Kopfzeile der Werkstatt (Fragen, Einfach/Profi, Rückgängig, Baupläne) bricht auf schmalen Fenstern um.
+- CI: Die Tests auf Windows dürfen 45 statt 30 Minuten laufen; nach dem Merge von 1.13 wurde der Lauf nach 30
+  Minuten abgebrochen, obwohl alle Tests bestanden hatten.
+
 ## 1.13.0
 
 Neu ist die **Song-Werkstatt** (eigener Tab, in der einfachen und der Profi-Ansicht): Den Song baust du selbst,

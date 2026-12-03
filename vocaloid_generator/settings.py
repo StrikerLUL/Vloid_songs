@@ -403,6 +403,7 @@ class SongSettings(BaseModel):
     voice_color_base: dict[str, float] = Field(default_factory=dict)
     # 1.13.0: Song-Werkstatt (werkstatt.py, gui/werkstatt.py)
     werkstatt_profi: bool = False      # die Werkstatt zeigt alle Regler je Schritt (aus: nur die wichtigsten)
+    werkstatt_fragen: bool = True      # 1.14.0: jeder Schritt der Werkstatt beginnt mit Fragen (werkstatt_fragen.py)
     # wer in einem Vorkommen spielt: {„Verse#1“: [„piano“, „bass“]}; fehlt es, entscheidet der Stil wie bisher
     part_instruments: dict[str, list[str]] = Field(default_factory=dict)
 

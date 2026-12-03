@@ -1,6 +1,7 @@
 # test_app_1130.py – Die Song-Werkstatt in der Oberfläche (1.13.0): Schritte, Aufbau, Part für Part, Entwürfe, Song
 #
-# Skizzen, Analyse und Varianten sind hier ersetzt (test_werkstatt_1130 prüft sie echt); gesungen wird nie.
+# Skizzen, Analyse und Varianten sind hier ersetzt (test_werkstatt_1130 prüft sie echt); gesungen wird nie. Die Fragen
+# von 1.14.0 sind hier aus (test_app_1140 prüft sie): so sind die Regler gleich zu sehen.
 import os
 
 import numpy as np
@@ -81,14 +82,14 @@ def captured(monkeypatch):
 
 @pytest_asyncio.fixture
 async def user(tmp_path, captured, fake_workshop):
-    settings_for(tmp_path, lyrics="").save()
+    settings_for(tmp_path, lyrics="", werkstatt_fragen=False).save()
     async with user_simulation(root=page.build) as user:
         yield user
 
 
 @pytest_asyncio.fixture
 async def simple_user(tmp_path, captured, fake_workshop):
-    settings_for(tmp_path, simple_view=True, lyrics="").save()
+    settings_for(tmp_path, simple_view=True, lyrics="", werkstatt_fragen=False).save()
     async with user_simulation(root=page.build) as user:
         yield user
 

@@ -4,6 +4,10 @@
 # das Wichtigste mit guten Vorschlägen, „Profi“ alle Regler. Die Werkstatt ändert die Einstellungen der Seite: was hier
 # entsteht, steht auch in den Tabs, und „Song machen“ erzeugt genau diesen Song. Wie Skizzen, Varianten, Besetzung je
 # Part und Baupläne funktionieren, steht in werkstatt.py.
+#
+# 1.14.0: Mit „Fragen“ beginnt jeder Schritt mit ein paar Fragen, eine nach der anderen (werkstatt_fragen.py); im
+# Schritt „Part für Part“ jeder Part für sich, Melodie und Akkorde im Duell zweier Fassungen. Nach der letzten Frage
+# steht da, was feststeht; die Regler von 1.13.0 liegen darunter unter „Feinschliff“. Darüber der Steckbrief des Songs.
 import hashlib
 import json
 import logging
@@ -19,6 +23,7 @@ import config
 import spannung
 import textbaukasten
 import werkstatt as ws
+import werkstatt_fragen as wf
 from gui import labels
 from settings import INSTRUMENTS, KEYS, MASTER_TARGETS, SongSettings
 from styles import STYLES
@@ -66,11 +71,24 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
         meta.text_mood = "bittersüß"
     undo = ws.Rueckgaengig()
     cache = {"analyse": None, "stamp": "", "tried": "", "variants": None, "variant_for": "", "variant_stamp": "",
-             "casting": None, "typing": ""}
+             "casting": None, "typing": "",
+             # 1.14.0, Fragen: welche Frage je Schritt oder Part gezeigt wird, Schritte ohne Fragen, was die letzte
+             # Antwort eingestellt hat, was man danach anhören kann, das laufende Duell
+             "frage": {}, "skip": set(), "said": "", "listen": None, "duel": None, "alle_stile": False,
+             "singers": None}
 
     # ── Hilfen ─────────────────────────────────────────────────────────────────────────────────────────────────────
     def keep() -> None:
         ws.remember(meta)
+
+    def push(label: str) -> None:
+        """Vor einer Änderung: Song und Werkstatt merken, damit Rückgängig beides zurückholt."""
+        undo.push(s, label, meta)
+
+    def singers() -> tuple:
+        if cache["singers"] is None:
+            cache["singers"] = tuple(tools.singers())
+        return cache["singers"]
 
     def undo_state() -> None:
         undo_button.set_enabled(len(undo) > 0)
@@ -84,7 +102,7 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
             content.refresh()
 
     def change(label: str, **values) -> None:
-        undo.push(s, label)
+        push(label)
         for name, value in values.items():
             setattr(s, name, value)
         after()
@@ -187,6 +205,8 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
 
     def go(step: int) -> None:
         meta.step = max(0, min(step, len(ws.STEPS) - 1))
+        cache["frage"].pop(ws.STEP_KEYS[meta.step], None)      # dort weiter, wo noch eine Frage offen ist
+        cache.update(said="", listen=None, duel=None)
         tools.save_settings()
         keep()
         content.refresh()
@@ -205,7 +225,12 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
             return
         label, data = found
         ws.restore(s, data)
-        cache["variants"] = None
+        if ws.META_KEY in data:                                 # die Werkstatt dazu, nur Schritt und Part bleiben
+            old = ws.Werkstatt.model_validate(data[ws.META_KEY])
+            for attr in ws.Werkstatt.model_fields:
+                if attr not in ("step", "selected"):
+                    setattr(meta, attr, getattr(old, attr))
+        cache.update(variants=None, duel=None, said="")
         ui.notify(f"Rückgängig: {label}")
         after()
 
@@ -257,7 +282,7 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
                 except (OSError, ValueError) as e:
                     ui.notify(f"Bauplan nicht lesbar: {e}", type="warning")
                     return
-                undo.push(s, f"Bauplan {name} laden")
+                push(f"Bauplan {name} laden")
                 ws.restore(s, ws.song_fields(new))
                 for attr in ws.Werkstatt.model_fields:
                     setattr(meta, attr, getattr(loaded, attr))
@@ -279,13 +304,13 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
                      "Tonart, Stimme und Mix bleiben. Mit Rückgängig kommt der alte zurück.").classes("text-body2")
 
             def start() -> None:
-                undo.push(s, "Neu anfangen")
+                push("Neu anfangen")
                 for name, value in ws.fresh(s).items():
                     setattr(s, name, value)
-                theme, mood = meta.theme, meta.text_mood
-                for attr, value in ws.Werkstatt(theme=theme, text_mood=mood).model_dump().items():
+                theme, mood, kept = meta.theme, meta.text_mood, wf.after_fresh(meta)
+                for attr, value in ws.Werkstatt(theme=theme, text_mood=mood, antworten=kept).model_dump().items():
                     setattr(meta, attr, value)
-                cache.update(analyse=None, variants=None, casting=None)
+                cache.update(analyse=None, variants=None, casting=None, duel=None, said="", frage={})
                 dialog.close()
                 after()
 
@@ -296,9 +321,13 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
         dialog.open()
 
     with ui.column().classes("w-full gap-2").mark("ws-panel") as panel:
-        with ui.row().classes("w-full items-center no-wrap gap-2"):
+        with ui.row().classes("w-full items-center gap-2"):
             ui.label("Song-Werkstatt").classes("text-h6")
             ui.space()
+            ui.switch("Fragen").bind_value(s, "werkstatt_fragen").on_value_change(lambda: content.refresh()) \
+                .props("dense color=secondary").mark("ws-fragen") \
+                .tooltip("An: jeder Schritt beginnt mit Fragen, die Regler liegen unter „Feinschliff“. Aus: gleich "
+                         "alle Regler")
             ui.toggle({False: "Einfach", True: "Profi"}).bind_value(s, "werkstatt_profi") \
                 .on_value_change(lambda: content.refresh()).props("no-caps dense rounded toggle-color=secondary") \
                 .mark("ws-mode").tooltip("Einfach: je Schritt das Wichtigste mit Vorschlägen. Profi: alle Regler")
@@ -334,7 +363,7 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
         favorite_voice(s)
 
     def surprise() -> None:
-        undo.push(s, "Überrasch mich")
+        push("Überrasch mich")
         rng = random.Random()
         s.style = rng.choice(list(STYLES))
         style_values()
@@ -351,7 +380,7 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
     def whole_text() -> None:
         from gui import textbau
         title = ws.title_of(s.lyrics)
-        undo.push(s, "Text für den ganzen Song")
+        push("Text für den ganzen Song")
 
         def done() -> None:
             if title:
@@ -392,7 +421,7 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
     def choose_style(value: str) -> None:
         if not value or value == s.style:
             return
-        undo.push(s, f"Stil {value}")
+        push(f"Stil {value}")
         s.style = value
         style_values()
         after()
@@ -415,7 +444,7 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
                 ui.button("schneller", icon="add", on_click=lambda: tempo(TEMPO_STEP)) \
                     .props("outline dense no-caps").mark("ws-faster")
                 ui.button("typisch", icon="auto_fix_high",
-                          on_click=lambda: (undo.push(s, "Typische Werte"), style_values(), after())) \
+                          on_click=lambda: (push("Typische Werte"), style_values(), after())) \
                     .props("flat dense no-caps").mark("ws-typical") \
                     .tooltip("Tempo, Tonart und Lautstärken, wie sie für den Stil typisch sind")
             with ui.row().classes("w-full items-center gap-2"):
@@ -454,11 +483,12 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
         except ValueError as e:
             ui.notify(str(e), type="warning")
             return
-        undo.push(s, label)
+        push(label)
+        meta.antworten = wf.after_rebuild(s, order, meta)       # die Antworten je Part bleiben bei ihrem Part
         for name, value in updates.items():
             setattr(s, name, value)
         meta.notes = notes
-        cache["variants"] = None
+        cache.update(variants=None, duel=None)
         after()
 
     def set_bars(kind: str, bars: int) -> None:
@@ -525,6 +555,10 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
     # ── Schritt 4: Part für Part ───────────────────────────────────────────────────────────────────────────────────
     def select(index: int) -> None:
         meta.selected = max(0, min(index, len(s.active_sections) - 1))
+        found = selected()
+        if found is not None:
+            cache["frage"].pop(found.key, None)
+        cache.update(said="", listen=None, duel=None)
         keep()
         content.refresh()
 
@@ -665,7 +699,7 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
 
     def set_text(p: ws.Part, value: str) -> None:
         if cache["typing"] != p.key:
-            undo.push(s, f"Text {ws.names(s).get(p.key, p.key)}")
+            push(f"Text {ws.names(s).get(p.key, p.key)}")
             cache["typing"] = p.key
             undo_button.set_enabled(True)
         s.lyrics = ws.with_part_text(s.lyrics, p.kind, p.occurrence, value, list(s.active_sections))
@@ -673,24 +707,13 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
             s.numbered_lyrics = True
 
     def build_text(p: ws.Part) -> None:
-        hook = textbaukasten.title_word(meta.hook) if meta.hook else None
-        base = s.with_updates(numbered_lyrics=True) if p.occurrence > 1 else s
         try:
-            song = textbaukasten.build(base, meta.theme, meta.text_mood, hook)
-        except (KeyError, ValueError) as e:
-            ui.notify(f"Text nicht gebaut: {e}", type="warning")
+            updates, hook = ws.part_text_built(s, meta.theme, meta.text_mood, meta.hook, p)
+        except ValueError as e:
+            ui.notify(str(e), type="warning")
             return
         if not meta.hook:
-            meta.hook = song.hook.text
-        part = next((t for t in song.parts if t.kind == p.kind and (t.number == p.occurrence or t.kind == "Chorus")),
-                    None)
-        if part is None:
-            ui.notify("Für diesen Part hat der Baukasten keine Zeilen.", type="warning")
-            return
-        text = "\n".join(f"{line.text}\n> {line.german}" for line in part.lines if line is not None)
-        updates = {"lyrics": ws.with_part_text(s.lyrics, p.kind, p.occurrence, text, list(s.active_sections))}
-        if p.occurrence > 1:
-            updates["numbered_lyrics"] = True
+            meta.hook = hook
         change(f"Text {ws.names(s)[p.key]} gebaut", **updates)
 
     def text_box(p: ws.Part) -> None:
@@ -826,6 +849,15 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
                 .tooltip("Neue Melodien, Akkorde und Rhythmen für alles, was nicht gesperrt ist")
         found = info(p)
         names = ws.names(s)
+        if asking("parts"):
+            if not question_card("parts", p):
+                summary_card("parts", p)
+            with ui.expansion(f"Feinschliff für {names[p.key]}", icon="tune").classes("w-full").mark("ws-fine"):
+                part_card(p, found, names)
+        else:
+            part_card(p, found, names)
+
+    def part_card(p: ws.Part, found, names: dict) -> None:
         with ui.card().classes("w-full bg-grey-10 q-pa-sm").mark("ws-part-card"):
             with ui.row().classes("w-full items-center no-wrap gap-1"):
                 ui.button(icon="chevron_left", on_click=lambda: select(p.index - 1)).props("flat round dense") \
@@ -914,7 +946,7 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
     def keep_voice(singer: str) -> None:
         """Die Stimme aus dem Casting nehmen und als Lieblingsstimme des Stils merken."""
         import casting
-        undo.push(s, f"Stimme {singer}")
+        push(f"Stimme {singer}")
         casting.remember(s, singer)
         s.singer = singer
         after()
@@ -1035,11 +1067,294 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
              "„Song machen“ hält den Seed fest, damit du danach weiter an diesem Song bauen kannst.")
         ui.button("Bauplan speichern …", icon="save", on_click=save_dialog).props("flat no-caps").mark("ws-save-final")
 
+
+    # ── Fragen (1.14.0): eine Frage nach der anderen, die Regler unter „Feinschliff“ ─────────────────────────────
+    def lage(part: Optional[ws.Part] = None) -> wf.Lage:
+        return wf.Lage(s, meta, part, cache["analyse"], singers(), cache["alle_stile"])
+
+    def asking(step_key: str) -> bool:
+        return s.werkstatt_fragen and step_key in wf.STEPS_WITH_QUESTIONS and step_key not in cache["skip"]
+
+    def scope_of(step_key: str, part: Optional[ws.Part]) -> str:
+        return part.key if part is not None else step_key
+
+    def position(scope: str, questions: list, here: wf.Lage) -> int:
+        found = cache["frage"].get(scope)
+        return max(0, min(wf.first_open(questions, here) if found is None else found, len(questions)))
+
+    def move(scope: str, index: int) -> None:
+        cache["frage"][scope] = index
+        cache.update(said="", listen=None, duel=None)
+        content.refresh()
+
+    def answer(frage: wf.Frage, key: str, own: str = "", part: Optional[ws.Part] = None,
+               updates: Optional[dict] = None, label: str = "", why: str = "") -> None:
+        """Eine Antwort übernehmen: einstellen, merken, zur nächsten Frage."""
+        here = lage(part)
+        try:
+            found = wf.beantworten(frage, here, key, own, updates, label)
+        except ValueError as e:
+            ui.notify(str(e), type="warning", multi_line=True)
+            return
+        push(f"Antwort: {frage.short}")
+        questions = wf.fragen(frage.step, here, s.werkstatt_profi)
+        index = next((n for n, f in enumerate(questions) if f.key == frage.key), len(questions) - 1)
+        wf.einsetzen(s, found.updates)
+        for name, value in found.meta.items():
+            setattr(meta, name, value)
+        if "style" in found.updates:
+            from gui.panels import favorite_voice
+            favorite_voice(s)
+        cache["frage"][scope_of(frage.step, part)] = index + 1
+        cache.update(said=f"{why} {found.says}".strip(), listen=(frage, part) if frage.listen else None,
+                     duel=None, variants=None)
+        after()
+
+    def decide(frage: wf.Frage, part: Optional[ws.Part]) -> None:
+        here = lage(part)
+        key, reason = wf.entscheide(frage, here)
+        label = wf.label_of(frage, here, key)
+        answer(frage, key, part=part, why=f"Ich habe „{label}“ genommen: {reason}")
+
+    async def preview(frage: wf.Frage, key: str) -> None:
+        """Hörprobe einer Antwort, bevor man sie nimmt (der Refrain in einem anderen Stil …)."""
+        try:
+            found = wf.beantworten(frage, lage(), key)
+        except ValueError as e:
+            ui.notify(str(e), type="warning")
+            return
+        copy = wf.vorschau(heard(fixed()), found)
+        at = "Chorus#1" if "Chorus" in copy.active_sections else None
+        got = await background(lambda report: ws.skizze(copy, at, None, report), "Hörprobe")
+        if got:
+            await tools.play(f"Hörprobe: {wf.label_of(frage, lage(), key)}", got[0])
+
+    async def start_duel(frage: wf.Frage, part: ws.Part) -> None:
+        current = heard(fixed())
+        found = await background(lambda report: ws.varianten(current, frage.duel, part.key, 3, report), "Fassungen")
+        if not found:
+            return
+        cache["duel"] = {"key": wf.record_key(frage.key, lage(part)), "stamp": stamp(s), "variants": found,
+                         "duel": wf.Duell([v.label for v in found])}
+        content.refresh()
+        await tools.play(f"{ws.names(s)[part.key]}: {version_name(found[0].label)}", found[0].path)
+
+    def version_name(label: str) -> str:
+        return "jetzige Fassung" if label == "jetzt" else f"Fassung {label}"
+
+    async def pick(frage: wf.Frage, part: ws.Part, label: str) -> None:
+        state = cache["duel"]
+        if state is None:
+            return
+        duel, by_label = state["duel"], {v.label: v for v in state["variants"]}
+        duel.pick(label)
+        if duel.done:
+            v = by_label[duel.champion]
+            what = wf.DUEL_NAMES.get(frage.duel, frage.short)
+            answer(frage, wf.KEEP if v.label == "jetzt" else v.label, part=part, updates=v.updates or None,
+                   label=version_name(v.label),
+                   why=f"{what}: {version_name(v.label)} hat gewonnen; sie gilt für alle Parts dieser Art.")
+            return
+        content.refresh()
+        challenger = duel.pair()[1]
+        await tools.play(f"{ws.names(s)[part.key]}: {version_name(challenger)}", by_label[challenger].path)
+
+    def said_line() -> None:
+        if cache["said"]:
+            with ui.row().classes("w-full items-start no-wrap gap-1"):
+                ui.icon("check_circle", size="xs").classes("text-green-5 q-mt-xs")
+                ui.label(cache["said"]).classes("text-caption text-green-5").mark("ws-said")
+        done = cache["listen"]
+        if done is not None:
+            frage, part = done
+            ui.button("So klingt es jetzt", icon="hearing",
+                      on_click=lambda: listen(wf.listen_key(frage, lage(part)))) \
+                .props("outline dense no-caps color=secondary").mark("ws-listen-now") \
+                .tooltip("Eine Skizze in wenigen Sekunden, ohne Gesang: die Melodie spielt ein Synth")
+
+    def answer_grid(frage: wf.Frage, part: Optional[ws.Part], here: wf.Lage, chosen: Optional[dict]) -> None:
+        answers = frage.answers(here)
+        with ui.element("div").classes("w-full").mark("ws-answers") \
+                .style("display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 6px"):
+            for n, a in enumerate(answers):
+                picked = chosen is not None and chosen.get("key") == a.key
+                with ui.row().classes("no-wrap items-stretch gap-0"):
+                    with ui.button(on_click=lambda _, a=a: answer(frage, a.key, part=part)) \
+                            .props(f"{'unelevated color=secondary' if picked else 'outline'} no-caps align=left") \
+                            .classes("col").mark(f"ws-answer-{n}", f"ws-answer-{a.key.replace(' ', '_')}"):
+                        with ui.row().classes("items-center no-wrap gap-2 text-left"):
+                            if a.icon:
+                                ui.icon(a.icon)
+                            with ui.column().classes("gap-0"):
+                                ui.label(a.label).classes("text-subtitle2").style("line-height: 1.2")
+                                if a.blurb:
+                                    ui.label(a.blurb).classes("text-caption") \
+                                        .style("opacity: .75; white-space: normal; line-height: 1.2")
+                    if frage.key == "stil.stil":
+                        ui.button(icon="play_arrow", on_click=lambda _, a=a: preview(frage, a.key)) \
+                            .props("flat dense").mark(f"ws-preview-{n}").tooltip(f"Refrain als {a.label} anhören")
+        if frage.key == "stil.stil":
+            ui.button("nur die passenden Stile" if cache["alle_stile"] else "alle Stile zeigen", icon="list",
+                      on_click=lambda: (cache.update(alle_stile=not cache["alle_stile"]), content.refresh())) \
+                .props("flat dense no-caps").mark("ws-all-styles")
+        if frage.key == "gesang.stimme":
+            with ui.row().classes("w-full items-center gap-1"):
+                ui.button("Alle Stimmen anhören (Casting)", icon="groups", on_click=cast) \
+                    .props("flat dense no-caps").mark("ws-question-cast") \
+                    .tooltip("Jede installierte NEUTRINO-Stimme singt den Refrain, kurz zum Anhören")
+                for a in cache["casting"] or []:
+                    with ui.button_group().props("outline"):
+                        ui.button(a.singer, icon="play_arrow", on_click=lambda _, a=a: tools.play(a.singer, a.wav)) \
+                            .props("outline dense no-caps")
+                        ui.button(icon="check", on_click=lambda _, a=a: answer(frage, a.singer, part=part)) \
+                            .props("outline dense color=secondary")
+
+    def duel_box(frage: wf.Frage, part: ws.Part, here: wf.Lage) -> None:
+        state = cache["duel"]
+        if state is not None and (state["key"] != wf.record_key(frage.key, here) or state["stamp"] != stamp(s)):
+            state = cache["duel"] = None
+        if state is None:
+            with ui.row().classes("w-full items-center gap-2"):
+                ui.button("Fassungen vergleichen", icon="compare_arrows", on_click=lambda: start_duel(frage, part)) \
+                    .props("unelevated no-caps color=secondary").mark("ws-duel-start")
+                ui.button("So lassen", icon="check", on_click=lambda: answer(frage, wf.KEEP, part=part)) \
+                    .props("outline no-caps").mark("ws-duel-keep")
+            hint("Erst entstehen drei neue Fassungen (je nach Rechner bis zu einer Minute). Dann hörst du immer zwei "
+                 "und behältst die bessere, bis eine übrig ist.")
+            return
+        duel, by_label = state["duel"], {v.label: v for v in state["variants"]}
+        ui.label(f"Runde {duel.round} von {duel.rounds}: welche gefällt dir besser?").classes("text-subtitle2") \
+            .mark("ws-duel-round")
+        with ui.row().classes("w-full no-wrap gap-2"):
+            for label in duel.pair():
+                with ui.card().classes("col q-pa-sm items-center").mark(f"ws-duel-{label}"):
+                    ui.label(version_name(label)).classes("text-subtitle1")
+                    ui.button("anhören", icon="play_arrow",
+                              on_click=lambda _, lb=label: tools.play(f"{here.name}: {version_name(lb)}",
+                                                                      by_label[lb].path)) \
+                        .props("outline dense no-caps").mark(f"ws-duel-play-{label}")
+                    ui.button("die ist besser", icon="thumb_up", on_click=lambda _, lb=label: pick(frage, part, lb)) \
+                        .props("unelevated dense no-caps color=secondary").mark(f"ws-duel-pick-{label}")
+
+    def question_card(step_key: str, part: Optional[ws.Part] = None) -> bool:
+        """Die Frage, die gerade dran ist; False, wenn alle Fragen des Schritts (des Parts) beantwortet sind."""
+        here = lage(part)
+        questions = wf.fragen(step_key, here, s.werkstatt_profi)
+        scope = scope_of(step_key, part)
+        n = position(scope, questions, here)
+        if n >= len(questions):
+            return False
+        frage = questions[n]
+        with ui.card().classes("w-full q-pa-md gap-2").style("border: 1px solid rgba(255, 79, 139, .45)") \
+                .mark("ws-question"):
+            with ui.row().classes("w-full items-center no-wrap gap-2"):
+                ui.label(f"Frage {n + 1} von {len(questions)}" + (f" zu {here.name}" if part else "")) \
+                    .classes("text-caption text-grey-5").mark("ws-question-count")
+                ui.label("".join("●" if i <= n else "○" for i in range(len(questions)))) \
+                    .classes("text-caption text-pink-4")
+                ui.space()
+                if part is None:
+                    ui.button("gleich alle Regler", icon="tune",
+                              on_click=lambda: (cache["skip"].add(step_key), content.refresh())) \
+                        .props("flat dense no-caps size=sm").mark("ws-skip-questions")
+            said_line()
+            ui.label(frage.ask(here)).classes("text-h6").style("line-height: 1.25").mark("ws-question-text")
+            with ui.row().classes("w-full items-start no-wrap gap-1"):
+                ui.icon("lightbulb", size="xs").classes("text-amber-5 q-mt-xs")
+                ui.label(frage.why).classes("text-caption text-grey-4")
+            if frage.duel:
+                duel_box(frage, part, here)
+            else:
+                answer_grid(frage, part, here, wf.answered(frage, here))
+            if frage.free:
+                with ui.row().classes("w-full items-center no-wrap gap-2"):
+                    if frage.free_lines:
+                        box = ui.textarea(frage.free).props("outlined dense autogrow").classes("col")
+                    else:
+                        box = ui.input(frage.free).props("outlined dense").classes("col")
+                        box.on("keydown.enter", lambda: answer(frage, wf.OWN, box.value or "", part=part))
+                    box.mark("ws-free")
+                    ui.button("Übernehmen", icon="check",
+                              on_click=lambda: answer(frage, wf.OWN, box.value or "", part=part)) \
+                        .props("unelevated dense no-caps").mark("ws-free-ok")
+            with ui.row().classes("w-full items-center gap-1"):
+                ui.button("vorige Frage", icon="chevron_left", on_click=lambda: move(scope, n - 1)) \
+                    .props("flat dense no-caps").mark("ws-question-back").set_enabled(n > 0)
+                ui.button("Entscheide du", icon="casino", on_click=lambda: decide(frage, part)) \
+                    .props("outline dense no-caps color=secondary").mark("ws-decide") \
+                    .tooltip("Die Werkstatt nimmt die Antwort, die sie empfiehlt, und sagt, warum")
+                ui.space()
+                ui.button("überspringen", icon="skip_next", on_click=lambda: move(scope, n + 1)) \
+                    .props("flat dense no-caps").mark("ws-question-skip")
+        return True
+
+    SUMMARY_LISTEN = {"stil": "chorus", "aufbau": "song", "mix": "chorus"}
+
+    def summary_card(step_key: str, part: Optional[ws.Part] = None) -> None:
+        """Nach der letzten Frage: was feststeht, ändern, anhören, weiter."""
+        here = lage(part)
+        scope = scope_of(step_key, part)
+        rows = wf.zusammenfassung(step_key, here, s.werkstatt_profi)
+        with ui.card().classes("w-full q-pa-md gap-1").mark("ws-summary-card"):
+            said_line()
+            ui.label(f"{here.name}: das steht fest" if part else "Das steht fest").classes("text-h6")
+            for n, (frage, got) in enumerate(rows):
+                with ui.row().classes("w-full items-center no-wrap gap-2"):
+                    ui.label(frage.short).classes("w-28 text-caption text-grey-5")
+                    ui.label(got["label"] if got else "offen") \
+                        .classes("col text-body2" + ("" if got else " text-amber-5")).mark(f"ws-summary-{n}")
+                    ui.button("ändern", on_click=lambda _, n=n: move(scope, n)).props("flat dense no-caps") \
+                        .mark(f"ws-change-{n}")
+            with ui.row().classes("w-full items-center gap-2 q-mt-sm"):
+                if part is not None:
+                    ui.button(f"{here.name} anhören", icon="hearing", on_click=lambda: listen(part.key)) \
+                        .props("outline no-caps").mark("ws-summary-listen")
+                    found = ws.parts(s)
+                    if part.index < len(found) - 1:
+                        following = found[part.index + 1]
+                        ui.button(f"Weiter: {ws.names(s)[following.key]}", icon="chevron_right",
+                                  on_click=lambda: select(part.index + 1)) \
+                            .props("unelevated no-caps color=secondary").mark("ws-next-part-questions")
+                    else:
+                        ui.button(f"Alle Parts fertig – weiter: {ws.STEPS[meta.step + 1][1]}", icon="done_all",
+                                  on_click=lambda: go(meta.step + 1)) \
+                            .props("unelevated no-caps color=secondary").mark("ws-parts-done")
+                elif step_key in SUMMARY_LISTEN:
+                    what = SUMMARY_LISTEN[step_key]
+                    at = "Chorus#1" if what == "chorus" and "Chorus" in s.active_sections else None
+                    ui.button("Refrain anhören" if at else "Ganzen Song anhören", icon="hearing",
+                              on_click=lambda: listen(at)).props("outline no-caps").mark("ws-summary-listen")
+
+    def profile() -> None:
+        """Der Steckbrief des Songs: was schon feststeht, und wie viele Fragen offen sind."""
+        done, total = wf.fortschritt(s, meta, singers(), s.werkstatt_profi, cache["analyse"])
+        with ui.row().classes("w-full items-center gap-1").mark("ws-profile"):
+            for n, (name, value, step) in enumerate(wf.steckbrief(s, meta)):
+                ui.button(f"{name}: {value}", on_click=lambda _, st=step: go(ws.STEP_KEYS.index(st))) \
+                    .props("outline rounded dense no-caps size=sm").mark(f"ws-profile-{n}")
+        with ui.row().classes("w-full items-center no-wrap gap-2"):
+            ui.linear_progress(value=done / total if total else 1, show_value=False) \
+                .props("rounded color=secondary").classes("col")
+            ui.label(f"{done} von {total} Fragen beantwortet").classes("text-caption").mark("ws-progress")
+            found = wf.next_open(s, meta, singers(), s.werkstatt_profi, cache["analyse"])
+            if found is not None:
+                ui.button("nächste offene Frage", icon="help_outline", on_click=lambda: go_open(*found)) \
+                    .props("flat dense no-caps").mark("ws-next-open")
+
+    def go_open(step_key: str, index: Optional[int]) -> None:
+        if index is not None:
+            meta.selected = index
+            cache["frage"].pop(ws.parts(s)[index].key, None)
+        cache["skip"].discard(step_key)
+        go(ws.STEP_KEYS.index(step_key))
+
     views = {"idee": step_idee, "stil": step_stil, "aufbau": step_aufbau, "parts": step_parts,
                   "gesang": step_gesang, "mix": step_mix, "fertig": step_fertig}
 
     @ui.refreshable
     def content() -> None:
+        if s.werkstatt_fragen:
+            profile()
         with ui.row().classes("w-full gap-1 no-wrap").style("overflow-x: auto").mark("ws-steps"):
             for i, (key, name) in enumerate(ws.STEPS):
                 current = i == meta.step
@@ -1050,7 +1365,18 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
         ui.label(f"Schritt {meta.step + 1} von {len(ws.STEPS)}: {name}").classes("text-subtitle1") \
             .mark("ws-step-title")
         with ui.column().classes("w-full gap-2").mark(f"ws-body-{key}"):
-            views[key]()
+            if key != "parts" and asking(key):
+                if not question_card(key):
+                    summary_card(key)
+                with ui.expansion("Feinschliff: alle Regler dieses Schritts", icon="tune").classes("w-full") \
+                        .mark("ws-fine"):
+                    views[key]()
+            else:
+                if s.werkstatt_fragen and key in cache["skip"]:
+                    ui.button("Zurück zu den Fragen", icon="help_outline",
+                              on_click=lambda: (cache["skip"].discard(key), content.refresh())) \
+                        .props("flat dense no-caps").mark("ws-back-to-questions")
+                views[key]()
         with ui.row().classes("w-full items-center q-mt-md"):
             ui.button("Zurück", icon="chevron_left", on_click=lambda: go(meta.step - 1)) \
                 .props("flat no-caps").mark("ws-back").set_enabled(meta.step > 0)

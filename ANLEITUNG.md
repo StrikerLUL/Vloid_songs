@@ -3,6 +3,19 @@
 In fünf Schritten zum ersten Song. Alles Weitere steht darunter; wenn etwas nicht klappt, hilft
 **Hilfe › Fehlerbehebung**.
 
+## Neu in 1.14: die Werkstatt fragt
+
+Im Tab **Werkstatt** beginnt jeder Schritt mit Fragen, eine nach der anderen: worum es geht, wie man sich danach
+fühlen soll, wo man den Song hört, wie lang er wird, wer singt … Klick einfach eine Antwort an. Jede Antwort stellt
+sofort etwas ein, und ein grüner Satz sagt, was. **Entscheide du** nimmt die Antwort, die die Werkstatt empfiehlt;
+**vorige Frage** und **überspringen** gehen vor und zurück. Bei den Stilen spielt ▶ den Refrain in diesem Stil, bevor
+du wählst. Nach der letzten Frage siehst du, was feststeht, und kannst jede Antwort **ändern**.
+
+Im Schritt **Part für Part** fragt die Werkstatt jeden Part einzeln: wie er sich anfühlen soll, wer spielt, was
+gesungen wird. Bei Melodie und Akkorden gibt es ein **Hör-Duell**: zwei Fassungen hören, die bessere behalten, bis eine
+übrig ist. Oben steht die Übersicht des Songs; „nächste offene Frage“ springt dorthin, wo noch etwas fehlt. Die Regler
+liegen unter **Feinschliff**; wer gleich alle will, schaltet oben **Fragen** aus.
+
 ## Neu in 1.13: die Song-Werkstatt
 
 Im Tab **Werkstatt** (auch in der einfachen Ansicht, dort über „Song selbst bauen“) baust du den Song selbst, Schritt

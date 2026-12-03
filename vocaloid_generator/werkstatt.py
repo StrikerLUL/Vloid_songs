@@ -52,7 +52,7 @@ NOT_IN_DRAFT = ("neutrino_pfad", "soundfont_pfad", "output_ordner", "vst_path", 
                 "reference_folder", "voicevox_url", "reuse_steps", "log_file", "update_check", "setup_wizard",
                 "done_notice", "show_karaoke", "lyric_hints", "shortcuts", "simple_view", "tidy_switches",
                 "remote_lan", "video_links", "local_cache", "history_keep", "keep_projects", "werkstatt_profi",
-                "quality", "draft")
+                "werkstatt_fragen", "quality", "draft")
 
 # Vorlagen für den Aufbau, zusätzlich zu Kurz, Standard und Lang (gui.labels.STRUCTURES)
 STRUCTURES = {
@@ -294,6 +294,28 @@ def with_title(lyrics: str, title: str) -> str:
     return join_blocks(blocks)
 
 
+def part_text_built(settings, theme: str, mood: str, hook: str, part: "Part") -> tuple:
+    """Ein Text für diesen einen Part aus dem Text-Baukasten, mit Übersetzung fürs Video.
+    Rückgabe: ({Feld: Wert}, das Titelwort, das der Baukasten genommen hat). ValueError, wenn es keine Zeilen gibt."""
+    import textbaukasten
+    word = textbaukasten.title_word(hook) if hook else None
+    base = settings.with_updates(numbered_lyrics=True) if part.occurrence > 1 else settings
+    try:
+        song = textbaukasten.build(base, theme, mood, word)
+    except (KeyError, ValueError) as e:
+        raise ValueError(f"Text nicht gebaut: {e}") from e
+    found = next((t for t in song.parts if t.kind == part.kind and (t.number == part.occurrence
+                                                                     or t.kind == "Chorus")), None)
+    if found is None:
+        raise ValueError("Für diesen Part hat der Baukasten keine Zeilen.")
+    text = "\n".join(f"{line.text}\n> {line.german}" for line in found.lines if line is not None)
+    updates = {"lyrics": with_part_text(settings.lyrics, part.kind, part.occurrence, text,
+                                        list(settings.active_sections))}
+    if part.occurrence > 1:
+        updates["numbered_lyrics"] = True
+    return updates, song.hook.text
+
+
 def text_check(settings, kind: str, text: str) -> list:
     """lyric_helper.Line je gesungener Zeile dieses Parts: Silben, Platz und ob sie passt."""
     from lyric_helper import check
@@ -344,6 +366,19 @@ def rearranged(settings, order: list, notes: Optional[dict] = None) -> tuple:
     normal = dict(spannung.normals(kinds, settings.mood))
     tension = {k: v for k, v in tension.items() if k in normal and abs(v - normal[k]) > 0.01}
     return {"active_sections": kinds, "tension": tension, "part_instruments": instruments, "lyrics": lyrics}, new_notes
+
+
+def carried(settings, order: list, data: dict) -> dict:
+    """data je Part („Verse#2“: …) für den neuen Ablauf aus rearranged: jeder Wert bleibt bei seinem Part (wie die
+    Notizen). Was neu dazukommt, hat nichts; ein verdoppelter Part bekommt dasselbe."""
+    old = parts(settings)
+    seen, out = {}, {}
+    for x in order:
+        kind = old[x].kind if isinstance(x, int) else x
+        seen[kind] = seen.get(kind, 0) + 1
+        if isinstance(x, int) and old[x].key in data:
+            out[spannung.key(kind, seen[kind])] = data[old[x].key]
+    return out
 
 
 def from_template(settings, kinds: list) -> list:
@@ -754,6 +789,9 @@ def _same_loudness(paths: list) -> None:
 
 
 # ── Rückgängig ─────────────────────────────────────────────────────────────────────────────────────────────────────
+META_KEY = "__werkstatt__"         # unter diesem Schlüssel merkt sich das Rückgängig die Werkstatt
+
+
 class Rueckgaengig:
     """Die letzten Änderungen der Werkstatt am Song (Ablauf, Akkorde, Varianten, Besetzung, Text …)."""
 
@@ -761,8 +799,12 @@ class Rueckgaengig:
         self.most = most
         self.stack: list = []
 
-    def push(self, settings, label: str) -> None:
-        self.stack.append((label, song_fields(settings)))
+    def push(self, settings, label: str, meta: Optional["Werkstatt"] = None) -> None:
+        """Merkt den Song vor einer Änderung; mit meta auch die Werkstatt (Antworten, Thema, Notizen …)."""
+        data = song_fields(settings)
+        if meta is not None:
+            data[META_KEY] = meta.model_dump()
+        self.stack.append((label, data))
         del self.stack[:-self.most]
 
     def pop(self) -> Optional[tuple]:
@@ -784,6 +826,7 @@ def song_fields(settings) -> dict:
 def restore(target: SongSettings, data: dict) -> None:
     """Werte in das bestehende Objekt zurückschreiben (die Bindungen der Oberfläche bleiben, wie page.assign)."""
     from settings import ChannelSettings
+    data = {k: v for k, v in data.items() if k != META_KEY}
     source = SongSettings._validate_leniently({**target.model_dump(), **data})
     for name in data:
         if name == "channels":
@@ -808,6 +851,9 @@ class Werkstatt(BaseModel):
     idea: str = ""                     # worum es geht, in eigenen Worten
     locked: list[str] = Field(default_factory=list)       # gesperrte Sektionsarten
     notes: dict[str, str] = Field(default_factory=dict)   # Notiz je Part („Verse#2“)
+    # 1.14.0: die Antworten auf die Fragen (werkstatt_fragen.py): {„idee.thema“: {„key“: …, „label“: …}};
+    # Fragen zu einem Part mit seinem Schlüssel davor: „Verse#1/part.gefuehl“
+    antworten: dict[str, dict[str, str]] = Field(default_factory=dict)
 
 
 def folder() -> str:

@@ -404,6 +404,8 @@ class SongSettings(BaseModel):
     # 1.13.0: Song-Werkstatt (werkstatt.py, gui/werkstatt.py)
     werkstatt_profi: bool = False      # die Werkstatt zeigt alle Regler je Schritt (aus: nur die wichtigsten)
     werkstatt_fragen: bool = True      # 1.14.0: jeder Schritt der Werkstatt beginnt mit Fragen (werkstatt_fragen.py)
+    # 1.15.0: unter jedem Schalter und oben in jedem Tab steht, was er macht (gui/aussehen.py); aus: nur als Tooltip
+    show_help: bool = True
     # wer in einem Vorkommen spielt: {„Verse#1“: [„piano“, „bass“]}; fehlt es, entscheidet der Stil wie bisher
     part_instruments: dict[str, list[str]] = Field(default_factory=dict)
 

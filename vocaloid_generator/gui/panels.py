@@ -7,6 +7,8 @@ from nicegui import run, ui
 
 import vorlagen
 from gui import labels
+from gui.aussehen import Group, counted, explain, group, option, slider_row
+from gui.aussehen import tip as add_tip
 from lyrics import _HEADER, is_translation, options as lyric_options, syllables
 from settings import KEYS, MASTER_TARGETS, STYLE_OPTIONS, SongSettings
 from styles import STYLES
@@ -17,7 +19,7 @@ PickFn = Callable[..., Awaitable[str | None]]
 
 
 def section_title(text: str) -> None:
-    ui.label(text).classes("text-subtitle1 text-weight-medium q-mt-sm")
+    ui.label(text).classes("vg-eyebrow")
 
 
 def hint(text: str) -> None:
@@ -35,68 +37,88 @@ def song_panel(s: SongSettings, pick: PickFn, apply_template: Callable[[SongSett
         apply_template(new)
         ui.notify(f"Typische Werte für {s.style}: {new.bpm} BPM, {new.key} {labels.SCALES.get(new.scale)}")
 
-    with ui.grid(columns=2).classes("w-full gap-x-4"):
-        with ui.row().classes("items-end no-wrap"):
-            ui.select(list(STYLES), label="Stil").bind_value(s, "style").classes("col").mark("style") \
-                .on("update:model-value", lambda: ui.timer(0.05, lambda: (favorite_voice(s), seed_notice(s)),
-                                                           once=True))
-            ui.button(icon="auto_fix_high", on_click=typical).props("flat round dense").mark("typical") \
-                .tooltip("Typische Werte für diesen Stil: Tempo, Tonart, Ablauf und Lautstärken")
-        ui.select(list(KEYS), label="Tonart").bind_value(s, "key")
-        ui.select(labels.SCALES, label="Tonleiter").bind_value(s, "scale")
-        ui.number("Tempo (BPM)", min=40, max=260, step=1, precision=0) \
-            .bind_value(s, "bpm", forward=lambda v: int(v or 160)).mark("bpm")
-        ui.select(labels.METERS, label="Takt").bind_value(s, "meter").mark("meter") \
-            .tooltip("3/4: Bum-Tschak-Tschak wie ein Walzer. 6/8: wiegend, das Tempo zählt dann die punktierten Viertel "
-                     "(zwei pro Takt, eine Ballade hat etwa 50 bis 70). 4/4 = wie bisher.")
-    # 1.5.0 (C4): ein zweiter Stil mit Anteil
-    with ui.row().classes("w-full items-center no-wrap gap-4"):
-        ui.switch("Mischen mit").bind_value(s, "style_blend").props("dense").mark("switch-style_blend") \
-            .tooltip("Ein Teil der Instrumente spielt mit Klang und Spielweise des zweiten Stils, ein Teil der "
-                     "Sektionen mit seinem Groove, ein Teil der Akkordfolgen kommt aus ihm, z. B. Rock mit 30 % "
-                     "Kawaii Chiptune. Gesang, Melodie und Klangbild bleiben beim ersten Stil")
-        ui.select({"": "keinem zweiten Stil", **{n: n for n in STYLES}}).bind_value(s, "blend_style") \
-            .props("dense").classes("col").mark("blend-style")
-        ui.slider(min=0.1, max=0.5, step=0.05).bind_value(s, "blend_share").props("label dense") \
-            .classes("w-32").mark("blend-share").tooltip("Anteil des zweiten Stils")
-    with ui.row().classes("w-full items-center gap-4"):
-        ui.label("Swing").classes("w-24")
-        ui.slider(min=0, max=0.5, step=0.01).bind_value(s, "swing").props("label").classes("col")
-    with ui.row().classes("w-full items-center gap-4"):
-        ui.label("Humanize").classes("w-24")
-        ui.slider(min=0, max=0.1, step=0.005).bind_value(s, "jitter").props("label").classes("col")
+    with group("Grundlagen", "tune", "Stil, Tonart, Tempo und Takt: das Gerüst jedes Songs.", opened=True,
+               marker="group-basics"):
+        with ui.grid(columns=2).classes("w-full gap-x-4 gap-y-3"):
+            with ui.row().classes("items-center no-wrap"):
+                ui.select(list(STYLES), label="Stil").bind_value(s, "style").classes("col").mark("style") \
+                    .on("update:model-value", lambda: ui.timer(0.05, lambda: (favorite_voice(s), seed_notice(s)),
+                                                               once=True)) \
+                    .tooltip("Bestimmt Band, Klang, Grooves, Akkorde und wie die Melodie singt")
+                ui.button(icon="auto_fix_high", on_click=typical).props("flat round dense").mark("typical") \
+                    .tooltip("Typische Werte für diesen Stil: Tempo, Tonart, Ablauf und Lautstärken")
+            ui.select(list(KEYS), label="Tonart").bind_value(s, "key") \
+                .tooltip("Der Grundton des Songs; höher oder tiefer passt die App an die Stimme an")
+            ui.select(labels.SCALES, label="Tonleiter").bind_value(s, "scale") \
+                .tooltip("Dur klingt hell und fröhlich, Moll traurig oder dramatisch; Dorisch und Phrygisch sind "
+                         "Farben dazwischen")
+            ui.number("Tempo (BPM)", min=40, max=260, step=1, precision=0) \
+                .bind_value(s, "bpm", forward=lambda v: int(v or 160)).mark("bpm") \
+                .tooltip("Schläge pro Minute: etwa 70 ist eine Ballade, 120 Pop, 160 ein schneller Anime-Song")
+            ui.select(labels.METERS, label="Takt").bind_value(s, "meter").mark("meter") \
+                .tooltip("3/4: Bum-Tschak-Tschak wie ein Walzer. 6/8: wiegend, das Tempo zählt dann die punktierten "
+                         "Viertel (zwei pro Takt, eine Ballade hat etwa 50 bis 70). 4/4 = wie bisher.")
+        explain("Stil: Band, Klang und wie die Melodie singt. Tonleiter: Dur klingt hell, Moll eher traurig oder "
+                "dramatisch. Tempo in Schlägen pro Minute: 70 ist eine Ballade, 160 ein schneller Anime-Song. Takt: "
+                "4/4 ist normal, 3/4 ein Walzer, 6/8 wiegt.")
+        # 1.5.0 (C4): ein zweiter Stil mit Anteil
+        with ui.column().classes("vg-option w-full gap-0").mark("option-style_blend"):
+            with ui.row().classes("w-full items-center no-wrap gap-4"):
+                blend = ui.switch("Mischen mit").bind_value(s, "style_blend").props("dense") \
+                    .mark("switch-style_blend")
+                counted(s, "style_blend")
+                ui.select({"": "keinem zweiten Stil", **{n: n for n in STYLES}}).bind_value(s, "blend_style") \
+                    .props("dense").classes("col").mark("blend-style")
+                ui.slider(min=0.1, max=0.5, step=0.05).bind_value(s, "blend_share").props("label dense") \
+                    .classes("w-32").mark("blend-share").tooltip("Anteil des zweiten Stils")
+            blend_help = ("Ein Teil der Instrumente spielt mit Klang und Spielweise des zweiten Stils, ein Teil der "
+                          "Sektionen mit seinem Groove, ein Teil der Akkordfolgen kommt aus ihm, z. B. Rock mit 30 % "
+                          "Kawaii Chiptune. Gesang, Melodie und Klangbild bleiben beim ersten Stil. Der Regler ist der "
+                          "Anteil.")
+            add_tip(blend, blend_help, duplicate=True)
+            explain(blend_help)
+        slider_row(s, "swing", "Swing", 0, 0.5, 0.01,
+                   "Wie ungleich die Achtel sind: 0 = gerade, ab etwa 0,2 hörbar wiegend wie im Lo-Fi oder Jazz.")
+        slider_row(s, "jitter", "Humanize", 0, 0.1, 0.005,
+                   "Kleine zufällige Ungenauigkeiten in Zeit und Lautstärke, damit die Band nicht wie eine Maschine "
+                   "klingt. 0 = ganz exakt.")
 
-    section_title("Seed")
-    ui.number("Seed", min=0, step=1, precision=0, placeholder="leer = jedes Mal ein neuer Song") \
-        .bind_value(s, "seed", forward=lambda v: None if v is None else int(v)).props("clearable").mark("seed")
-    hint("Mit festem Seed bleibt der Song gleich, auch wenn du Mix, Gesang oder Text änderst. "
-         "Leer lassen für jedes Mal einen neuen Song.")
+    with group("Seed: derselbe Song noch einmal", "fingerprint",
+               "Eine Zahl, aus der der ganze Song entsteht. Gleiche Zahl, gleicher Song."):
+        ui.number("Seed", min=0, step=1, precision=0, placeholder="leer = jedes Mal ein neuer Song") \
+            .bind_value(s, "seed", forward=lambda v: None if v is None else int(v)).props("clearable").mark("seed")
+        hint("Mit festem Seed bleibt der Song gleich, auch wenn du Mix, Gesang oder Text änderst. "
+             "Leer lassen für jedes Mal einen neuen Song.")
 
-    section_title("Ablauf")
-    structure_editor(s)
+    with group("Ablauf", "view_timeline", "Welche Teile in welcher Reihenfolge kommen, wie lang sie sind und wie viel "
+               "Energie jeder hat.", opened=True, marker="group-structure"):
+        structure_editor(s)
 
-    section_title("Melodie und Akkorde")
-    for attr, text, tip in MELODY_SWITCHES:
-        ui.switch(text).bind_value(s, attr).props("dense").tooltip(tip).mark(f"switch-{attr}")
-    sliders(s, MELODY_SLIDERS)
+    with group("Melodie und Akkorde", "queue_music", "Wie die App Melodien schreibt und Akkorde wählt.",
+               marker="group-melody"):
+        for attr, text, tip in MELODY_SWITCHES:
+            option(s, attr, text, tip)
+        sliders(s, MELODY_SLIDERS)
 
-    section_title("Eigene Akkorde")
-    chords_editor(s)
+    with group("Eigene Akkorde", "piano", "Deine Akkordfolge je Sektion statt der des Stils."):
+        chords_editor(s)
 
-    section_title("Eigene Melodie")
-    melody_editor(s, pick)
+    with group("Eigene Melodie", "graphic_eq", "Eine MIDI-Datei oder eine gesummte Melodie singen lassen."):
+        melody_editor(s, pick)
 
-    section_title("Motive der Melodie")
-    motif_editor(s, pick)
+    with group("Motive der Melodie", "gesture", "Rhythmen und Bewegungen, aus denen Melodien entstehen; auch aus "
+               "deinen MIDI-Dateien."):
+        motif_editor(s, pick)
 
-    section_title("Vorbild-Songs")
-    reference_editor(s, pick, apply_template)
+    with group("Vorbild-Songs", "star", "Lieblingssongs, nach denen sich Klang, Lautstärke, Tempo und Ablauf richten.",
+               marker="group-references"):
+        reference_editor(s, pick, apply_template)
 
-    section_title("Song-Rezepte")
-    recipes_editor(apply_template, s)
+    with group("Song-Rezepte", "restaurant_menu", "Fertige Ausgangspunkte: Stil, Tempo, Ablauf und Beispieltext."):
+        recipes_editor(apply_template, s)
 
-    section_title("Vorlagen")
-    templates_editor(s, apply_template)
+    with group("Vorlagen", "bookmarks", "Deine eigenen Einstellungen unter einem Namen speichern und wieder laden."):
+        templates_editor(s, apply_template)
 
 
 # Gesang 1.3.0 und 1.4.0, jede Neuerung mit Schalter
@@ -287,12 +309,9 @@ BAR_CHOICES = (2, 4, 8, 12, 16, 24, 32)
 
 
 def sliders(s: SongSettings, rows: tuple) -> None:
-    """Regler der Neuerungen aus 1.3.0 (0 = aus, 1 = 100 %)."""
+    """Regler der Neuerungen aus 1.3.0 (0 = aus, 1 = 100 %), mit Erklärung darunter."""
     for attr, text, lo, hi, step, tip in rows:
-        with ui.row().classes("w-full items-center gap-4").mark(f"switch-{attr}"):
-            ui.label(text).classes("w-28").tooltip(tip)
-            ui.slider(min=lo, max=hi, step=step).bind_value(s, attr).props("label").classes("col") \
-                .tooltip(tip).mark(f"slider-{attr}")
+        slider_row(s, attr, text, lo, hi, step, tip, marker=f"slider-{attr}", row_marker=f"switch-{attr}")
 
 
 def structure_editor(s: SongSettings) -> None:
@@ -366,9 +385,8 @@ def tension_editor(s: SongSettings, opened: dict, refresh: Callable[[], None]) -
     import spannung
     with ui.expansion("Spannungskurve", icon="show_chart", value=opened["tension"],
                       on_value_change=lambda e: opened.update(tension=e.value)).classes("w-full").mark("tension-box"):
-        ui.switch("Die Spannungskurve lenkt Schlagzeug, Besetzung und Mix").bind_value(s, "tension_curve") \
-            .props("dense").mark("switch-tension_curve") \
-            .tooltip("Aus: jede Sektion hat die Energie, die der Stil ihr gibt, die Stimmung wirkt nicht")
+        option(s, "tension_curve", "Die Spannungskurve lenkt Schlagzeug, Besetzung und Mix",
+               "Aus: jede Sektion hat die Energie, die der Stil ihr gibt, die Stimmung wirkt nicht")
         hint("Wie viel Energie jeder Teil hat. Höher: kräftigeres Schlagzeug, mehr Fills und Becken, die Band spielt "
              "voller und im Mix lauter. Tiefer: weicher, Bläser, Glocken und Percussion setzen aus; ganz unten spielt "
              "die erste Hälfte als Breakdown ohne Schlagzeug. Grau steht ein Regler, wo der Stil (mit der Stimmung) "
@@ -480,10 +498,10 @@ def motif_editor(s: SongSettings, pick: PickFn) -> None:
         os.makedirs(folder(), exist_ok=True)
         media.open_folder(folder())
 
-    ui.switch("Mehr eingebaute Rhythmen und Gesten").bind_value(s, "more_motifs").mark("more-motifs") \
-        .tooltip("Synkopen wie im J-Pop, Schlüsse mit Vorhalt, Zickzack und Umspielungen")
-    learned = ui.switch("Motive aus deinen MIDI-Dateien lernen").bind_value(s, "learned_motifs") \
-        .mark("learned-motifs").tooltip("Rhythmen und Bewegungen der Melodien in deinem Motiv-Ordner")
+    option(s, "more_motifs", "Mehr eingebaute Rhythmen und Gesten",
+           "Synkopen wie im J-Pop, Schlüsse mit Vorhalt, Zickzack und Umspielungen", marker="more-motifs")
+    learned = option(s, "learned_motifs", "Motive aus deinen MIDI-Dateien lernen",
+                     "Rhythmen und Bewegungen der Melodien in deinem Motiv-Ordner", marker="learned-motifs")
     with ui.row().classes("w-full items-center no-wrap"):
         ui.input("Ordner mit MIDI-Melodien", placeholder=f"leer = {motifs.FOLDER}").bind_value(s, "motif_folder") \
             .classes("col").props("dense stack-label clearable").mark("motif-folder").on("blur", lambda: show())
@@ -622,10 +640,9 @@ def reference_editor(s: SongSettings, pick: PickFn, apply_template: Callable[[So
     rows()
     link_editor(s, take)
     with ui.column().classes("w-full gap-0"):
-        ui.label("Die Vorbilder bestimmen:").classes("text-caption text-grey-5 q-mt-sm")
+        ui.label("Die Vorbilder bestimmen:").classes("vg-eyebrow")
         for attr, text, tip in REFERENCE_SWITCHES:
-            ui.switch(text).bind_value(s, attr).props("dense").tooltip(tip).mark(f"switch-{attr}") \
-                .on_value_change(lambda: summary_box.refresh())
+            option(s, attr, text, tip, on_change=lambda: summary_box.refresh())
         import separation
         hint(separation.status())
     summary_box()
@@ -677,11 +694,10 @@ def link_editor(s: SongSettings, take: Callable) -> None:
                           on_click=lambda: take_structure(template)).props("outline dense no-caps") \
                     .mark("reference-link-structure")
 
-    ui.switch("Video-Links als Vorbild (YouTube, Niconico, SoundCloud …)").bind_value(s, "video_links") \
-        .props("dense").mark("switch-video_links") \
-        .tooltip("Die App lädt nur den Ton, misst ihn und löscht ihn gleich wieder. Die Nutzungsbedingungen von "
-                 "YouTube erlauben das Herunterladen nur über YouTubes eigene Knöpfe: nimm eigene Videos oder solche, "
-                 "deren Rechteinhaber zustimmt.")
+    option(s, "video_links", "Video-Links als Vorbild (YouTube, Niconico, SoundCloud …)",
+           "Die App lädt nur den Ton, misst ihn und löscht ihn gleich wieder. Die Nutzungsbedingungen von YouTube "
+           "erlauben das Herunterladen nur über YouTubes eigene Knöpfe: nimm eigene Videos oder solche, deren "
+           "Rechteinhaber zustimmt.")
     with ui.column().classes("w-full gap-1").bind_visibility_from(s, "video_links").mark("reference-link-box"):
         with ui.row().classes("w-full items-center no-wrap gap-2"):
             link = ui.input("Link zum Video", placeholder="https://www.youtube.com/watch?v=…").classes("col") \
@@ -753,32 +769,32 @@ def text_panel(s: SongSettings) -> Callable[[], None]:
     hint("Eine Überschrift wie [Verse], [Pre-Chorus], [Chorus] oder [Bridge] pro Abschnitt. Japanisch darf ganz "
          "normal geschrieben werden, auch mit Kanji; 君[きみ] gibt eine Lesung von Hand vor. [Verse 2] oder "
          "[Chorus 3] gibt einer Wiederholung ihren eigenen Text auf dieselbe Melodie.")
-    ui.switch("Eigener Text für [Verse 2], [Chorus 3] …").bind_value(s, "numbered_lyrics").props("dense") \
-        .mark("switch-numbered_lyrics") \
-        .tooltip("Aus: jede Wiederholung singt wieder den Text der ersten Strophe oder des ersten Refrains (wie bis "
-                 "1.1), Überschriften mit Nummer werden übergangen.")
-    ui.switch("Romaji japanisch singen (kimi no koe → きみ の こえ)").bind_value(s, "romaji").props("dense") \
-        .mark("switch-romaji").on_value_change(lambda: preview.refresh()) \
-        .tooltip("Eine Zeile ganz in Romaji wird japanisch gesungen; ist ein englisches Wort darin (love, baby), bleibt "
-                 "die Zeile, wie sie ist. Neben japanischer Schrift wird jedes Romaji-Wort umgewandelt.")
+    with group("So wird der Text gesungen", "record_voice_over", "Wiederholungen mit eigenem Text, Romaji, Partikel, "
+               "eigene Lesungen und der Text-Helfer.", marker="group-text-options"):
+        option(s, "numbered_lyrics", "Eigener Text für [Verse 2], [Chorus 3] …",
+               "Aus: jede Wiederholung singt wieder den Text der ersten Strophe oder des ersten Refrains (wie bis 1.1), "
+               "Überschriften mit Nummer werden übergangen.")
+        option(s, "romaji", "Romaji japanisch singen (kimi no koe → きみ の こえ)",
+               "Eine Zeile ganz in Romaji wird japanisch gesungen; ist ein englisches Wort darin (love, baby), bleibt "
+               "die Zeile, wie sie ist. Neben japanischer Schrift wird jedes Romaji-Wort umgewandelt.",
+               on_change=lambda: preview.refresh())
+        option(s, "smart_readings", "Partikel erkennen (きみは → きみわ, 一回 → いっかい)",
+               "は, へ und を werden auch in reinen Kana wie Partikel gesungen (わ, え, お), Zahl und Zählwort wie "
+               "gesprochen (一回 いっかい, 三本 さんぼん). Eigene Lesungen gehören in Lesungen.txt im Datenordner, "
+               "eine pro Zeile wie „明日=あした“; eine leere Datei ändert nichts.", on_change=lambda: preview.refresh())
 
-    ui.switch("Partikel erkennen (きみは → きみわ, 一回 → いっかい)").bind_value(s, "smart_readings") \
-        .props("dense").mark("switch-smart_readings").on_value_change(lambda: preview.refresh()) \
-        .tooltip("は, へ und を werden auch in reinen Kana wie Partikel gesungen (わ, え, お), Zahl und Zählwort wie "
-                 "gesprochen (一回 いっかい, 三本 さんぼん). Eigene Lesungen gehören in Lesungen.txt im Datenordner, "
-                 "eine pro Zeile wie „明日=あした“; eine leere Datei ändert nichts.")
-    def open_readings() -> None:
-        import readings
-        from gui import media
-        media.open_folder(readings.ensure_file())
+        def open_readings() -> None:
+            import readings
+            from gui import media
+            media.open_folder(readings.ensure_file())
 
-    ui.button("Eigene Lesungen (Lesungen.txt)", icon="edit_note", on_click=open_readings) \
-        .props("flat dense no-caps").mark("open-readings")
-    ui.switch("Text-Helfer: Silben gegen Platz, Reime und Lesungen pro Zeile").bind_value(s, "lyric_hints") \
-        .props("dense").mark("switch-lyric_hints").on_value_change(lambda: preview.refresh()) \
-        .tooltip("Neben jeder Zeile: wie viele Silben sie hat und wie viele bequem in ihre Phrase passen (rot = zu "
-                 "viele), auf welchem Vokal sie endet (gleicher Buchstabe = Reim) und wie Kanji gelesen werden. "
-                 "Rechnet mit Tempo, Takt und Takten der Sektion.")
+        ui.button("Eigene Lesungen (Lesungen.txt)", icon="edit_note", on_click=open_readings) \
+            .props("flat dense no-caps").mark("open-readings") \
+            .tooltip("Öffnet die Datei, in der du eigene Lesungen festlegst, eine pro Zeile wie „明日=あした“")
+        option(s, "lyric_hints", "Text-Helfer: Silben gegen Platz, Reime und Lesungen pro Zeile",
+               "Neben jeder Zeile: wie viele Silben sie hat und wie viele bequem in ihre Phrase passen (rot = zu "
+               "viele), auf welchem Vokal sie endet (gleicher Buchstabe = Reim) und wie Kanji gelesen werden. "
+               "Rechnet mit Tempo, Takt und Takten der Sektion.", on_change=lambda: preview.refresh())
 
     @ui.refreshable
     def preview() -> None:
@@ -843,78 +859,84 @@ BAND = ("melody", "piano", "bass", "guitar", "strings", "synth", "brass", "bells
 
 
 def band_panel(s: SongSettings) -> None:
-    hint("Spielweise „wie der Stil“ nimmt die des gewählten Stils. Lautstärke 0,8 ist der Normalwert.")
-    with ui.grid(columns="110px 1fr 70px 1fr 1fr 90px").classes("w-full items-center gap-x-3 gap-y-1"):
-        for text in ("Spur", "Spielweise", "an", "Lautstärke", "Panorama", "Mute / Solo"):
-            ui.label(text).classes("text-caption text-grey-5")
-        for ch in BAND:
-            channel = s.channels[ch]
-            ui.label(labels.CHANNELS[ch])
-            options = STYLE_OPTIONS.get(ch, ())
-            if len(options) > 1:
-                ui.select({o: labels.PLAYING.get(o, o) for o in options}).bind_value(channel, "style") \
-                    .props("dense options-dense").mark(f"style-{ch}")
-            else:
-                ui.label("—").classes("text-grey-6")
-            ui.switch().bind_value(channel, "enabled").props("dense").mark(f"enabled-{ch}")
-            ui.slider(min=0, max=1.5, step=0.05).bind_value(channel, "volume").props("label dense")
-            ui.slider(min=-1, max=1, step=0.05).bind_value(channel, "pan").props("label dense")
-            with ui.row().classes("gap-0 no-wrap"):
-                ui.checkbox("M").bind_value(channel, "mute").props("dense")
-                ui.checkbox("S").bind_value(channel, "solo").props("dense")
-    with ui.row().classes("items-center gap-4 q-mt-md"):
-        ui.label("Master").classes("w-24")
-        ui.slider(min=0, max=1.5, step=0.05).bind_value(s.channels["master"], "volume").props("label") \
-            .classes("w-64")
-    section_title("Klang")
-    ui.switch("Verzerrte E-Gitarren über Verstärker und Box").bind_value(s, "guitar_amp").mark("switch-guitar_amp") \
-        .tooltip("Der SoundFont spielt die Gitarre sauber, verzerrt wird danach wie mit einem echten Verstärker, und "
-                 "die Box nimmt das Kratzen weg. Eine eigene Box (Impulsantwort) lässt sich unter Pfade wählen.")
-    ui.switch("Lo-Fi-Klang: Knistern und alte Bandmaschine").bind_value(s, "lofi_texture") \
-        .mark("switch-lofi_texture").tooltip("Nur im Stil Lo-Fi")
-    hint("Das Schlagzeug kann oben statt aus dem SoundFont aus einer Drum-Machine kommen (808 oder 909).")
-    section_title("Lebendige Band")
-    ui.switch("Bass mit Ghost-Notes und Slides").bind_value(s, "lively_bass").mark("switch-lively_bass") \
-        .tooltip("Leise, kurze Töne vor manchen Schlägen und Gleiten in große Sprünge und laute Teile, wie bei "
-                 "einem Bassisten (Spielweisen Grundton, synkopiert, entspannt und rollend)")
-    ui.switch("Gitarre schlägt je nach Teil anders an").bind_value(s, "guitar_strums") \
-        .mark("switch-guitar_strums") \
-        .tooltip("Ruhige Teile in Vierteln, Refrains in Sechzehnteln mit abgedämpften Anschlägen; runter klingen die "
-                 "tiefen Saiten, hoch die hohen (Spielweise geschlagen)")
-    for attr, text, tip in BAND_SWITCHES:
-        ui.switch(text).bind_value(s, attr).tooltip(tip).mark(f"switch-{attr}")
-    ui.switch("Vocal Chops im Drop").bind_value(s, "vocal_chops").mark("switch-vocal_chops") \
-        .tooltip("Kurze Schnipsel der Hauptstimme, umgestimmt auf die Akkorde, spielen im Drop einen Riff (im Future "
-                 "Bass auch im Intro). Nur in Stilen mit Drop, nicht in Ballade, Rock, City Pop und Lo-Fi")
-    ui.switch("Ballade: langsamer zum Schluss").bind_value(s, "ritardando").mark("switch-ritardando") \
-        .tooltip("In den letzten zwei Takten vor dem Schlussakkord wird die Band langsamer (Ritardando), der "
-                 "Schlussakkord klingt länger aus. Nur im Stil Ballade und wenn der Song mit einem Outro endet")
-    hint("Echtes Schlagzeug und Grooves echter Schlagzeuger schaltest du unter Pfade ein oder aus, sobald sie "
-         "eingerichtet sind.")
-    producer_editor(s)
-    section_title("Klänge aus dem VST-Instrument")
-    vst_editor(s)
+    with group("Spuren", "view_list", "Für jedes Instrument: Spielweise, an oder aus, Lautstärke, Platz links oder rechts, "
+               "stumm oder solo.", opened=True, marker="group-tracks"):
+        explain("Spielweise „wie der Stil“ nimmt die des gewählten Stils. Lautstärke 0,8 ist der Normalwert. Panorama: "
+                "−1 ganz links, 0 in der Mitte, +1 ganz rechts. M schaltet eine Spur stumm; S (solo) lässt nur die "
+                "Spuren mit S hören.")
+        with ui.grid(columns="110px 1fr 70px 1fr 1fr 90px").classes("w-full items-center gap-x-3 gap-y-1"):
+            for text in ("Spur", "Spielweise", "an", "Lautstärke", "Panorama", "Mute / Solo"):
+                ui.label(text).classes("text-caption text-grey-5")
+            for ch in BAND:
+                channel = s.channels[ch]
+                ui.label(labels.CHANNELS[ch])
+                options = STYLE_OPTIONS.get(ch, ())
+                if len(options) > 1:
+                    ui.select({o: labels.PLAYING.get(o, o) for o in options}).bind_value(channel, "style") \
+                        .props("dense options-dense").mark(f"style-{ch}")
+                else:
+                    ui.label("—").classes("text-grey-6")
+                ui.switch().bind_value(channel, "enabled").props("dense").mark(f"enabled-{ch}")
+                ui.slider(min=0, max=1.5, step=0.05).bind_value(channel, "volume").props("label dense")
+                ui.slider(min=-1, max=1, step=0.05).bind_value(channel, "pan").props("label dense")
+                with ui.row().classes("gap-0 no-wrap"):
+                    ui.checkbox("M").bind_value(channel, "mute").props("dense").tooltip("stumm")
+                    ui.checkbox("S").bind_value(channel, "solo").props("dense").tooltip("solo: nur Spuren mit S")
+        slider_row(s.channels["master"], "volume", "Master", 0, 1.5, 0.05,
+                   "Die Lautstärke aller Spuren zusammen, vor dem Mastering. 0,8 bis 1 ist normal.", label_width="w-24")
+    with group("Klang", "graphic_eq", "Verzerrte E-Gitarren über einen Verstärker und der Lo-Fi-Klang."):
+        option(s, "guitar_amp", "Verzerrte E-Gitarren über Verstärker und Box",
+               "Der SoundFont spielt die Gitarre sauber, verzerrt wird danach wie mit einem echten Verstärker, und die "
+               "Box nimmt das Kratzen weg. Eine eigene Box (Impulsantwort) lässt sich unter Pfade wählen.")
+        option(s, "lofi_texture", "Lo-Fi-Klang: Knistern und alte Bandmaschine",
+               "Leises Plattenknistern und das leichte Leiern einer alten Bandmaschine. Nur im Stil Lo-Fi.")
+        hint("Das Schlagzeug kann oben statt aus dem SoundFont aus einer Drum-Machine kommen (808 oder 909).")
+    with group("Lebendige Band", "groups", "Was eine echte Band anders macht als ein Computer: Läufe, Fills, Groove, "
+               "Aufbau und Charakter.", marker="group-lively-band"):
+        option(s, "lively_bass", "Bass mit Ghost-Notes und Slides",
+               "Leise, kurze Töne vor manchen Schlägen und Gleiten in große Sprünge und laute Teile, wie bei einem "
+               "Bassisten (Spielweisen Grundton, synkopiert, entspannt und rollend)")
+        option(s, "guitar_strums", "Gitarre schlägt je nach Teil anders an",
+               "Ruhige Teile in Vierteln, Refrains in Sechzehnteln mit abgedämpften Anschlägen; runter klingen die "
+               "tiefen Saiten, hoch die hohen (Spielweise geschlagen)")
+        for attr, text, tip in BAND_SWITCHES:
+            option(s, attr, text, tip)
+        option(s, "vocal_chops", "Vocal Chops im Drop",
+               "Kurze Schnipsel der Hauptstimme, umgestimmt auf die Akkorde, spielen im Drop einen Riff (im Future "
+               "Bass auch im Intro). Nur in Stilen mit Drop, nicht in Ballade, Rock, City Pop und Lo-Fi")
+        option(s, "ritardando", "Ballade: langsamer zum Schluss",
+               "In den letzten zwei Takten vor dem Schlussakkord wird die Band langsamer (Ritardando), der "
+               "Schlussakkord klingt länger aus. Nur im Stil Ballade und wenn der Song mit einem Outro endet")
+        hint("Echtes Schlagzeug und Grooves echter Schlagzeuger schaltest du unter Pfade ein oder aus, sobald sie "
+             "eingerichtet sind.")
+    with group("Dein Produzentenstil", "badge", "Name, Erkennungsmelodie und Lieblingsakkorde, die in jedem Song gleich "
+               "bleiben."):
+        producer_editor(s)
+    with group("Klänge aus dem VST-Instrument", "settings_input_component", "Eigene Synth-Klänge aus einem Plugin wie "
+               "Surge XT, je Spur."):
+        vst_editor(s)
 
 
 def producer_editor(s: SongSettings) -> None:
     """1.5.0 (C2): das Produzenten-Profil, das über alle Songs gleich bleibt."""
     import produzent
-    section_title("Dein Produzentenstil")
-    ui.switch("Produzenten-Profil").bind_value(s, "producer_profile").mark("switch-producer_profile") \
-        .tooltip("Name, Producer-Tag, Erkennungsklang, Akkordwendung und Lieblingsstimme gelten für jeden Song, "
-                 "auch im Album über Nacht. Ohne Namen und Auswahl ändert sich nichts")
+    option(s, "producer_profile", "Produzenten-Profil",
+           "Name, Producer-Tag, Erkennungsklang, Akkordwendung und Lieblingsstimme gelten für jeden Song, auch im "
+           "Album über Nacht. Ohne Namen und Auswahl ändert sich nichts")
     ui.input("Dein Produzentenname").bind_value(s, "producer_name").props("dense clearable").classes("w-full") \
         .mark("producer-name")
     hint("Steht im Abspann des Videos, in der YouTube-Beschreibung und als Künstler der MP3 („Name feat. MERROW“).")
-    ui.switch("Producer-Tag am Anfang").bind_value(s, "producer_tag").props("dense").mark("switch-producer_tag") \
-        .tooltip("Vier Töne aus deinem Namen am Anfang jedes Songs, im Erkennungsklang: in jedem Song dieselbe "
-                 "Melodie, nur in dessen Tonart. Nur mit Namen")
+    option(s, "producer_tag", "Producer-Tag am Anfang",
+           "Vier Töne aus deinem Namen am Anfang jedes Songs, im Erkennungsklang: in jedem Song dieselbe Melodie, nur "
+           "in dessen Tonart. Nur mit Namen")
     ui.select({"": "aus dem Namen", **{n: n for n in produzent.SOUNDS}}, label="Erkennungsklang") \
         .bind_value(s, "producer_sound").classes("w-full").mark("producer-sound") \
         .tooltip("Klang des Tags und der Glocken in jedem Song")
     ui.select({"": "keine", **{n: n for n in produzent.TURNS}}, label="Typische Akkordwendung im Refrain") \
         .bind_value(s, "producer_turn").classes("w-full").mark("producer-turn") \
         .tooltip("Der Refrain spielt sie in zwei von drei Songs, mit dem Schluss des Stils")
+    explain("Erkennungsklang: Klang des Tags und der Glocken. Akkordwendung: der Refrain spielt sie in zwei von drei "
+            "Songs, mit dem Schluss des Stils.")
     hint("Die Lieblingsstimme für alle Stile wählst du im Tab Gesang.")
 
 
@@ -1132,145 +1154,168 @@ SCORE_SWITCHES = (
 def voice_panel(s: SongSettings, singers: list, pick: PickFn | None = None) -> tuple:
     """Rückgabe: die Auswahl der Stimme, der Duett- und der Support-Stimme, damit die Seite ihre Listen erneuern
     kann."""
-    ui.select(labels.ENGINES, label="Gesang mit").bind_value(s, "vocal_engine").classes("w-full").mark("engine")
-    hint("Fehlt die gewählte Engine, singt die andere; fehlen beide, die Vorschau-Stimme.")
-    section_title("NEUTRINO")
-    options = sorted(set(singers) | {s.singer})
-    singer = ui.select(options, label="Stimme").bind_value(s, "singer").classes("w-full").mark("singer")
-    hint("Die Stimmen aus dem Ordner model von NEUTRINO. Die Melodie passt sich ihrem Tonumfang an.")
-    ui.switch("Stimme je Song abwechseln").bind_value(s, "voice_rotation").props("dense") \
-        .mark("switch-voice_rotation") \
-        .tooltip("Jeder neue Song singt mit einer installierten Stimme, die zu Stil und Tempo passt; die hier "
-                 "gewählte zählt doppelt, die der letzten Songs seltener. Männerstimmen singen in hohen Stilen nur, "
-                 "wenn der Stil zu ihnen passt. Derselbe Seed und neu gewürfelte Teile behalten die Stimme. Aus: "
-                 "immer die gewählte Stimme")
-    with ui.expansion("Stimmen im Vergleich", icon="compare").classes("w-full").mark("voice-overview-box"):
-        voice_overview(s, sorted(set(singers)))
-    duet = ui.select(duet_options(singers, s), label="Duett mit").bind_value(s, "duet_singer") \
-        .classes("w-full").mark("duet")
-    hint("Im Duett wechseln sich die Stimmen in den Strophen ab, die Bridge singt die zweite, im Refrain singt "
-         "sie die zweite Stimme. Braucht NEUTRINO.")
-    support = ui.select(support_options(singers, s), label="Support-Stimme (Versuch)") \
-        .bind_value(s, "support_singer").classes("w-full").mark("support")
-    hint("Eine zweite Stimme läuft als Support-Modell mit und gibt der Hauptstimme eine andere Färbung, z. B. MERROW "
-         "mit SOMA. NEUTRINO nennt das selbst experimentell; braucht Run_support_model.bat (ab NEUTRINO 3).")
-    ui.select(GROUP_CHOICES, label="Gruppe").bind_value(s, "group_vocals").classes("w-full").mark("group-vocals")
-    hint("Drei oder vier installierte NEUTRINO-Stimmen singen den Refrain zusammen (links, Mitte, rechts) und die "
-         "Strophen reihum, wie eine Idol-Gruppe. Mit weniger als drei Stimmen singt die gewählte allein.")
-    ui.switch("Zweite Stimme im Refrain").bind_value(s, "harmonies").mark("switch-harmonies")
-    ui.switch("Lieblingsstimme je Stil").bind_value(s, "style_singer").props("dense").mark("switch-style_singer") \
-        .tooltip("Beim Wechsel des Stils wählt die App die Stimme, die du im Stimmen-Casting für ihn gemerkt hast")
-    ui.select({"": "keine", **{n: n for n in sorted(set(singers) | ({s.producer_singer} - {""}))}},
-              label="Lieblingsstimme für alle Stile (Produzenten-Profil)").bind_value(s, "producer_singer") \
-        .classes("w-full").mark("producer-singer") \
-        .tooltip("Beim Wechsel des Stils singt sie, wenn für den Stil keine eigene Stimme gemerkt ist")
-    with ui.row().classes("w-full items-center gap-4"):
-        ui.label("StyleShift").classes("w-28")
-        ui.slider(min=-6, max=6, step=1).bind_value(s, "style_shift").props("label markers").classes("col")
-    hint("Plus = heller und jünger, minus = dunkler. Braucht NEUTRINO mit StyleShift.")
-    ui.select({1: "1 (am schnellsten)", 2: "2", 3: "3"}, label="Fassungen").bind_value(s, "vocal_takes") \
-        .classes("w-full").mark("vocal-takes")
-    hint("NEUTRINO singt den Song so oft, eine Stufe heller und dunkler. Jede Fassung dauert so lange wie die erste.")
-    ui.switch("Jede Phrase aus der saubersten Fassung (Comping)").bind_value(s, "vocal_comping").props("dense") \
-        .mark("switch-vocal_comping") \
-        .tooltip("Wie im Studio: jede Zeile kommt aus der Fassung, die ihre Töne am besten trifft. Aus ist es die "
-                 "sauberste ganze Fassung. Die zweitbeste Fassung doppelt den Refrain (mit der Studio-Gesangskette).")
-    ui.switch("Fassungen ohne Farbsprung").bind_value(s, "even_takes").props("dense").mark("switch-even_takes") \
-        .tooltip("Alle Fassungen singen mit demselben StyleShift, und eine Phrase wechselt die Fassung nur bei groben "
-                 "Fehlern (falscher Ton, Kiekser), nicht wegen schöner Schleifer. Singt NEUTRINO jedes Mal dasselbe, "
-                 "merkt die App das und singt die weiteren Fassungen eine Stufe heller und dunkler.")
-    section_title("Strophe ruhig, Refrain kräftig")
-    ui.switch("StyleShift pro Sektion").bind_value(s, "section_style").props("dense").mark("switch-section_style") \
-        .tooltip("NEUTRINO singt die Strophen tiefer und ruhiger, die Refrains heller und kräftiger. Jede Sektion "
-                 "wird einzeln gesungen und in den Pausen zusammengesetzt; das dauert etwas länger.")
-    for text, attr in (("Strophe", "verse_style_shift"), ("Refrain", "chorus_style_shift")):
-        with ui.row().classes("w-full items-center gap-4"):
-            ui.label(text).classes("w-28")
-            ui.slider(min=-3, max=3, step=1).bind_value(s, attr).props("label markers").classes("col") \
-                .bind_enabled_from(s, "section_style").mark(f"slider-{attr}")
-    hint("Zum StyleShift oben dazu: minus = dunkler und ruhiger, plus = heller und kräftiger. Zweite Stimme und Chor "
-         "singen wie der Refrain. Die NEUTRINO-Ausgabe mit Tuning-Tool (.ex) kennt keinen StyleShift.")
-    section_title("Begleitstimmen (NEUTRINO)")
-    for attr, text, tip in BACKING_SWITCHES:
-        ui.switch(text).bind_value(s, attr).props("dense").tooltip(tip).mark(f"switch-{attr}")
-    section_title("Stil-Effekte")
-    for attr, text, tip in STYLE_FX_SWITCHES:
-        ui.switch(text).bind_value(s, attr).props("dense").tooltip(tip).mark(f"switch-{attr}")
-    section_title("Noten für NEUTRINO")
-    for attr, text, tip in SCORE_SWITCHES:
-        ui.switch(text).bind_value(s, attr).props("dense").tooltip(tip).mark(f"switch-{attr}")
-    section_title("Atmung einstellen")
-    hint("Atemabstand verändert die NEUTRINO-Noten. Die Atmer-Lautstärke steuert hörbare Atemgeräusche "
-         "nach dem Singen. 1 entspricht jeweils der Vorgabe.")
-    for text, attr, minimum, switch in (("Atemabstand", "breath_phrase_scale", 0.5, "breath_marks"),
-                                        ("Atmer-Lautstärke", "breath_volume", 0.0, "breaths")):
-        with ui.row().classes("w-full items-center gap-3"):
-            ui.label(text).classes("w-40")
-            ui.slider(min=minimum, max=2, step=0.1).bind_value(s, attr).props("label") \
-                .classes("col min-w-32").bind_enabled_from(s, switch).mark(f"slider-{attr}") \
-                .tooltip("1 = Vorgabe; kleinere Werte = häufiger" if attr == "breath_phrase_scale" else
-                         "0 = keine hörbaren Atmer; 1 = Vorgabe; 2 = doppelte Lautstärke")
-    def reset_breath_controls() -> None:
-        s.breath_phrase_scale = 1.0
-        s.breath_volume = 1.0
+    with group("Stimme", "record_voice_over", "Womit und mit welcher Stimme gesungen wird.", opened=True,
+               marker="group-voice"):
+        ui.select(labels.ENGINES, label="Gesang mit").bind_value(s, "vocal_engine").classes("w-full").mark("engine")
+        hint("Fehlt die gewählte Engine, singt die andere; fehlen beide, die Vorschau-Stimme.")
+        options = sorted(set(singers) | {s.singer})
+        singer = ui.select(options, label="Stimme").bind_value(s, "singer").classes("w-full").mark("singer")
+        hint("Die Stimmen aus dem Ordner model von NEUTRINO. Die Melodie passt sich ihrem Tonumfang an.")
+        option(s, "voice_rotation", "Stimme je Song abwechseln",
+               "Jeder neue Song singt mit einer installierten Stimme, die zu Stil und Tempo passt; die hier gewählte "
+               "zählt doppelt, die der letzten Songs seltener. Männerstimmen singen in hohen Stilen nur, wenn der Stil "
+               "zu ihnen passt. Derselbe Seed und neu gewürfelte Teile behalten die Stimme. Aus: immer die gewählte "
+               "Stimme")
+        with ui.expansion("Stimmen im Vergleich", icon="compare").classes("w-full").mark("voice-overview-box"):
+            voice_overview(s, sorted(set(singers)))
+    with group("Mehrere Stimmen", "groups", "Duett, Idol-Gruppe, Support-Stimme, zweite Stimme und Lieblingsstimmen.",
+               marker="group-voices"):
+        duet = ui.select(duet_options(singers, s), label="Duett mit").bind_value(s, "duet_singer") \
+            .classes("w-full").mark("duet")
+        hint("Im Duett wechseln sich die Stimmen in den Strophen ab, die Bridge singt die zweite, im Refrain singt "
+             "sie die zweite Stimme. Braucht NEUTRINO.")
+        support = ui.select(support_options(singers, s), label="Support-Stimme (Versuch)") \
+            .bind_value(s, "support_singer").classes("w-full").mark("support")
+        hint("Eine zweite Stimme läuft als Support-Modell mit und gibt der Hauptstimme eine andere Färbung, z. B. "
+             "MERROW mit SOMA. NEUTRINO nennt das selbst experimentell; braucht Run_support_model.bat (ab NEUTRINO 3).")
+        ui.select(GROUP_CHOICES, label="Gruppe").bind_value(s, "group_vocals").classes("w-full").mark("group-vocals")
+        hint("Drei oder vier installierte NEUTRINO-Stimmen singen den Refrain zusammen (links, Mitte, rechts) und die "
+             "Strophen reihum, wie eine Idol-Gruppe. Mit weniger als drei Stimmen singt die gewählte allein.")
+        option(s, "harmonies", "Zweite Stimme im Refrain",
+               "Eine zweite Stimme singt im Refrain eine Harmonie zur Melodie mit, meist eine Terz darüber oder "
+               "darunter (mit NEUTRINO oder VOICEVOX). Wie sie sich von Refrain zu Refrain ändert, stellst du unter "
+               "„Begleitstimmen“ ein.")
+        option(s, "style_singer", "Lieblingsstimme je Stil",
+               "Beim Wechsel des Stils wählt die App die Stimme, die du im Stimmen-Casting für ihn gemerkt hast")
+        ui.select({"": "keine", **{n: n for n in sorted(set(singers) | ({s.producer_singer} - {""}))}},
+                  label="Lieblingsstimme für alle Stile (Produzenten-Profil)").bind_value(s, "producer_singer") \
+            .classes("w-full").mark("producer-singer") \
+            .tooltip("Beim Wechsel des Stils singt sie, wenn für den Stil keine eigene Stimme gemerkt ist")
+        explain("Lieblingsstimme für alle Stile: sie singt beim Wechsel des Stils, wenn für den Stil keine eigene "
+                "Stimme gemerkt ist.")
+    with group("Klangfarbe und Fassungen", "palette", "Heller oder dunkler singen, und mehrere Aufnahmen, aus denen "
+               "die beste Phrase kommt.", marker="group-takes"):
+        slider_row(s, "style_shift", "StyleShift", -6, 6, 1,
+                   "Plus = heller und jünger, minus = dunkler und reifer. Braucht NEUTRINO mit StyleShift.",
+                   props="label markers", marker="slider-style_shift")
+        ui.select({1: "1 (am schnellsten)", 2: "2", 3: "3"}, label="Fassungen").bind_value(s, "vocal_takes") \
+            .classes("w-full").mark("vocal-takes")
+        hint("NEUTRINO singt den Song so oft, eine Stufe heller und dunkler. Jede Fassung dauert so lange wie die "
+             "erste.")
+        option(s, "vocal_comping", "Jede Phrase aus der saubersten Fassung (Comping)",
+               "Wie im Studio: jede Zeile kommt aus der Fassung, die ihre Töne am besten trifft. Aus ist es die "
+               "sauberste ganze Fassung. Die zweitbeste Fassung doppelt den Refrain (mit der Studio-Gesangskette).")
+        option(s, "even_takes", "Fassungen ohne Farbsprung",
+               "Alle Fassungen singen mit demselben StyleShift, und eine Phrase wechselt die Fassung nur bei groben "
+               "Fehlern (falscher Ton, Kiekser), nicht wegen schöner Schleifer. Singt NEUTRINO jedes Mal dasselbe, "
+               "merkt die App das und singt die weiteren Fassungen eine Stufe heller und dunkler.")
+    with group("Strophe ruhig, Refrain kräftig", "trending_up", "Die Strophe dunkler und ruhiger, den Refrain heller "
+               "und kräftiger singen."):
+        option(s, "section_style", "StyleShift pro Sektion",
+               "NEUTRINO singt die Strophen tiefer und ruhiger, die Refrains heller und kräftiger. Jede Sektion wird "
+               "einzeln gesungen und in den Pausen zusammengesetzt; das dauert etwas länger.")
+        for text, attr in (("Strophe", "verse_style_shift"), ("Refrain", "chorus_style_shift")):
+            with ui.row().classes("w-full items-center gap-4"):
+                ui.label(text).classes("w-28 vg-label")
+                ui.slider(min=-3, max=3, step=1).bind_value(s, attr).props("label markers").classes("col") \
+                    .bind_enabled_from(s, "section_style").mark(f"slider-{attr}")
+        hint("Zum StyleShift oben dazu: minus = dunkler und ruhiger, plus = heller und kräftiger. Zweite Stimme und "
+             "Chor singen wie der Refrain. Die NEUTRINO-Ausgabe mit Tuning-Tool (.ex) kennt keinen StyleShift.")
+    with group("Begleitstimmen (NEUTRINO)", "queue_music", "Harmonien, gesungene Flächen, Ad-libs und Idol-Rufe hinter "
+               "der Hauptstimme."):
+        for attr, text, tip in BACKING_SWITCHES:
+            option(s, attr, text, tip)
+    with group("Stil-Effekte", "auto_fix_high", "Effekte, die zu bestimmten Stilen gehören: Telefon, Stutter, harter "
+               "Tune, Formanten, Swing."):
+        for attr, text, tip in STYLE_FX_SWITCHES:
+            option(s, attr, text, tip)
+    with group("Noten für NEUTRINO", "music_note", "Wie die Noten aufgeschrieben werden, damit NEUTRINO sie gut "
+               "singen kann."):
+        for attr, text, tip in SCORE_SWITCHES:
+            option(s, attr, text, tip)
+    with group("Atmung", "air", "Wie oft die Stimme Luft holt und wie laut man es hört."):
+        hint("Atemabstand verändert die NEUTRINO-Noten. Die Atmer-Lautstärke steuert hörbare Atemgeräusche "
+             "nach dem Singen. 1 entspricht jeweils der Vorgabe.")
+        for text, attr, minimum, switch in (("Atemabstand", "breath_phrase_scale", 0.5, "breath_marks"),
+                                            ("Atmer-Lautstärke", "breath_volume", 0.0, "breaths")):
+            with ui.row().classes("w-full items-center gap-3"):
+                ui.label(text).classes("w-40 vg-label")
+                ui.slider(min=minimum, max=2, step=0.1).bind_value(s, attr).props("label") \
+                    .classes("col min-w-32").bind_enabled_from(s, switch).mark(f"slider-{attr}") \
+                    .tooltip("1 = Vorgabe; kleinere Werte = häufiger" if attr == "breath_phrase_scale" else
+                             "0 = keine hörbaren Atmer; 1 = Vorgabe; 2 = doppelte Lautstärke")
+        explain("Atemabstand: kleiner = die Stimme atmet öfter. Atmer-Lautstärke: 0 = keine hörbaren Atmer, "
+                "2 = doppelt so laut. Die Regler wirken nur, wenn „Atemzeichen in langen Zeilen“ und „Atmer vor den "
+                "Phrasen“ an sind.")
 
-    ui.button("Atmung zurücksetzen", icon="restart_alt", on_click=reset_breath_controls) \
-        .props("flat no-caps").mark("reset-breath-controls")
-    section_title("Eigene Gesangsspur")
-    with ui.row().classes("w-full items-center no-wrap"):
-        ui.input("WAV statt der Hauptstimme", placeholder="leer = die Engine singt") \
-            .bind_value(s, "own_vocal").classes("col").props("dense stack-label clearable").mark("own-vocal")
-        if pick is not None:
-            pick_button(pick, s, "own_vocal", file_types=("WAV (*.wav)",))
-    ui.switch("An den Noten ausrichten").bind_value(s, "own_vocal_align").props("dense").mark("switch-own_vocal_align")
-    hint("Für Feinarbeit im NEUTRINO-Tuning-Tool, in VoiSona oder für eine eigene Aufnahme: „Noten für Tuning-Tools“ "
-         "exportieren, dort bearbeiten, die WAV hier wählen. Sie ersetzt die Hauptstimme und wird gemischt wie der "
-         "eigene Gesang; der Vorlauftakt fällt beim Ausrichten weg. Die Begleitstimmen singt weiter die Engine.")
-    section_title("DiffSinger (Versuch)")
-    with ui.row().classes("w-full items-center no-wrap"):
-        ui.input("Stimme (Ordner mit dsconfig.yaml)", placeholder="leer = die erste aus OpenUtau") \
-            .bind_value(s, "diffsinger_voice").classes("col").props("dense stack-label clearable").mark("diffsinger")
-        if pick is not None:
-            pick_button(pick, s, "diffsinger_voice", folder=True)
-    hint("DiffSinger-Stimmen für OpenUtau (Ordner Singers, Vocoder unter Dependencies) singen ohne OpenUtau: die App "
-         "rechnet ihre Modelle selbst, wie OpenUtau. Ein Versuch: Konsonanten und Tonhöhe setzt die App nach festen "
-         "Regeln. Jede Stimme hat eigene Nutzungsregeln.")
-    section_title("VOICEVOX")
-    voicevox_editor(s)
-    ui.switch("VOICEVOX singt laut und leise selbst").bind_value(s, "voicevox_dynamics").props("dense") \
-        .mark("switch-voicevox_dynamics") \
-        .tooltip("Betonte Silben und der Weg zum Höhepunkt einer Zeile gehen als Lautstärke in den Gesang ein, statt "
-                 "danach lauter und leiser gedreht zu werden. Leiser klingt dann auch weicher.")
-    section_title("Rap und Sprechen")
-    rap_editor(s)
-    section_title("Gesang wie produziert")
-    for attr, text, tip in VOICE_SWITCHES:
-        ui.switch(text).bind_value(s, attr).props("dense").tooltip(tip).mark(f"switch-{attr}")
-    import hoercheck
-    hint(hoercheck.status())
-    sliders(s, VOICE_SLIDERS)
-    section_title("Lebendiger Gesang")
-    for attr, text, tip in LIVELY_SWITCHES:
-        ui.switch(text).bind_value(s, attr).props("dense").tooltip(tip).mark(f"switch-{attr}")
-    for text, attr in (("Vibrato", "vibrato"), ("Übergänge", "glide")):
-        with ui.row().classes("w-full items-center gap-4"):
-            ui.label(text).classes("w-28")
-            ui.slider(min=0, max=2, step=0.1).bind_value(s, attr).props("label markers").classes("col") \
-                .mark(f"slider-{attr}")
-    ui.switch("Mit PSOLA statt WORLD").bind_value(s, "psola_reshape").props("dense").mark("switch-psola_reshape") \
-        .tooltip("Praat-PSOLA verschiebt nur die Tonhöhe und lässt den Klang der Stimme, wie er ist. Aus: der "
-                 "WORLD-Vocoder baut jede Phrase neu, das klingt eine Spur rauer.")
-    hint("1 = wie die Stimme singt. Vibrato 0 = gerade Töne, 2 = doppelt so viel; Übergänge 0 = die Töne springen "
-         "(wie Autotune), 2 = die Stimme gleitet doppelt so lange. Bei NEUTRINO wird die Aufnahme dafür Phrase für "
-         "Phrase umgerechnet, bei 1 und 1 bleibt sie unberührt.")
+        def reset_breath_controls() -> None:
+            s.breath_phrase_scale = 1.0
+            s.breath_volume = 1.0
+
+        ui.button("Atmung zurücksetzen", icon="restart_alt", on_click=reset_breath_controls) \
+            .props("flat no-caps").mark("reset-breath-controls")
+    with group("Eigene Gesangsspur", "upload_file", "Eine eigene Aufnahme (oder aus einem Tuning-Tool) statt der "
+               "Engine singen lassen."):
+        with ui.row().classes("w-full items-center no-wrap"):
+            ui.input("WAV statt der Hauptstimme", placeholder="leer = die Engine singt") \
+                .bind_value(s, "own_vocal").classes("col").props("dense stack-label clearable").mark("own-vocal")
+            if pick is not None:
+                pick_button(pick, s, "own_vocal", file_types=("WAV (*.wav)",))
+        option(s, "own_vocal_align", "An den Noten ausrichten",
+               "Schiebt die Aufnahme so, dass ihre Einsätze auf den Noten des Songs liegen; ein Vorlauftakt fällt "
+               "dabei weg. Aus: die Aufnahme beginnt genau am Anfang des Songs.")
+        hint("Für Feinarbeit im NEUTRINO-Tuning-Tool, in VoiSona oder für eine eigene Aufnahme: „Noten für "
+             "Tuning-Tools“ exportieren, dort bearbeiten, die WAV hier wählen. Sie ersetzt die Hauptstimme und wird "
+             "gemischt wie der eigene Gesang. Die Begleitstimmen singt weiter die Engine.")
+    with group("DiffSinger (Versuch)", "science", "Stimmen für OpenUtau ohne OpenUtau singen lassen."):
+        with ui.row().classes("w-full items-center no-wrap"):
+            ui.input("Stimme (Ordner mit dsconfig.yaml)", placeholder="leer = die erste aus OpenUtau") \
+                .bind_value(s, "diffsinger_voice").classes("col").props("dense stack-label clearable") \
+                .mark("diffsinger")
+            if pick is not None:
+                pick_button(pick, s, "diffsinger_voice", folder=True)
+        hint("DiffSinger-Stimmen für OpenUtau (Ordner Singers, Vocoder unter Dependencies) singen ohne OpenUtau: die "
+             "App rechnet ihre Modelle selbst, wie OpenUtau. Ein Versuch: Konsonanten und Tonhöhe setzt die App nach "
+             "festen Regeln. Jede Stimme hat eigene Nutzungsregeln.")
+    with group("VOICEVOX", "smart_toy", "Die kostenlose VOICEVOX-App als Sängerin."):
+        voicevox_editor(s)
+        option(s, "voicevox_dynamics", "VOICEVOX singt laut und leise selbst",
+               "Betonte Silben und der Weg zum Höhepunkt einer Zeile gehen als Lautstärke in den Gesang ein, statt "
+               "danach lauter und leiser gedreht zu werden. Leiser klingt dann auch weicher.")
+    with group("Rap und Sprechen", "campaign", "Wer die Sektionen „Rap“ und „Sprechen“ spricht und wie es klingt."):
+        rap_editor(s)
+    with group("Gesang wie produziert", "mic_external_on", "Wie im Studio: sanfte Korrektur, Härte zähmen, Timing, "
+               "Vibrato und Platz im Refrain.", marker="group-produced"):
+        for attr, text, tip in VOICE_SWITCHES:
+            option(s, attr, text, tip)
+        import hoercheck
+        hint(hoercheck.status())
+        sliders(s, VOICE_SLIDERS)
+    with group("Lebendiger Gesang", "favorite", "Atmer, Echos, Ausdruck und wie der Gesang in der Band sitzt.",
+               marker="group-lively-voice"):
+        for attr, text, tip in LIVELY_SWITCHES:
+            option(s, attr, text, tip)
+        slider_row(s, "vibrato", "Vibrato", 0, 2, 0.1,
+                   "1 = wie die Stimme singt, 0 = gerade Töne, 2 = doppelt so viel Vibrato.",
+                   props="label markers", marker="slider-vibrato", label_width="w-28")
+        slider_row(s, "glide", "Übergänge", 0, 2, 0.1,
+                   "1 = wie die Stimme singt, 0 = die Töne springen (wie Autotune), 2 = die Stimme gleitet doppelt so "
+                   "lange von Ton zu Ton.", props="label markers", marker="slider-glide", label_width="w-28")
+        option(s, "psola_reshape", "Mit PSOLA statt WORLD",
+               "Praat-PSOLA verschiebt nur die Tonhöhe und lässt den Klang der Stimme, wie er ist. Aus: der "
+               "WORLD-Vocoder baut jede Phrase neu, das klingt eine Spur rauer.")
+        hint("Bei NEUTRINO wird die Aufnahme für Vibrato und Übergänge Phrase für Phrase umgerechnet, bei 1 und 1 "
+             "bleibt sie unberührt.")
+    with group("Vorschau-Stimme", "speaker", "Die einfache Stimme, wenn weder NEUTRINO noch VOICEVOX da sind."):
+        slider_row(s, "breathiness", "Hauchigkeit", 0, 0.2, 0.002,
+                   "Wie viel Luft in der Vorschau-Stimme mitklingt: 0 = klar, 0,2 = sehr hauchig.", label_width="w-28")
+        option(s, "shimmer", "Schimmer",
+               "Ein leichter Chorus-Effekt auf der Vorschau-Stimme: sie klingt etwas breiter und schimmernder.")
     ui.button("Alle Gesangsregler auf Vorgabe", icon="restart_alt",
-              on_click=lambda: ui.notify(reset_voice_sliders(s), type="info", multi_line=True))         .props("flat no-caps").mark("reset-voice-sliders")         .tooltip("StyleShift, Strophe/Refrain, Atmung, Tonhöhe glätten, Verzierungen, Vibrato und Übergänge zurück auf "
+              on_click=lambda: ui.notify(reset_voice_sliders(s), type="info", multi_line=True)) \
+        .props("flat no-caps").mark("reset-voice-sliders") \
+        .tooltip("StyleShift, Strophe/Refrain, Atmung, Tonhöhe glätten, Verzierungen, Vibrato und Übergänge zurück auf "
                  "die Werte ab Werk. Schalter, Stimme und Text bleiben.")
-    section_title("Vorschau-Stimme (wenn NEUTRINO und VOICEVOX fehlen)")
-    with ui.row().classes("w-full items-center gap-4"):
-        ui.label("Hauchigkeit").classes("w-28")
-        ui.slider(min=0, max=0.2, step=0.002).bind_value(s, "breathiness").props("label").classes("col")
-    ui.switch("Schimmer").bind_value(s, "shimmer")
     return singer, duet, support
 
 
@@ -1302,8 +1347,9 @@ def rap_editor(s: SongSettings) -> None:
             names[s.rap_speaker] = f"Stimme {s.rap_speaker}"
         return names
 
-    ui.switch("Rap von der VOICEVOX-Sprechstimme").bind_value(s, "rap_voice").props("dense") \
-        .mark("switch-rap_voice")
+    option(s, "rap_voice", "Rap von der VOICEVOX-Sprechstimme",
+           "Die Sektion „Rap“ spricht eine VOICEVOX-Sprechstimme im Takt. Aus: die Gesangsstimme singt den Rap fast "
+           "auf einem Ton.")
     with ui.row().classes("w-full items-center no-wrap gap-2"):
         select = ui.select(options({}), label="Sprechstimme").bind_value(s, "rap_speaker").classes("col") \
             .mark("rap-speaker")
@@ -1367,51 +1413,57 @@ def support_options(singers: list, s: SongSettings) -> dict:
 
 # ── Mix ─────────────────────────────────────────────────────────────────────────
 def mix_panel(s: SongSettings) -> None:
-    targets = {**MASTER_TARGETS, **({} if s.master_lufs in MASTER_TARGETS else {s.master_lufs: f"{s.master_lufs:g} LUFS"})}
-    ui.select(targets, label="Lautheit des Masters").bind_value(s, "master_lufs").classes("w-full") \
-        .mark("master-lufs")
-    hint("YouTube und Spotify regeln lautere Songs auf -14 LUFS herunter; ein Master auf -14 klingt dort nicht gequetscht.")
-    for text, attr, lo, hi, step in (
-        ("Kompressor: Schwelle (dB)", "compressor_threshold", -60, 0, 0.5),
-        ("Kompressor: Verhältnis", "compressor_ratio", 1, 20, 0.5),
-        ("Limiter: Obergrenze (dB)", "limiter_threshold", -20, 0, 0.1),
-    ):
-        with ui.row().classes("w-full items-center gap-4"):
-            ui.label(text).classes("w-56")
-            ui.slider(min=lo, max=hi, step=step).bind_value(s, attr).props("label").classes("col")
-    hint("Die Lautheit gilt immer, auch beim Mastering nach Vorbild-Songs; der Limiter hält die Spitzen unten.")
-    ui.switch("Bewegung im Mix").bind_value(s, "mix_movement").mark("switch-mix_movement") \
-        .tooltip("Anlauf mit Filter vor jedem Refrain, Hall je nach Sektion, breitere Refrains")
-    ui.switch("Lautstärke-Bogen").bind_value(s, "dynamic_arc").mark("switch-dynamic_arc") \
-        .tooltip("Ballade und Lo-Fi fangen leise an (Intro 5 dB, erste Strophe 3 dB leiser), der letzte Refrain ist "
-                 "in jedem Stil am größten, und ein Ende, das ausklingen soll, wird über das ganze Outro leiser. Eine "
-                 "Ballade klingt meist aus. In der Spannungskurve gezeichnete Sektionen bleiben, wie gezeichnet")
-    ui.switch("Klangbild je Stil").bind_value(s, "style_sound").mark("switch-style_sound") \
-        .tooltip("Jeder Stil hat seinen eigenen Raum und Klang: Ballade großer, weicher Hall, Lo-Fi kleiner dumpfer "
-                 "Raum mit warmer Sättigung, Rock kurzer Raum mit Biss in den Mitten, Future Bass riesig und breit, "
-                 "City Pop glänzend wie die 80er, Dark Vocaloid dunkel mit langem Delay")
-    ui.switch("Druck (Parallel-, Bus- und Mehrband-Kompression)").bind_value(s, "mix_punch") \
-        .mark("switch-mix_punch") \
-        .tooltip("Eine stark komprimierte Kopie des Schlagzeugs läuft leise mit, ein Bus-Kompressor hält die Band "
-                 "zusammen, und im Master werden Bässe, Mitten und Höhen einzeln verdichtet: der Song klingt dichter "
-                 "und druckvoller, ohne lauter zu werden")
-    ui.switch("Spitzen auch zwischen den Samples begrenzen (-1 dBTP)").bind_value(s, "true_peak") \
-        .mark("switch-true_peak") \
-        .tooltip("MP3 und Streaming heben Spitzen zwischen den Samples sonst über 0 dB; das kann knacksen. "
-                 "YouTube und Spotify empfehlen -1 dBTP.")
-    ui.switch("Off-Vocal und A-cappella dazu (ohne Gesang / nur Gesang)").bind_value(s, "vocal_versions") \
-        .mark("switch-vocal_versions") \
-        .tooltip("Zwei weitere MP3s neben dem Song, so laut wie im Song: zum Mitsingen, für Cover und Remixe. "
-                 "Im Player unter den Spuren.")
-    ui.switch("Titel, Liedtext und Titelbild in die MP3 schreiben").bind_value(s, "id3_tags") \
-        .mark("switch-id3_tags") \
-        .tooltip("Handy, Auto und Musik-Apps zeigen den Song dann mit Namen, Stil, Tempo, Text und Cover.")
-    with ui.column().classes("w-full gap-1").bind_visibility_from(s, "polish"):
-        ui.label("Klang-Veredler (ACE-Step, Versuch)").classes("text-subtitle2 q-mt-sm")
-        with ui.row().classes("w-full items-center gap-4"):
-            ui.label("Wie stark verändern").classes("w-56")
-            ui.slider(min=0.1, max=0.9, step=0.05).bind_value(s, "polish_strength").props("label").classes("col") \
-                .mark("polish-strength")
+    with group("Lautheit und Master", "equalizer", "Wie laut der fertige Song ist und wie stark Spitzen gebremst "
+               "werden.", opened=True, marker="group-master"):
+        targets = {**MASTER_TARGETS,
+                   **({} if s.master_lufs in MASTER_TARGETS else {s.master_lufs: f"{s.master_lufs:g} LUFS"})}
+        ui.select(targets, label="Lautheit des Masters").bind_value(s, "master_lufs").classes("w-full") \
+            .mark("master-lufs")
+        hint("YouTube und Spotify regeln lautere Songs auf -14 LUFS herunter; ein Master auf -14 klingt dort nicht "
+             "gequetscht.")
+        for text, attr, lo, hi, step, about in (
+            ("Kompressor: Schwelle (dB)", "compressor_threshold", -60, 0, 0.5,
+             "Ab welcher Lautstärke der Kompressor leiser macht. Weiter links = er greift öfter, der Song wird "
+             "gleichmäßiger, aber flacher."),
+            ("Kompressor: Verhältnis", "compressor_ratio", 1, 20, 0.5,
+             "Wie stark er leiser macht, was über der Schwelle liegt: 2 = sanft, 8 und mehr = stark gequetscht."),
+            ("Limiter: Obergrenze (dB)", "limiter_threshold", -20, 0, 0.1,
+             "Die harte Grenze für die lautesten Spitzen; darüber geht nichts, damit es nicht übersteuert."),
+        ):
+            slider_row(s, attr, text, lo, hi, step, about, label_width="w-56")
+        hint("Die Lautheit gilt immer, auch beim Mastering nach Vorbild-Songs; der Limiter hält die Spitzen unten.")
+    with group("Mix-Funktionen", "auto_awesome", "Bewegung, Lautstärke-Bogen, Klangbild je Stil und Druck.",
+               marker="group-mix"):
+        option(s, "mix_movement", "Bewegung im Mix",
+               "Anlauf mit Filter vor jedem Refrain, Hall je nach Sektion, breitere Refrains")
+        option(s, "dynamic_arc", "Lautstärke-Bogen",
+               "Ballade und Lo-Fi fangen leise an (Intro 5 dB, erste Strophe 3 dB leiser), der letzte Refrain ist in "
+               "jedem Stil am größten, und ein Ende, das ausklingen soll, wird über das ganze Outro leiser. Eine "
+               "Ballade klingt meist aus. In der Spannungskurve gezeichnete Sektionen bleiben, wie gezeichnet")
+        option(s, "style_sound", "Klangbild je Stil",
+               "Jeder Stil hat seinen eigenen Raum und Klang: Ballade großer, weicher Hall, Lo-Fi kleiner dumpfer Raum "
+               "mit warmer Sättigung, Rock kurzer Raum mit Biss in den Mitten, Future Bass riesig und breit, City Pop "
+               "glänzend wie die 80er, Dark Vocaloid dunkel mit langem Delay")
+        option(s, "mix_punch", "Druck (Parallel-, Bus- und Mehrband-Kompression)",
+               "Eine stark komprimierte Kopie des Schlagzeugs läuft leise mit, ein Bus-Kompressor hält die Band "
+               "zusammen, und im Master werden Bässe, Mitten und Höhen einzeln verdichtet: der Song klingt dichter und "
+               "druckvoller, ohne lauter zu werden")
+        option(s, "true_peak", "Spitzen auch zwischen den Samples begrenzen (-1 dBTP)",
+               "MP3 und Streaming heben Spitzen zwischen den Samples sonst über 0 dB; das kann knacksen. YouTube und "
+               "Spotify empfehlen -1 dBTP.")
+    with group("Zusätzliche Dateien", "library_music", "Was neben der MP3 noch entsteht."):
+        option(s, "vocal_versions", "Off-Vocal und A-cappella dazu (ohne Gesang / nur Gesang)",
+               "Zwei weitere MP3s neben dem Song, so laut wie im Song: zum Mitsingen, für Cover und Remixe. Im Player "
+               "unter den Spuren.")
+        option(s, "id3_tags", "Titel, Liedtext und Titelbild in die MP3 schreiben",
+               "Handy, Auto und Musik-Apps zeigen den Song dann mit Namen, Stil, Tempo, Text und Cover.")
+    polish = Group("Klang-Veredler (ACE-Step, Versuch)", "auto_fix_normal", "Eine zweite Fassung, in der eine KI die "
+                   "Band neu einspielt; an unter Pfade & App.")
+    polish.expansion.bind_visibility_from(s, "polish")
+    with polish:
+        slider_row(s, "polish_strength", "Wie stark verändern", 0.1, 0.9, 0.05,
+                   "Wenig = nah am Original, viel = die KI spielt freier.", marker="polish-strength",
+                   label_width="w-56")
         ui.input("Klangbeschreibung auf Englisch", placeholder="leer = passend zum Stil") \
             .bind_value(s, "polish_caption").classes("w-full").props("dense stack-label").mark("polish-caption")
         hint("ACE-Step spielt die Band neu ein, Takt, Akkorde und Melodie bleiben, der Gesang wird nicht verändert. "
@@ -1447,26 +1499,36 @@ VIDEO_SWITCHES = (
 def video_panel(s: SongSettings, pick: PickFn) -> None:
     import bilder
     import video_szenen
-    ui.switch("Musikvideo: das Bild folgt dem Song").bind_value(s, "music_video").mark("switch-music_video") \
-        .tooltip("Szene passend zum Stil; Strophe ruhig, Refrain hell und voll, Bewegung auf Kick und Snare, Akkorde, "
-                 "Melodie und Spektrum. Aus: das Lyric-Video wie bis 1.4.")
-    with ui.column().classes("w-full gap-1").bind_visibility_from(s, "music_video"):
-        with ui.grid(columns=2).classes("w-full gap-x-4"):
-            ui.select(video_szenen.CHOICES, label="Szene").bind_value(s, "video_scene").mark("video-scene") \
-                .tooltip("Wie der Stil oder eine andere Szene; „Textkunst“ ist alles aus Zeichen wie ein altes Spiel, "
-                         "der Zeichenregen besteht aus deinem eigenen Text")
-            ui.select({"Stil": "wie der Stil", "ruhig": "ruhig und elegant", "lebhaft": "viel Bewegung"},
-                      label="Bewegung").bind_value(s, "video_motion").mark("video-motion") \
-                .tooltip("Ruhig: sanftes Wiegen statt Zoom und Wackeln. Blitze gibt es nie öfter als dreimal pro "
-                         "Sekunde und nie grell.")
+    with group("Musikvideo", "movie_filter", "Ob das Bild dem Song folgt, und mit welcher Szene und Bewegung.",
+               opened=True, marker="group-video"):
+        option(s, "music_video", "Musikvideo: das Bild folgt dem Song",
+               "Szene passend zum Stil; Strophe ruhig, Refrain hell und voll, Bewegung auf Kick und Snare, Akkorde, "
+               "Melodie und Spektrum. Aus: das Lyric-Video wie bis 1.4.")
+        with ui.column().classes("w-full gap-1").bind_visibility_from(s, "music_video"):
+            with ui.grid(columns=2).classes("w-full gap-x-4"):
+                ui.select(video_szenen.CHOICES, label="Szene").bind_value(s, "video_scene").mark("video-scene") \
+                    .tooltip("Wie der Stil oder eine andere Szene; „Textkunst“ ist alles aus Zeichen wie ein altes "
+                             "Spiel, der Zeichenregen besteht aus deinem eigenen Text")
+                ui.select({"Stil": "wie der Stil", "ruhig": "ruhig und elegant", "lebhaft": "viel Bewegung"},
+                          label="Bewegung").bind_value(s, "video_motion").mark("video-motion") \
+                    .tooltip("Ruhig: sanftes Wiegen statt Zoom und Wackeln. Blitze gibt es nie öfter als dreimal "
+                             "pro Sekunde und nie grell.")
+            explain("Szene: wie der Stil oder eine andere; „Textkunst“ ist alles aus Zeichen wie ein altes Spiel. "
+                    "Bewegung: ruhig wiegt sanft statt zu zoomen. Blitze gibt es nie öfter als dreimal pro Sekunde und "
+                    "nie grell.")
+    shown = Group("Was im Video zu sehen ist", "visibility", "Text, Romaji, Übersetzung, Akkorde, Melodie, Spektrum, "
+                  "Bilder und mehr.", marker="group-video-parts")
+    shown.expansion.bind_visibility_from(s, "music_video")
+    with shown:
         for attr, text, tip in VIDEO_SWITCHES:
-            ui.switch(text).bind_value(s, attr).props("dense").tooltip(tip).mark(f"switch-{attr}")
-        ui.switch("KI-Bild pro Sektion (setup_bilder.py)").bind_value(s, "ai_backgrounds").props("dense") \
-            .mark("switch-ai_backgrounds") \
-            .tooltip("Ein gemaltes Bild für jede Sektion passend zu Stil und Text; nur wenn unter Hilfe › Einrichten "
-                     "„KI-Bilder fürs Video“ eingerichtet ist, sonst die gezeichnete Szene")
+            option(s, attr, text, tip)
+        option(s, "ai_backgrounds", "KI-Bild pro Sektion (setup_bilder.py)",
+               "Ein gemaltes Bild für jede Sektion passend zu Stil und Text; nur wenn unter Hilfe › Einrichten "
+               "„KI-Bilder fürs Video“ eingerichtet ist, sonst die gezeichnete Szene")
         hint(bilder.status())
-        section_title("Eigene Figur (optional)")
+    figure = Group("Eigene Figur (optional)", "face", "Eine Figur, die im Takt hüpft und beim Singen den Mund öffnet.")
+    figure.expansion.bind_visibility_from(s, "music_video")
+    with figure:
         for text, attr in (("Figur, Mund zu (PNG mit durchsichtigem Hintergrund)", "video_figure"),
                            ("Dieselbe Figur mit offenem Mund (optional)", "video_figure_open")):
             with ui.row().classes("w-full items-center no-wrap"):
@@ -1474,118 +1536,128 @@ def video_panel(s: SongSettings, pick: PickFn) -> None:
                     .props("dense stack-label").mark(f"path-{attr}")
                 pick_button(pick, s, attr, file_types=("Bild (*.png)",))
         hint("Die Figur steht rechts, hüpft im Takt und öffnet den Mund, solange gesungen wird.")
-    hint("Hintergrundbild und Farben des Lyric-Videos ohne Musikvideo stellst du unter Pfade ein.")
+    hint("Hintergrundbild und Farben des Lyric-Videos ohne Musikvideo stellst du unter Pfade & App ein.")
 
 
 # ── Pfade ───────────────────────────────────────────────────────────────────────
 def paths_panel(s: SongSettings, pick: PickFn, status: Callable[[], None],
-                tidy: Callable[[], None] = lambda: None) -> None:
+                tidy: Callable[[], None] = lambda: None, on_help: Callable[[], None] = lambda: None) -> None:
     import config
-    for text, attr, folder, types, default in (
-        ("NEUTRINO-Ordner", "neutrino_pfad", True, (), config.NEUTRINO_PFAD),
-        ("SoundFont", "soundfont_pfad", False, ("SoundFont (*.sf2;*.sf3)",), config.SOUNDFONT_PFAD),
-        ("Ausgabeordner", "output_ordner", True, (), config.OUTPUT_ORDNER),
-        ("VST3-Instrument, z. B. Surge XT (optional)", "vst_path", False, ("VST3 (*.vst3)",), ""),
-        ("Impulsantwort der Gitarrenbox (WAV, optional)", "cabinet_ir", False, ("WAV (*.wav)",), "eingebaute Box"),
-        ("Bibliothek der Vorbild-Songs", "reference_folder", True, (), _reference_library()),
-        ("Hintergrundbild des Lyric-Videos (optional)", "video_background", False,
-         ("Bild (*.png;*.jpg;*.jpeg)",), "Farbverlauf des Stils"),
-    ):
-        with ui.row().classes("w-full items-center no-wrap"):
-            ui.input(text, placeholder=f"leer = {default}" if default else "leer = keins") \
-                .bind_value(s, attr).classes("col").props("dense stack-label").mark(f"path-{attr}") \
-                .on("blur", lambda: status())
-            pick_button(pick, s, attr, folder=folder, file_types=types, then=status)
-    import vst_sounds
-    surge = vst_sounds.find_surge()
-    if surge:
-        def use_surge() -> None:
-            s.vst_path = surge
-            status()
-        ui.button("Surge XT gefunden – übernehmen", icon="piano", on_click=use_surge).props("flat dense no-caps") \
-            .bind_visibility_from(s, "vst_path", backward=lambda path: not path).mark("use-surge")
-    ui.switch("Lyric-Video in den Farben des Stils").bind_value(s, "video_colors").mark("switch-video_colors") \
-        .tooltip("Farbverlauf wie beim YouTube-Titelbild, Text und Wellenform in den Farben des Stils. Aus: dunkel "
-                 "mit pinkem Text wie bis 1.1. Ein eigenes Hintergrundbild (oben) gilt immer.")
-    import voicevox
-    ui.input("Adresse von VOICEVOX", placeholder=f"leer = {voicevox.URL}").bind_value(s, "voicevox_url") \
-        .classes("w-full").props("dense stack-label").mark("path-voicevox_url")
-    ui.switch("Bessere Klänge aus den zusätzlichen SoundFonts (setup_soundfonts.py)") \
-        .bind_value(s, "sound_library").mark("sound-library-switch") \
-        .tooltip("Flügel, Streicher, Bläser, E-Gitarren und echte Schlagzeuge; gilt nur ohne eigenen SoundFont")
-    ui.switch("Orchester aus echten Aufnahmen (setup_samples.py)") \
-        .bind_value(s, "samples").mark("samples-switch") \
-        .tooltip("Streicher, Bläser, Harfe, Pauken und Stabspiele aus VSCO 2; gilt nur ohne eigenen SoundFont")
-    ui.switch("Flügel, E-Bass und E-Gitarre aus echten Aufnahmen (setup_band.py)") \
-        .bind_value(s, "band_samples").mark("band-samples-switch") \
-        .tooltip("Salamander-Flügel, Growlybass und Emily-Gitarre; verzerrte Gitarren spielen die Emily-Gitarre "
-                 "in den Verstärker. Gilt nur ohne eigenen SoundFont")
-    ui.switch("Echtes Schlagzeug aus Aufnahmen (setup_drums.py, DRS Kit)") \
-        .bind_value(s, "real_drums").mark("real-drums-switch") \
-        .tooltip("Bassdrum, Snare, Toms, Hi-Hat und Becken aus einem im Studio aufgenommenen Schlagzeug; "
-                 "gilt für akustische Kits ohne eigenen SoundFont, 808 und 909 bleiben Drum-Machines")
-    ui.switch("Grooves und Fills echter Schlagzeuger (setup_grooves.py)") \
-        .bind_value(s, "real_grooves").mark("real-grooves-switch") \
-        .tooltip("Pop, Rock, Ballade, City Pop und Idol-Pop spielen Phrasen und Fills aus dem Groove MIDI Dataset, "
-                 "mit dem Timing echter Schlagzeuger; Stile mit Swing und elektronische bleiben eingebaut")
-    ui.switch("Mehrere Fassungen automatisch bewerten (setup_bewertung.py)") \
-        .bind_value(s, "auto_rating").mark("rating-switch") \
-        .tooltip("Audiobox Aesthetics hört jede Fassung an und gibt ihr eine Note; die beste wird geladen")
-    ui.switch("Klang der Band mit ACE-Step veredeln (setup_ace_step.py, Versuch)") \
-        .bind_value(s, "polish").mark("polish-switch").on_value_change(lambda: status()) \
-        .tooltip("Zweite Fassung jedes Songs mit neu eingespielter Band; braucht eine NVIDIA-Grafikkarte")
-    ui.switch("Begleitung vom KI-Modell schreiben lassen (setup_begleitung.py, Versuch)") \
-        .bind_value(s, "ai_accompaniment").mark("accompaniment-switch") \
-        .tooltip("Der Anticipatory Music Transformer schreibt Klavier, Gitarre, Streicher, Synths und Bläser passend zu "
-                 "Melodie, Bass und Schlagzeug; ohne NVIDIA-Grafikkarte dauert ein Song lange")
-    ui.switch("KI-Melodie im Refrain vorschlagen lassen (setup_begleitung.py, Versuch)") \
-        .bind_value(s, "ai_melody").mark("switch-ai_melody") \
-        .tooltip("Dasselbe Modell schreibt zu Akkorden, Bass und Schlagzeug vier Refrain-Melodien; die App passt sie an "
-                 "Silben und Stimmlage an und bewertet sie wie „Beste Melodie suchen“. Singt eine besser als die "
-                 "komponierte, singen alle Refrains sie. Braucht die eingerichtete KI-Begleitung")
-    app_settings(s, tidy)
+    with group("Ordner und Dateien", "folder_open", "Wo NEUTRINO, der SoundFont und deine Songs liegen; dazu Dateien, "
+               "die du nicht brauchst, aber nehmen kannst.", opened=True, marker="group-paths"):
+        for text, attr, folder, types, default in (
+            ("NEUTRINO-Ordner", "neutrino_pfad", True, (), config.NEUTRINO_PFAD),
+            ("SoundFont", "soundfont_pfad", False, ("SoundFont (*.sf2;*.sf3)",), config.SOUNDFONT_PFAD),
+            ("Ausgabeordner", "output_ordner", True, (), config.OUTPUT_ORDNER),
+            ("VST3-Instrument, z. B. Surge XT (optional)", "vst_path", False, ("VST3 (*.vst3)",), ""),
+            ("Impulsantwort der Gitarrenbox (WAV, optional)", "cabinet_ir", False, ("WAV (*.wav)",), "eingebaute Box"),
+            ("Bibliothek der Vorbild-Songs", "reference_folder", True, (), _reference_library()),
+            ("Hintergrundbild des Lyric-Videos (optional)", "video_background", False,
+             ("Bild (*.png;*.jpg;*.jpeg)",), "Farbverlauf des Stils"),
+        ):
+            with ui.row().classes("w-full items-center no-wrap"):
+                ui.input(text, placeholder=f"leer = {default}" if default else "leer = keins") \
+                    .bind_value(s, attr).classes("col").props("dense stack-label").mark(f"path-{attr}") \
+                    .on("blur", lambda: status())
+                pick_button(pick, s, attr, folder=folder, file_types=types, then=status)
+        explain("NEUTRINO-Ordner: darin liegen bin und model. SoundFont: die Instrumente, wenn keine besseren Klänge "
+                "eingerichtet sind. Ausgabeordner: hier landen deine Songs. Leer lassen nimmt jeweils den Standard.")
+        import vst_sounds
+        surge = vst_sounds.find_surge()
+        if surge:
+            def use_surge() -> None:
+                s.vst_path = surge
+                status()
+            ui.button("Surge XT gefunden – übernehmen", icon="piano", on_click=use_surge) \
+                .props("flat dense no-caps") \
+                .bind_visibility_from(s, "vst_path", backward=lambda path: not path).mark("use-surge")
+        option(s, "video_colors", "Lyric-Video in den Farben des Stils",
+               "Farbverlauf wie beim YouTube-Titelbild, Text und Wellenform in den Farben des Stils. Aus: dunkel mit "
+               "pinkem Text wie bis 1.1. Ein eigenes Hintergrundbild (oben) gilt immer.")
+        import voicevox
+        ui.input("Adresse von VOICEVOX", placeholder=f"leer = {voicevox.URL}").bind_value(s, "voicevox_url") \
+            .classes("w-full").props("dense stack-label").mark("path-voicevox_url")
+    with group("Zusätzliche Klänge", "library_music", "Bessere Instrumente aus echten Aufnahmen; erst nach Hilfe › "
+               "Einrichten. Gelten nur ohne eigenen SoundFont.", marker="group-sounds"):
+        option(s, "sound_library", "Bessere Klänge aus den zusätzlichen SoundFonts (setup_soundfonts.py)",
+               "Flügel, Streicher, Bläser, E-Gitarren und echte Schlagzeuge; gilt nur ohne eigenen SoundFont",
+               marker="sound-library-switch")
+        option(s, "samples", "Orchester aus echten Aufnahmen (setup_samples.py)",
+               "Streicher, Bläser, Harfe, Pauken und Stabspiele aus VSCO 2; gilt nur ohne eigenen SoundFont",
+               marker="samples-switch")
+        option(s, "band_samples", "Flügel, E-Bass und E-Gitarre aus echten Aufnahmen (setup_band.py)",
+               "Salamander-Flügel, Growlybass und Emily-Gitarre; verzerrte Gitarren spielen die Emily-Gitarre in den "
+               "Verstärker. Gilt nur ohne eigenen SoundFont", marker="band-samples-switch")
+        option(s, "real_drums", "Echtes Schlagzeug aus Aufnahmen (setup_drums.py, DRS Kit)",
+               "Bassdrum, Snare, Toms, Hi-Hat und Becken aus einem im Studio aufgenommenen Schlagzeug; gilt für "
+               "akustische Kits ohne eigenen SoundFont, 808 und 909 bleiben Drum-Machines", marker="real-drums-switch")
+        option(s, "real_grooves", "Grooves und Fills echter Schlagzeuger (setup_grooves.py)",
+               "Pop, Rock, Ballade, City Pop und Idol-Pop spielen Phrasen und Fills aus dem Groove MIDI Dataset, mit "
+               "dem Timing echter Schlagzeuger; Stile mit Swing und elektronische bleiben eingebaut",
+               marker="real-grooves-switch")
+    with group("KI-Helfer (Versuche)", "psychology", "Bewertung, Klang-Veredler, KI-Begleitung und KI-Melodie; erst "
+               "nach Hilfe › Einrichten.", marker="group-ai"):
+        option(s, "auto_rating", "Mehrere Fassungen automatisch bewerten (setup_bewertung.py)",
+               "Audiobox Aesthetics hört jede Fassung an und gibt ihr eine Note; die beste wird geladen",
+               marker="rating-switch")
+        option(s, "polish", "Klang der Band mit ACE-Step veredeln (setup_ace_step.py, Versuch)",
+               "Zweite Fassung jedes Songs mit neu eingespielter Band; braucht eine NVIDIA-Grafikkarte",
+               marker="polish-switch", on_change=lambda: status())
+        option(s, "ai_accompaniment", "Begleitung vom KI-Modell schreiben lassen (setup_begleitung.py, Versuch)",
+               "Der Anticipatory Music Transformer schreibt Klavier, Gitarre, Streicher, Synths und Bläser passend zu "
+               "Melodie, Bass und Schlagzeug; ohne NVIDIA-Grafikkarte dauert ein Song lange",
+               marker="accompaniment-switch")
+        option(s, "ai_melody", "KI-Melodie im Refrain vorschlagen lassen (setup_begleitung.py, Versuch)",
+               "Dasselbe Modell schreibt zu Akkorden, Bass und Schlagzeug vier Refrain-Melodien; die App passt sie an "
+               "Silben und Stimmlage an und bewertet sie wie „Beste Melodie suchen“. Singt eine besser als die "
+               "komponierte, singen alle Refrains sie. Braucht die eingerichtete KI-Begleitung")
+    app_settings(s, tidy, on_help)
 
 
-def app_settings(s: SongSettings, tidy: Callable[[], None] = lambda: None) -> None:
+def app_settings(s: SongSettings, tidy: Callable[[], None] = lambda: None,
+                 on_help: Callable[[], None] = lambda: None) -> None:
     """Schalter für die App selbst: Wiederverwenden, Protokoll, Updates, Assistent, Verlauf, Datenordner."""
     import userdata
-    section_title("App")
-    ui.switch("Fertige Schritte wiederverwenden (Gesang, Spuren, Weitermachen nach Absturz)") \
-        .bind_value(s, "reuse_steps").mark("reuse-switch") \
-        .tooltip("Singt NEUTRINO nicht neu, wenn sich am Gesang nichts geändert hat, und bietet nach einem Absturz an, "
-                 "den Song fertig zu machen")
-    ui.switch("Protokoll in eine Datei schreiben (für Fehlerberichte)").bind_value(s, "log_file") \
-        .mark("log-switch").tooltip("Protokolle\\vloid_songs.log im Datenordner; gilt ab dem nächsten Start")
-    ui.switch("Nach Updates suchen (einmal am Tag) und nach einem Update zeigen, was neu ist").bind_value(s, "update_check").mark("update-switch")
-    ui.switch("Einrichten-Assistent beim Start zeigen, bis er fertig ist").bind_value(s, "setup_wizard") \
-        .mark("wizard-switch")
-    ui.switch("Tastenkürzel: Leertaste spielt, Strg+Enter erzeugt, Strg+Z nimmt eine Notenänderung zurück") \
-        .bind_value(s, "shortcuts").mark("switch-shortcuts") \
-        .tooltip("Gilt nicht, während du in ein Feld schreibst")
-    ui.switch("Melden, wenn der Song fertig ist").bind_value(s, "done_notice").mark("switch-done_notice") \
-        .tooltip("Eine Windows-Benachrichtigung unten rechts, wenn ein Song, mehrere Fassungen oder ein Album "
-                 "fertig sind (nur nach Läufen ab 20 Sekunden). So kannst du in der Zeit etwas anderes machen.")
-    ui.switch("Aufgeräumt: Schalter ausblenden, die im Hör-Duell keinen Unterschied machten") \
-        .bind_value(s, "tidy_switches").on_value_change(lambda: tidy()).mark("switch-tidy_switches") \
-        .tooltip("Hast du im Hör-Duell „gleich“ gesagt, ist die Funktion aus und ihr Schalter verschwindet aus den "
-                 "Tabs. Ausschalten zeigt wieder alle.")
-    ui.number("So viele Songs behält der Verlauf (0 = alle)", min=0, max=1000, step=5, precision=0) \
-        .bind_value(s, "history_keep", forward=lambda v: int(v or 0)).classes("w-80").mark("history-keep") \
-        .tooltip("Ältere fallen heraus; Favoriten, Songs mit Namen und Album-Songs bleiben immer")
-    ui.switch("Gesang jedes Songs aufheben, zum Wieder-Öffnen aus dem Verlauf").bind_value(s, "keep_projects") \
-        .mark("switch-keep_projects") \
-        .tooltip("Etwa 20 bis 60 MB pro Song (FLAC). Ein wieder geöffneter Song singt nicht neu: Band und Mix "
-                 "entstehen frisch, danach lässt er sich weiter bearbeiten.")
-    ui.switch("Arbeitsdateien außerhalb von OneDrive (Spuren, Gesang, Verlauf, Projekte)").bind_value(s, "local_cache") \
-        .mark("switch-local_cache") \
-        .tooltip("Liegt der Ausgabeordner in OneDrive oder Dropbox, arbeitet die App in einem Ordner auf diesem Rechner "
-                 "(%LOCALAPPDATA%\\Vloid Songs). Sonst lädt OneDrive bei jedem Song Hunderte MB hoch. Die fertige MP3 "
-                 "kommt trotzdem in den Ordner MP3 in OneDrive, ältere Songs bleiben im Verlauf.")
-    ui.label(userdata.describe()).classes("text-caption").mark("data-folder")
-    ui.switch("Daten im Programmordner lassen statt in Dokumente (gilt ab dem nächsten Start)",
-              value=userdata.in_program_folder(), on_change=lambda e: userdata.choose_program_folder(e.value)) \
-        .mark("program-folder-switch") \
-        .tooltip("Für einen Ordner auf dem USB-Stick. Beim nächsten Start zieht die App deine Songs und Einstellungen um.")
+    with group("App", "settings", "Wie sich die App verhält: Wiederverwenden, Updates, Tastenkürzel, Verlauf und wo "
+               "deine Daten liegen.", marker="group-app"):
+        option(s, "show_help", "Erklärungen unter jedem Schalter und oben in jedem Tab",
+               "Aus: die Erklärungen erscheinen nur noch als Tooltip, wenn die Maus auf einem Schalter steht. Dasselbe "
+               "macht die Glühbirne oben rechts.", on_change=lambda: on_help())
+        option(s, "reuse_steps", "Fertige Schritte wiederverwenden (Gesang, Spuren, Weitermachen nach Absturz)",
+               "Singt NEUTRINO nicht neu, wenn sich am Gesang nichts geändert hat, und bietet nach einem Absturz an, "
+               "den Song fertig zu machen", marker="reuse-switch")
+        option(s, "log_file", "Protokoll in eine Datei schreiben (für Fehlerberichte)",
+               "Protokolle\\vloid_songs.log im Datenordner; gilt ab dem nächsten Start", marker="log-switch")
+        option(s, "update_check", "Nach Updates suchen (einmal am Tag) und nach einem Update zeigen, was neu ist",
+               "Fragt einmal am Tag bei GitHub nach einer neuen Version; oben erscheint dann „Update da“.",
+               marker="update-switch")
+        option(s, "setup_wizard", "Einrichten-Assistent beim Start zeigen, bis er fertig ist",
+               "Der Assistent lädt Klänge, Modelle und hilft bei NEUTRINO. Jederzeit unter Hilfe › Einrichten.",
+               marker="wizard-switch")
+        option(s, "shortcuts", "Tastenkürzel: Leertaste spielt, Strg+Enter erzeugt, Strg+Z nimmt eine Notenänderung "
+               "zurück", "Gilt nicht, während du in ein Feld schreibst")
+        option(s, "done_notice", "Melden, wenn der Song fertig ist",
+               "Eine Windows-Benachrichtigung unten rechts, wenn ein Song, mehrere Fassungen oder ein Album fertig sind "
+               "(nur nach Läufen ab 20 Sekunden). So kannst du in der Zeit etwas anderes machen.")
+        option(s, "tidy_switches", "Aufgeräumt: Schalter ausblenden, die im Hör-Duell keinen Unterschied machten",
+               "Hast du im Hör-Duell „gleich“ gesagt, ist die Funktion aus und ihr Schalter verschwindet aus den Tabs. "
+               "Ausschalten zeigt wieder alle.", on_change=lambda: tidy())
+        ui.number("So viele Songs behält der Verlauf (0 = alle)", min=0, max=1000, step=5, precision=0) \
+            .bind_value(s, "history_keep", forward=lambda v: int(v or 0)).classes("w-80 q-mt-sm").mark("history-keep") \
+            .tooltip("Ältere fallen heraus; Favoriten, Songs mit Namen und Album-Songs bleiben immer")
+        explain("Ältere Songs fallen heraus; Favoriten, Songs mit Namen und Album-Songs bleiben immer.")
+        option(s, "keep_projects", "Gesang jedes Songs aufheben, zum Wieder-Öffnen aus dem Verlauf",
+               "Etwa 20 bis 60 MB pro Song (FLAC). Ein wieder geöffneter Song singt nicht neu: Band und Mix entstehen "
+               "frisch, danach lässt er sich weiter bearbeiten.")
+        option(s, "local_cache", "Arbeitsdateien außerhalb von OneDrive (Spuren, Gesang, Verlauf, Projekte)",
+               "Liegt der Ausgabeordner in OneDrive oder Dropbox, arbeitet die App in einem Ordner auf diesem Rechner "
+               "(%LOCALAPPDATA%\\Vloid Songs). Sonst lädt OneDrive bei jedem Song Hunderte MB hoch. Die fertige MP3 "
+               "kommt trotzdem in den Ordner MP3 in OneDrive, ältere Songs bleiben im Verlauf.")
+        ui.label(userdata.describe()).classes("text-caption q-mt-sm").mark("data-folder")
+        option(s, "program_folder", "Daten im Programmordner lassen statt in Dokumente (gilt ab dem nächsten Start)",
+               "Für einen Ordner auf dem USB-Stick. Beim nächsten Start zieht die App deine Songs und Einstellungen um.",
+               marker="program-folder-switch", value=userdata.in_program_folder(),
+               on_change=lambda e: userdata.choose_program_folder(e.value))
 
 
 def _reference_library() -> str:

@@ -114,7 +114,7 @@ und Systeminfo (keine Songs) und landet in `Dokumente\Vloid Songs\Fehlerberichte
 ## Speicher, Video-Links und Handy
 
 - **OneDrive meldet ständig Uploads, oder Spuren fehlen beim Lesen.** Ab 1.6 arbeitet die App außerhalb von OneDrive
-  in `%LOCALAPPDATA%\Vloid Songs` (Pfade › App, „Arbeitsdateien außerhalb von OneDrive“, ab Werk an). Hilfe ›
+  in `%LOCALAPPDATA%\Vloid Songs` (Pfade & App › App, „Arbeitsdateien außerhalb von OneDrive“, ab Werk an). Hilfe ›
   Einrichten zeigt unter Speicherplatz, wo die Arbeit liegt. Die fertigen MP3 liegen zusätzlich in `MP3` im
   Ausgabeordner. Soll alles woanders hin, z. B. auf ein zweites Laufwerk: die Umgebungsvariable `VLOID_ARBEIT` auf
   diesen Ordner setzen.

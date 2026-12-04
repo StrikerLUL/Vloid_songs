@@ -30,7 +30,7 @@ import rating
 import resume
 import updates
 import youtube
-from gui import dialogs, einfach, hoerduell, labels, media, panels
+from gui import aussehen, dialogs, einfach, hoerduell, labels, media, panels
 from gui import werkstatt as werkstatt_gui
 from gui.components import Karaoke, PianoRoll, WavePlayer, add_style
 from settings import ChannelSettings, SongSettings, edit_key
@@ -196,21 +196,28 @@ def build() -> None:
     setup_routes()
 
     ui.dark_mode(True)
-    ui.colors(primary="#7e57c2", secondary="#ff4f8b", accent="#ff4f8b")
+    ui.colors(primary="#8b6cf6", secondary="#ff4f8b", accent="#ff4f8b", dark="#191826", dark_page="#0e0d16")
     add_style()
+    aussehen.setup()            # 1.15.0: ein Aussehen für alles, mit Erklärtexten (gui/aussehen.py)
     ui.page_title("Vloid Songs")
+    body = ui.query("body")
+    client_id = ui.context.client.id
+    ui.context.client.on_delete(lambda: aussehen.forget(client_id))
 
     # ── Kopfzeile: erzeugen ───────────────────────────────────────────────────────
-    with ui.header().classes("items-center gap-4 bg-grey-10 q-px-md vg-header"):
-        ui.image(os.path.join(os.path.dirname(__file__), "vloid.png")).classes("w-8 h-8")
-        ui.label("Vloid Songs").classes("text-h6 vg-title-text")
+    with ui.header().classes("items-center gap-3 q-px-lg q-py-sm vg-header"):
+        ui.image(os.path.join(os.path.dirname(__file__), "vloid.png")).classes("vg-logo")
+        with ui.column().classes("gap-0 vg-title-text"):
+            ui.label("Vloid Songs").classes("vg-brand")
+            ui.label("Songs mit japanischem Gesang").classes("vg-brand-sub")
         ui.space()
         ui.toggle({True: "Einfach", False: "Profi"}).bind_value(settings, "simple_view") \
-            .on_value_change(lambda: show_view()).props("no-caps dense rounded toggle-color=secondary") \
+            .on_value_change(lambda: show_view()).props("no-caps dense toggle-color=secondary") \
             .mark("view-toggle").tooltip("Einfach: nur Stil, Stimmung, Stimme, Länge, Qualität und Text. Profi: alle "
                                          "Einstellungen in Tabs")
         count = ui.select(COUNTS, value=1).props("dense outlined dark").classes("w-36").mark("count") \
-            .tooltip("Mehrere Fassungen landen im Verlauf; dort hörst du sie an und behältst die beste.")
+            .tooltip("Wie viele Fassungen auf einmal entstehen. Mehrere Fassungen landen im Verlauf; dort hörst du sie "
+                     "an und behältst die beste.")
         draft_button = ui.button("Entwurf", icon="bolt", on_click=lambda: generate(draft=True)) \
             .props("outline no-caps color=white").mark("draft") \
             .tooltip("Der ganze Song schnell und ohne NEUTRINO: die Lead-Stimme spielt die Gesangsmelodie. "
@@ -226,8 +233,10 @@ def build() -> None:
             .props("outline no-caps color=amber").mark("seed-locked") \
             .tooltip("Der Seed ist festgehalten: jeder neue Song übernimmt Melodie-Rhythmen, Akkorde und Ablauf. "
                      "Klick gibt ihn frei, dann macht „Song erzeugen“ wieder jedes Mal einen neuen Song.")
-        generate_button = ui.button("Song erzeugen", icon="auto_awesome", on_click=lambda: generate()) \
-            .props("unelevated size=lg color=secondary no-caps").mark("generate")
+        generate_button = ui.button("Song erzeugen", icon="auto_awesome", on_click=lambda: generate(), color=None) \
+            .props("unelevated size=lg no-caps").classes("vg-cta").mark("generate") \
+            .tooltip("Ein neuer Song mit allen Einstellungen, mit Gesang und Mastering (Strg+Enter). Wie lange es "
+                     "noch dauert, steht links unter „Fortschritt“.")
         stop_button = ui.button("Abbrechen", icon="stop", on_click=lambda: stop()) \
             .props("outline no-caps color=white").mark("stop") \
             .tooltip("Hört sofort auf, auch mitten in NEUTRINO oder ACE-Step")
@@ -235,18 +244,24 @@ def build() -> None:
         update_button = ui.button("Update da", icon="system_update", on_click=lambda: open_update()) \
             .props("flat no-caps color=amber").mark("update-available")
         update_button.set_visibility(False)
+        help_button = ui.button(icon="lightbulb", on_click=lambda: toggle_help()).props("flat round") \
+            .mark("help-toggle").tooltip("Erklärungen ein- oder ausblenden: unter jedem Schalter und oben in jedem Tab "
+                                         "steht, was er macht. Aus: nur noch als Tooltip, wenn die Maus darauf zeigt.")
         dialogs.help_menu(settings, picker, lambda: show_status())
         dialog_host = ui.element("div")
 
     with ui.row().classes("w-full no-wrap items-start gap-4 q-pa-md vg-main"):
-        # ── Links: anhören, neu würfeln, Fortschritt ───────────────────────────────
-        with ui.column().classes("gap-4").style("flex: 3; min-width: 0"):
+        # ── Links: anhören, Fortschritt, verwenden, neu würfeln, Noten ──────────────
+        with ui.column().classes("gap-4").style("flex: 5; min-width: 0"):
             resume_box = ui.column().classes("w-full")
-            with ui.card().classes("w-full bg-grey-9"):
-                with ui.row().classes("w-full items-center no-wrap"):
-                    song_label = ui.label("Noch kein Song. Klick oben auf „Song erzeugen“.") \
-                        .classes("text-subtitle1").mark("song-label")
-                    ui.space()
+            with ui.card().classes("w-full vg-card").mark("song-card"):
+                with ui.row().classes("vg-card-head no-wrap"):
+                    aussehen.bubble("graphic_eq", "pink")
+                    with ui.column().classes("gap-0 col min-w-0"):
+                        song_label = ui.label("Noch kein Song. Klick oben auf „Song erzeugen“.") \
+                            .classes("vg-card-title").mark("song-label")
+                        ui.label("Hier hörst du deinen Song. Leertaste spielt und hält an; die Knöpfe unter dem "
+                                 "Player spielen einzelne Spuren.").classes("vg-card-about vg-help")
                     full_button = ui.button("Richtig machen", icon="mic",
                                             on_click=lambda: generate(n=1, same_song=True)) \
                         .props("unelevated dense no-caps color=secondary").mark("draft-full") \
@@ -269,52 +284,60 @@ def build() -> None:
                 compare_row = ui.row().classes("items-center gap-1 q-mt-sm")
                 hook_row = ui.row().classes("items-center gap-1 q-mt-sm").mark("hook-choices")
                 hook_row.set_visibility(False)
-            with ui.card().classes("w-full bg-grey-9").mark("phrase-repair-card"):
-                ui.label("Eine Gesangsphrase reparieren").classes("text-subtitle1")
-                phrase_select = ui.select({}, label="Phrase", on_change=lambda: select_phrase()) \
-                    .classes("w-full").mark("repair-phrase")
-                phrase_status = ui.label("Erst einen Song mit Gesang erzeugen.") \
-                    .classes("text-caption").mark("repair-status")
-                with ui.row().classes("w-full items-center gap-4"):
-                    repair_voice = ui.select([], label="Stimme").classes("col").mark("repair-voice")
-                    repair_shift = ui.number("StyleShift", value=0, min=-6, max=6, step=1, precision=0) \
-                        .classes("w-32").mark("repair-shift")
-                repair_button = ui.button("Nur diese Phrase neu singen", icon="record_voice_over",
-                                          on_click=lambda: repair_phrase()) \
-                    .props("unelevated no-caps color=secondary").mark("repair-phrase-start")
-                panels.hint("Die ausgewählte Zeile neu singen; Stimme und StyleShift lassen sich mit NEUTRINO "
-                            "ändern. Der bisherige Song bleibt erhalten.")
-                for control in (phrase_select, repair_voice, repair_shift, repair_button):
-                    control.set_enabled(False)
-            with ui.card().classes("w-full bg-grey-9") as notes_card:
-                with ui.row().classes("w-full items-center gap-1"):
-                    ui.label("Noten").classes("text-subtitle1 q-mr-md")
-                    legend = ui.row().classes("gap-1")
-                    ui.space()
-                    ui.switch("Gesang bearbeiten", on_change=lambda e: roll.set_editable(e.value)) \
-                        .props("dense").mark("edit-melody") \
-                        .tooltip("Töne der Gesangsmelodie nach oben oder unten ziehen, oder anklicken und mit den "
-                                 "Pfeiltasten verschieben (mit Umschalt um eine Oktave). Am rechten Rand gezogen "
-                                 "oder mit Pfeil links/rechts wird ein Ton kürzer oder länger. Doppelklick auf einen "
-                                 "Ton: nur seine Phrase neu singen, mit anderem StyleShift oder anderer Stimme.")
-                roll = PianoRoll().classes("w-full")
-                with ui.row().classes("items-center gap-1") as edit_row:
-                    edits_label = ui.label().classes("text-caption").mark("edits")
-                    # 1.7.1: eigener Name; bis 1.7.0 hieß er wie der Knopf Video-Vorschau, der dann ohne geänderte
-                    # Töne immer ausgegraut war
-                    listen_button = ui.button("Vorschau", icon="hearing", on_click=lambda: listen()) \
-                        .props("outline dense no-caps").mark("preview-edits") \
-                        .tooltip("Die geänderten Stellen sofort anhören, mit einem Synth statt Gesang")
-                    resing_button = ui.button("Neu singen", icon="record_voice_over", on_click=lambda: resing()) \
-                        .props("unelevated dense no-caps color=secondary").mark("resing")
-                    ui.button("Änderungen verwerfen", icon="undo", on_click=lambda: drop_edits()) \
-                        .props("flat dense no-caps").mark("drop-edits")
-            with ui.card().classes("w-full bg-grey-9") as reroll_card:
-                with ui.row().classes("w-full items-center no-wrap"):
-                    ui.label("Neu würfeln: nur dieser Teil wird neu, der Rest bleibt").classes("text-subtitle1")
-                    ui.space()
+            # 1.15.0: der Fortschritt steht direkt unter dem Player; bis 1.14 lag er ganz unten, außer Sicht
+            with ui.card().classes("w-full vg-card").mark("progress-card"):
+                aussehen.card_head("timelapse", "Fortschritt",
+                                   "Was die App gerade macht und wie lange es noch etwa dauert. Das Protokoll "
+                                   "zeigt jede Einzelheit, auch Fehler.", color="blue")
+                progress = ui.linear_progress(value=0, show_value=False).props("rounded color=secondary size=8px") \
+                    .mark("progress")
+                step_label = ui.label("Bereit").classes("text-body2").mark("step")
+                steps_box = ui.column().classes("gap-0")
+                with ui.expansion("Protokoll", icon="article").classes("w-full"):
+                    log_view = ui.log(max_lines=500).classes("w-full h-64 text-xs")
+            # 1.7.1: Video, YouTube und MP3 in einer eigenen Karte, die auch die einfache Ansicht zeigt; bis 1.7.0 lagen
+            # sie in der Karte „Neu würfeln“, und die blendet die einfache Ansicht aus
+            with ui.card().classes("w-full vg-card").mark("share-card"):
+                aussehen.card_head("ios_share", "Song verwenden",
+                                   "Den fertigen Song als Lyric-Video, für YouTube, aufs Handy oder zum Weitermachen in "
+                                   "einem anderen Programm ausgeben.", color="green")
+                with ui.row().classes("gap-2"):
+                    zip_button = ui.button("Als ZIP für die DAW", icon="archive", on_click=lambda: export_zip()) \
+                        .props("outline no-caps").mark("zip") \
+                        .tooltip("Alle Spuren einzeln (WAV) und die Noten (MIDI) in einer ZIP-Datei, zum Weitermischen "
+                                 "in einem Musikprogramm wie FL Studio, Reaper oder Cubase")
+                    notes_button = ui.button("Noten für Tuning-Tools", icon="queue_music",
+                                             on_click=lambda: export_notes()).props("outline no-caps").mark("notes-zip") \
+                        .tooltip("Die MusicXML, die NEUTRINO bekommt, die UST für OpenUtau und die Melodie als MIDI. "
+                                 "Die bearbeitete Aufnahme kommt unter Gesang als eigene Gesangsspur zurück.")
+                    video_button = ui.button("Lyric-Video (MP4)", icon="movie", on_click=lambda: make_video()) \
+                        .props("outline no-caps").mark("video") \
+                        .tooltip("Der Song mit dem Text zum Mitlesen als Video, z. B. für YouTube (braucht ffmpeg). "
+                                 "Wie es aussieht, stellst du im Tab „Video“ ein.")
+                    preview_button = ui.button("Video-Vorschau (10 s)", icon="preview",
+                                               on_click=lambda: make_video(preview=True)) \
+                        .props("outline no-caps").mark("video-preview").bind_visibility_from(settings, "music_video") \
+                        .tooltip("Zehn Sekunden ab dem ersten Refrain, in wenigen Sekunden fertig: so siehst du "
+                                 "Szene, Text und Bewegung, bevor das ganze Video entsteht")
+                    youtube_button = ui.button("Fertig für YouTube", icon="smart_display",
+                                               on_click=lambda: make_youtube()).props("outline no-caps") \
+                        .mark("youtube").tooltip("MP3, Video, Titelbild und Beschreibung zusammen in einem Ordner "
+                                                 "(ohne KI)")
+                    mp3_button = ui.button("MP3 aufs Handy", icon="download", on_click=lambda: download_mp3()) \
+                        .props("outline no-caps").mark("mp3-download") \
+                        .tooltip("Lädt den Song auf dieses Gerät (Downloads)")
+                    mp3_button.set_visibility(remote)
+                    folder_button = ui.button("Ausgabeordner öffnen", icon="folder",
+                                              on_click=lambda: media.open_folder(settings.output_dir())) \
+                        .props("flat no-caps").tooltip("Öffnet den Ordner, in dem der Song mit allen Spuren liegt")
+                    folder_button.set_visibility(not remote)          # er ginge am PC auf, nicht auf dem Handy
+            with ui.card().classes("w-full vg-card") as reroll_card:
+                with aussehen.card_head("casino", "Neu würfeln",
+                                        "Nur der gewählte Teil wird neu, der Rest des Songs bleibt, wie er ist. Rechts "
+                                        "wählst du, ob im ganzen Song oder nur in einer Sektion."):
                     where = ui.select({"": "im ganzen Song", **{k: f"nur {t}" for k, t in labels.SECTIONS.items()}},
-                                      value="").props("dense outlined dark").classes("w-40").mark("reroll-where")
+                                      value="").props("dense outlined dark").classes("w-40").mark("reroll-where") \
+                        .tooltip("Wo der neue Teil gilt: überall oder z. B. nur im Refrain")
                 with ui.row().classes("gap-1"):
                     reroll_buttons = {}
                     for part, text in labels.PARTS.items():
@@ -323,18 +346,19 @@ def build() -> None:
                         if part in labels.PART_HINTS:
                             button.tooltip(labels.PART_HINTS[part])
                         reroll_buttons[part] = button
-                with ui.row().classes("w-full items-center gap-1 q-mt-sm"):
+                aussehen.eyebrow("Mehr Ideen")
+                with ui.row().classes("w-full items-center gap-2"):
                     hooks_button = ui.button("3 Refrain-Melodien zur Auswahl", icon="queue_music",
                                              on_click=lambda: hooks()).props("outline no-caps dense").mark("hooks") \
                         .tooltip("Drei neue Melodien für den Refrain, kurz zum Anhören; der Rest des Songs bleibt")
-                with ui.row().classes("w-full items-center gap-1 q-mt-sm"):
                     remix_style = ui.select(list(STYLES), label="Remix als").props("dense outlined dark") \
                         .classes("w-48").mark("remix-style")
                     remix_button = ui.button("Remix", icon="shuffle", on_click=lambda: make_remix()) \
                         .props("outline no-caps dense").mark("remix") \
                         .tooltip("Derselbe Song mit Band, Tempo und Klang eines anderen Stils: Melodie, Text, Akkorde "
                                  "und Stimme bleiben. Der ursprüngliche Stil bringt den Song zurück.")
-                with ui.row().classes("w-full items-center gap-1 q-mt-sm"):
+                aussehen.eyebrow("Stimme und Geschmack")
+                with ui.row().classes("w-full items-center gap-2"):
                     cast_button = ui.button("Stimmen-Casting", icon="groups", on_click=lambda: cast_voices()) \
                         .props("outline no-caps dense").mark("casting") \
                         .tooltip("Jede installierte NEUTRINO-Stimme singt den Refrain, kurz zum Anhören. Die "
@@ -344,103 +368,145 @@ def build() -> None:
                         .props("outline no-caps dense").mark("duel") \
                         .tooltip("Derselbe Refrain zweimal, mit und ohne eine Funktion, blind: was dir besser "
                                  "gefällt, übernimmt die App als deine Einstellung")
-            # 1.7.1: Video, YouTube und MP3 in einer eigenen Karte, die auch die einfache Ansicht zeigt; bis 1.7.0 lagen
-            # sie in der Karte „Neu würfeln“, und die blendet die einfache Ansicht aus
-            with ui.card().classes("w-full bg-grey-9").mark("share-card"):
-                with ui.row().classes("gap-2"):
-                    zip_button = ui.button("Als ZIP für die DAW", icon="archive", on_click=lambda: export_zip()) \
-                        .props("flat no-caps").mark("zip")
-                    notes_button = ui.button("Noten für Tuning-Tools", icon="queue_music",
-                                             on_click=lambda: export_notes()).props("flat no-caps").mark("notes-zip") \
-                        .tooltip("Die MusicXML, die NEUTRINO bekommt, die UST für OpenUtau und die Melodie als MIDI. "
-                                 "Die bearbeitete Aufnahme kommt unter Gesang als eigene Gesangsspur zurück.")
-                    video_button = ui.button("Lyric-Video (MP4)", icon="movie", on_click=lambda: make_video()) \
-                        .props("flat no-caps").mark("video") \
-                        .tooltip("Der Song mit dem Text zum Mitlesen als Video, z. B. für YouTube (braucht ffmpeg). "
-                                 "Wie es aussieht, stellst du im Tab „Video“ ein.")
-                    preview_button = ui.button("Video-Vorschau (10 s)", icon="preview",
-                                               on_click=lambda: make_video(preview=True)) \
-                        .props("flat no-caps").mark("video-preview").bind_visibility_from(settings, "music_video") \
-                        .tooltip("Zehn Sekunden ab dem ersten Refrain, in wenigen Sekunden fertig: so siehst du "
-                                 "Szene, Text und Bewegung, bevor das ganze Video entsteht")
-                    youtube_button = ui.button("Fertig für YouTube", icon="smart_display",
-                                               on_click=lambda: make_youtube()).props("flat no-caps").mark("youtube") \
-                        .tooltip("MP3, Video, Titelbild und Beschreibung zusammen in einem Ordner (ohne KI)")
-                    mp3_button = ui.button("MP3 aufs Handy", icon="download", on_click=lambda: download_mp3()) \
-                        .props("flat no-caps").mark("mp3-download") \
-                        .tooltip("Lädt den Song auf dieses Gerät (Downloads)")
-                    mp3_button.set_visibility(remote)
-                    folder_button = ui.button("Ausgabeordner öffnen", icon="folder",
-                                              on_click=lambda: media.open_folder(settings.output_dir())) \
-                        .props("flat no-caps")
-                    folder_button.set_visibility(not remote)          # er ginge am PC auf, nicht auf dem Handy
-            with ui.card().classes("w-full bg-grey-9"):
-                progress = ui.linear_progress(value=0, show_value=False).props("rounded color=secondary").mark("progress")
-                step_label = ui.label("Bereit").classes("text-caption").mark("step")
-                steps_box = ui.column().classes("gap-0")
-                with ui.expansion("Protokoll", icon="article").classes("w-full"):
-                    log_view = ui.log(max_lines=500).classes("w-full h-64 text-xs")
+                aussehen.explain("Refrain-Melodien: drei Vorschläge anhören und einen nehmen. Remix: derselbe Song in "
+                                 "einem anderen Stil. Casting: alle Stimmen singen den Refrain vor. Hör-Duell: blind "
+                                 "vergleichen, die App lernt, was dir gefällt.")
+            with ui.card().classes("w-full vg-card") as notes_card:
+                with aussehen.card_head("piano", "Noten",
+                                        "Alle Töne des Songs, jede Farbe ein Instrument. Ein Klick auf eine Farbe "
+                                        "blendet die Spur aus, ein Klick in die Noten springt im Song dorthin."):
+                    ui.switch("Gesang bearbeiten", on_change=lambda e: roll.set_editable(e.value)) \
+                        .props("dense").mark("edit-melody") \
+                        .tooltip("Töne der Gesangsmelodie nach oben oder unten ziehen, oder anklicken und mit den "
+                                 "Pfeiltasten verschieben (mit Umschalt um eine Oktave). Am rechten Rand gezogen "
+                                 "oder mit Pfeil links/rechts wird ein Ton kürzer oder länger. Doppelklick auf einen "
+                                 "Ton: nur seine Phrase neu singen, mit anderem StyleShift oder anderer Stimme.")
+                legend = ui.row().classes("gap-1")
+                roll = PianoRoll().classes("w-full")
+                with ui.row().classes("items-center gap-1") as edit_row:
+                    edits_label = ui.label().classes("text-caption").mark("edits")
+                    # 1.7.1: eigener Name; bis 1.7.0 hieß er wie der Knopf Video-Vorschau, der dann ohne geänderte
+                    # Töne immer ausgegraut war
+                    listen_button = ui.button("Vorschau", icon="hearing", on_click=lambda: listen()) \
+                        .props("outline dense no-caps").mark("preview-edits") \
+                        .tooltip("Die geänderten Stellen sofort anhören, mit einem Synth statt Gesang")
+                    resing_button = ui.button("Neu singen", icon="record_voice_over", on_click=lambda: resing()) \
+                        .props("unelevated dense no-caps color=secondary").mark("resing") \
+                        .tooltip("Derselbe Song mit den geänderten Tönen; was sich nicht geändert hat, bleibt")
+                    ui.button("Änderungen verwerfen", icon="undo", on_click=lambda: drop_edits()) \
+                        .props("flat dense no-caps").mark("drop-edits")
+            with ui.card().classes("w-full vg-card").mark("phrase-repair-card"):
+                aussehen.card_head("healing", "Eine Gesangsphrase reparieren",
+                                   "Klingt eine Zeile schief? Nur sie neu singen lassen; Stimme und StyleShift lassen "
+                                   "sich mit NEUTRINO ändern. Der bisherige Song bleibt erhalten.", color="amber")
+                phrase_select = ui.select({}, label="Phrase", on_change=lambda: select_phrase()) \
+                    .classes("w-full").mark("repair-phrase")
+                phrase_status = ui.label("Erst einen Song mit Gesang erzeugen.") \
+                    .classes("text-caption").mark("repair-status")
+                with ui.row().classes("w-full items-center gap-4"):
+                    repair_voice = ui.select([], label="Stimme").classes("col").mark("repair-voice")
+                    repair_shift = ui.number("StyleShift", value=0, min=-6, max=6, step=1, precision=0) \
+                        .classes("w-32").mark("repair-shift") \
+                        .tooltip("Minus = dunkler und ruhiger, plus = heller und kräftiger")
+                repair_button = ui.button("Nur diese Phrase neu singen", icon="record_voice_over",
+                                          on_click=lambda: repair_phrase()) \
+                    .props("unelevated no-caps color=secondary").mark("repair-phrase-start")
+                for control in (phrase_select, repair_voice, repair_shift, repair_button):
+                    control.set_enabled(False)
 
-        # ── Rechts: Einstellungen und Verlauf ─────────────────────────────────────
-        with ui.card().classes("bg-grey-9").style("flex: 2; min-width: 440px"):
+        # ── Rechts: Einstellungen und Verlauf, mit Seitenleiste ───────────────────────
+        # 1.15.0: die Tabs stehen untereinander links in der Karte; bis 1.14 liefen zehn Tabs nebeneinander über den
+        # Rand, und Verlauf und Pfade waren erst mit dem Pfeil zu erreichen
+        with ui.card().classes("vg-settings").style("flex: 6; min-width: 520px").mark("settings-card"):
             refresh_simple = refresh_text = refresh_werkstatt = lambda: None    # bis die Tabs stehen
-            with ui.tabs().props("dense no-caps align=left").classes("w-full") as tabs:
-                tab_items = {}
-                for name, icon in (("Einfach", "auto_awesome"), ("Werkstatt", "construction"), ("Song", "music_note"),
-                                   ("Text", "notes"),
-                                   ("Band", "piano"), ("Gesang", "mic"), ("Mix", "tune"), ("Video", "movie"),
-                                   ("Verlauf", "history"), ("Pfade", "folder")):
-                    tab_items[name] = ui.tab(name, icon=icon).mark(f"tab-{name}")
+            with ui.element("div").classes("vg-rail"), ui.element("div").classes("vg-rail-inner"):
+                with ui.tabs().props("vertical dense no-caps").classes("w-full") as tabs:
+                    tab_items = {}
+                    for name, (icon, text, about) in aussehen.TABS.items():
+                        tab_items[name] = ui.tab(name, label=text, icon=icon).mark(f"tab-{name}")
+                        aussehen.tip(tab_items[name], about, delay=700)
             tabs.on_value_change(lambda e: refresh_text() if e.value == "Text" else
                                  refresh_simple() if e.value == "Einfach" else
                                  refresh_werkstatt() if e.value == "Werkstatt" else None)
-            with ui.tab_panels(tabs, value="Einfach" if settings.simple_view else "Song") \
-                    .classes("w-full bg-transparent") as panel_box:
-                with ui.tab_panel("Einfach"):
-                    refresh_simple = einfach.simple_panel(settings, lambda: _singers(settings),
-                                                          lambda: generate(), lambda: open_duel(),
-                                                          lambda: open_text_builder(), lambda: hooks(),
-                                                          lambda: panel_box.set_value("Werkstatt"))
-                # 1.13.0: die Song-Werkstatt, in beiden Ansichten
-                with ui.tab_panel("Werkstatt"):
-                    refresh_werkstatt = werkstatt_gui.werkstatt_panel(settings, werkstatt_gui.Werkzeuge(
-                        job=job, set_busy=lambda busy: set_busy(busy), play=lambda name, path: play(name, path),
-                        generate=lambda **kwargs: generate(**kwargs), singers=lambda: _singers(settings),
-                        save_settings=lambda: save_settings(), host=dialog_host,
-                        changed=lambda: (refresh_text(), refresh_simple())))
-                with ui.tab_panel("Song"):
-                    panels.song_panel(settings, picker, lambda new: assign(settings, new))
-                with ui.tab_panel("Text"):
-                    ui.button("Text-Baukasten", icon="edit_note", on_click=lambda: open_text_builder()) \
-                        .props("outline dense no-caps").mark("text-builder-open") \
-                        .tooltip("Japanischen Text aus fertigen Zeilen zusammensetzen: Thema, Stimmung, Titelwort")
-                    refresh_text = panels.text_panel(settings)
-                with ui.tab_panel("Band"):
-                    panels.band_panel(settings)
-                with ui.tab_panel("Gesang"):
-                    singer_select, duet_select, support_select = panels.voice_panel(settings, _singers(settings), picker)
-                with ui.tab_panel("Mix"):
-                    panels.mix_panel(settings)
-                with ui.tab_panel("Video"):
-                    panels.video_panel(settings, picker)
-                with ui.tab_panel("Verlauf"):
-                    with ui.row().classes("w-full items-center flex-wrap gap-2"):
-                        library_search = ui.input(placeholder="Suchen: Name, Notiz, Stil, Seed, Datum") \
-                            .props("dense outlined clearable").classes("col min-w-40").mark("library-search") \
-                            .on_value_change(lambda: show_history())
-                        library_favorites = ui.switch("★", on_change=lambda: show_history()).props("dense") \
-                            .mark("library-favorites").tooltip("Nur Favoriten zeigen")
-                        library_sort = ui.select(history.SORTS, value="neu", on_change=lambda: show_history()) \
-                            .props("dense outlined").classes("w-44").mark("library-sort")
-                        # 1.12.0 (FIR-78): nach Stil und Stimme filtern
-                        library_style = ui.select({"": "alle Stile"}, value="", on_change=lambda: show_history()) \
-                            .props("dense outlined").classes("w-44").mark("library-style")
-                        library_singer = ui.select({"": "alle Stimmen"}, value="", on_change=lambda: show_history()) \
-                            .props("dense outlined").classes("w-40").mark("library-singer")
-                    history_box = ui.column().classes("w-full")
-                with ui.tab_panel("Pfade"):
-                    paths_status = ui.column().classes("gap-0 q-mb-md")
-                    panels.paths_panel(settings, picker, lambda: show_status(), lambda: tidy())
+            with ui.column().classes("vg-settings-body"):
+                with ui.tab_panels(tabs, value="Einfach" if settings.simple_view else "Song") \
+                        .classes("w-full bg-transparent") as panel_box:
+                    with ui.tab_panel("Einfach"):
+                        refresh_simple = einfach.simple_panel(settings, lambda: _singers(settings),
+                                                              lambda: generate(), lambda: open_duel(),
+                                                              lambda: open_text_builder(), lambda: hooks(),
+                                                              lambda: panel_box.set_value("Werkstatt"))
+                    # 1.13.0: die Song-Werkstatt, in beiden Ansichten
+                    with ui.tab_panel("Werkstatt"):
+                        aussehen.intro("Werkstatt")
+                        refresh_werkstatt = werkstatt_gui.werkstatt_panel(settings, werkstatt_gui.Werkzeuge(
+                            job=job, set_busy=lambda busy: set_busy(busy), play=lambda name, path: play(name, path),
+                            generate=lambda **kwargs: generate(**kwargs), singers=lambda: _singers(settings),
+                            save_settings=lambda: save_settings(), host=dialog_host,
+                            changed=lambda: (refresh_text(), refresh_simple())))
+                    with ui.tab_panel("Song"):
+                        aussehen.intro("Song")
+                        panels.song_panel(settings, picker, lambda new: assign(settings, new))
+                    with ui.tab_panel("Text"):
+                        aussehen.intro("Text")
+                        ui.button("Text-Baukasten", icon="edit_note", on_click=lambda: open_text_builder()) \
+                            .props("unelevated no-caps color=secondary").mark("text-builder-open") \
+                            .tooltip("Japanischen Text aus fertigen Zeilen zusammensetzen: Thema, Stimmung, Titelwort")
+                        refresh_text = panels.text_panel(settings)
+                    with ui.tab_panel("Band"):
+                        aussehen.intro("Band")
+                        panels.band_panel(settings)
+                    with ui.tab_panel("Gesang"):
+                        aussehen.intro("Gesang")
+                        singer_select, duet_select, support_select = panels.voice_panel(settings, _singers(settings),
+                                                                                         picker)
+                    with ui.tab_panel("Mix"):
+                        aussehen.intro("Mix")
+                        panels.mix_panel(settings)
+                    with ui.tab_panel("Video"):
+                        aussehen.intro("Video")
+                        panels.video_panel(settings, picker)
+                    with ui.tab_panel("Verlauf"):
+                        aussehen.intro("Verlauf")
+                        with ui.row().classes("w-full items-center flex-wrap gap-2"):
+                            library_search = ui.input(placeholder="Suchen: Name, Notiz, Stil, Seed, Datum") \
+                                .props("dense outlined clearable").classes("col min-w-40").mark("library-search") \
+                                .on_value_change(lambda: show_history())
+                            library_favorites = ui.switch("★", on_change=lambda: show_history()).props("dense") \
+                                .mark("library-favorites").tooltip("Nur Favoriten zeigen")
+                            library_sort = ui.select(history.SORTS, value="neu", on_change=lambda: show_history()) \
+                                .props("dense outlined").classes("w-44").mark("library-sort")
+                            # 1.12.0 (FIR-78): nach Stil und Stimme filtern
+                            library_style = ui.select({"": "alle Stile"}, value="",
+                                                      on_change=lambda: show_history()) \
+                                .props("dense outlined").classes("w-44").mark("library-style")
+                            library_singer = ui.select({"": "alle Stimmen"}, value="",
+                                                       on_change=lambda: show_history()) \
+                                .props("dense outlined").classes("w-40").mark("library-singer")
+                        history_legend()
+                        history_box = ui.column().classes("w-full")
+                    with ui.tab_panel("Pfade"):
+                        aussehen.intro("Pfade")
+                        with aussehen.group("Was die App gefunden hat", "fact_check",
+                                            "NEUTRINO, Instrumente, Klänge und Helfer auf diesem PC.", opened=True,
+                                            color="green"):
+                            paths_status = ui.column().classes("gap-0")
+                        panels.paths_panel(settings, picker, lambda: show_status(), lambda: tidy(),
+                                           lambda: show_help())
+
+    def toggle_help() -> None:
+        """1.15.0: Erklärtexte ein- oder ausblenden (settings.show_help)."""
+        settings.show_help = not settings.show_help
+        show_help()
+        save_settings()
+        ui.notify("Erklärungen sind an: unter jedem Schalter steht, was er macht." if settings.show_help else
+                  "Erklärungen sind aus. Die Maus auf einem Schalter zeigt sie als Tooltip; die Glühbirne oben holt "
+                  "sie zurück.", type="info")
+
+    def show_help() -> None:
+        body.classes(remove="vg-no-help") if settings.show_help else body.classes(add="vg-no-help")
+        help_button.props(f"icon={'lightbulb' if settings.show_help else 'lightbulb_outline'} "
+                          f"color={'amber' if settings.show_help else 'grey-5'}")
 
     # ── Song erzeugen ──────────────────────────────────────────────────────────────
     async def reroll(part: str) -> None:
@@ -755,8 +821,9 @@ def build() -> None:
         """Schalter, die im Hör-Duell keinen hörbaren Unterschied machten, ausblenden (settings.tidy_switches)."""
         hidden = hoer_duell.inaudible() if settings.tidy_switches else set()
         for candidate in hoer_duell.CANDIDATES:
-            for element in ElementFilter(marker=f"switch-{candidate.field}"):
-                element.set_visibility(candidate.field not in hidden)
+            for marker in (f"switch-{candidate.field}", f"option-{candidate.field}"):     # 1.15.0: mit Erklärung
+                for element in ElementFilter(marker=marker):
+                    element.set_visibility(candidate.field not in hidden)
 
     def keep_voice(singer: str) -> None:
         casting.remember(settings, singer)
@@ -1361,6 +1428,7 @@ def build() -> None:
             log_view.push(logs.lines.get_nowait())
         if job.running:
             show_steps()
+        aussehen.recount()
         save_settings()
 
     def save_settings() -> None:
@@ -1420,9 +1488,7 @@ def build() -> None:
             ui.label(f"{len(entries)} von {len(every)} Songs angezeigt").classes("text-caption text-grey-5") \
                 .mark("library-count")
             kept = f"Die {settings.history_keep} neuesten Songs bleiben" if settings.history_keep else "Alle Songs bleiben"
-            panels.hint(f"{kept}; mit Stern markierte, benannte und Album-Songs immer. "
-                        "✎ gibt einem Song Namen und Notiz, ↺ übernimmt die Einstellungen samt Seed, mit dem Daumen "
-                        "lernt die App, welcher Klang, welche Melodie, Stimme und welcher Groove dir gefallen.")
+            panels.hint(f"{kept}; mit Stern markierte, benannte und Album-Songs immer.")
             if not entries:
                 ui.label("Keine Songs für diese Suche oder Filter gefunden.").classes("text-grey-5") \
                     .mark("library-empty")
@@ -1431,7 +1497,7 @@ def build() -> None:
                 return
             with ui.scroll_area().classes("w-full").style("height: 60vh"):
                 for nr, entry in enumerate(entries, 1):
-                    with ui.row().classes("w-full items-center flex-wrap gap-1"):
+                    with ui.row().classes("w-full items-center flex-wrap gap-1 vg-history-row"):
                         ui.button(icon="play_arrow", on_click=lambda _, e=entry: play(_song_name(e), e.audio)) \
                             .props('flat round dense aria-label="Song abspielen"').mark("history-play") \
                             .tooltip("Song abspielen")
@@ -1603,6 +1669,10 @@ def build() -> None:
         resume.finish()
         resume_box.clear()
 
+    def show_overview() -> None:
+        with dialog_host:
+            dialogs.overview().open()
+
     def open_update() -> None:
         with dialog_host:
             dialogs.update_dialog(state.get("update")).open()
@@ -1622,17 +1692,37 @@ def build() -> None:
             news = updates.unseen_changes()
             if news:
                 with dialog_host:
-                    dialogs.whats_new(news).open()
+                    dialogs.whats_new(news, on_overview=lambda: show_overview()).open()
         if settings.update_check:
             ui.timer(3.0, look_for_update, once=True)
 
     ui.timer(0.3, tick)
+    show_help()
     show_status()
     show_edits()
     tidy()
     show_view()
     offer_resume()
     on_start()
+
+
+# 1.15.0: was die Knöpfe in jeder Zeile des Verlaufs machen, mit denselben Symbolen
+HISTORY_BUTTONS = (
+    ("play_arrow", "abspielen"), ("compare_arrows", "A und B: zwei Songs an derselben Stelle vergleichen"),
+    ("edit", "Name und Notiz"), ("star", "Favorit, bleibt immer"),
+    ("thumbs_up_down", "Daumen: die App lernt, was dir gefällt"), ("movie", "Lyric-Video"),
+    ("info_outline", "was steckt im Song"), ("settings_backup_restore", "Einstellungen samt Seed übernehmen"),
+    ("folder_open", "wieder öffnen und weiter bearbeiten"), ("delete", "löschen"),
+)
+
+
+def history_legend() -> None:
+    """Die Legende über dem Verlauf; der Schalter „Erklärungen“ blendet sie aus."""
+    with ui.row().classes("w-full items-center gap-x-4 gap-y-1 vg-help q-my-xs").mark("history-legend"):
+        for icon, text in HISTORY_BUTTONS:
+            with ui.row().classes("items-center no-wrap gap-1"):
+                ui.icon(icon, size="16px").classes("text-grey-5")
+                ui.label(text)
 
 
 def _same_voice(result) -> dict:

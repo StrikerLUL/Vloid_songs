@@ -1,4 +1,4 @@
-# Testliste für Vloid Songs 1.14.0
+# Testliste für Vloid Songs 1.15.0
 
 ## Neu in 1.8: gezielte Reparatur und Vergleich
 
@@ -13,8 +13,8 @@
       eigene Songs und Einstellungen müssen erhalten bleiben.
 
 Etwa zwei Stunden auf deinem PC, davon viel Warten. 1.1 bis 1.7 sind noch nicht ganz getestet, deshalb stehen
-ihre Punkte (A bis N) weiter hier; neu sind Teil O (die Song-Werkstatt, 1.13) und Teil P (die Werkstatt fragt, 1.14),
-und die sind die wichtigsten. Wenig Zeit: A, B, C, P und O.
+ihre Punkte (A bis N) weiter hier; neu sind Teil O (die Song-Werkstatt, 1.13), Teil P (die Werkstatt fragt, 1.14)
+und Teil Q (die neue Oberfläche, 1.15), und die sind die wichtigsten. Wenig Zeit: A, B, C, Q, P und O.
 Hak ab, was klappt, und schreib zu allem anderen eine Zeile, was passiert ist. Am Ende **Hilfe › Fehlerbericht speichern** und das ZIP zusammen mit der
 Liste zurückschicken.
 
@@ -211,7 +211,7 @@ Firewall und das Laden von YouTube. Bitte die vier zuerst.
       „Beste“ sauberer? Oben „Profi“: sind alle Tabs und Schalter wie vorher?
 - [ ] **Hör-Duell** mit NEUTRINO: drei, vier Duelle. Hörst du bei jedem einen Unterschied? Wie lange dauert das erste,
       wie lange die weiteren? Danach „Übernehmen“: Sind die Schalter, bei denen du „B besser“ gesagt hast, aus? Sind
-      die mit „gleich“ aus den Tabs verschwunden (Pfade › App, „Aufgeräumt“)?
+      die mit „gleich“ aus den Tabs verschwunden (Pfade & App › App, „Aufgeräumt“)?
 - [ ] **OneDrive:** Liegt `Dokumente` bei dir in OneDrive? Dann einen Song erzeugen: Steht in Hilfe › Einrichten unter
       Speicherplatz „Der Ausgabeordner … liegt in OneDrive“ mit einem Ordner in `AppData\Local\Vloid Songs`? Liegt die MP3 in OneDrive unter
       `Songs\MP3`? Sind die alten Songs im Tab Verlauf noch da? Lädt OneDrive beim Erzeugen nichts mehr hoch?
@@ -268,6 +268,29 @@ Schriften unter Windows. Bitte die drei zuerst. Für den Vergleich mit 1.6 gibt 
 - [ ] **Atmer:** Hilfe › System prüfen, Zeile „Atmer“: Was steht da? Stören die Atmer zwischen den Zeilen noch?
 - [ ] **Lautstärke-Bogen:** Fängt die Ballade leiser an, ist der letzte Refrain am größten? Klingt sie am Ende aus,
       statt hart aufzuhören?
+
+## Q. Neu in 1.15: die neue Oberfläche (15 Minuten)
+
+Hier lief die App im Browser des Containers (Chromium unter Linux, ohne Segoe UI, ohne japanische Schrift und mit
+Schalterstellungen ab Werk). Nicht gesehen: wie sie im App-Fenster unter Windows aussieht, auf deinem Bildschirm und
+mit deinen Einstellungen, auf einem echten Handy, und wie sich die Erklärungen beim Arbeiten anfühlen. Bitte das zuerst.
+
+- [ ] **Erster Eindruck:** App starten. Sieht sie modern und aufgeräumt aus? Ist die Schrift gut lesbar (Segoe UI),
+      auch die japanischen Zeichen im Text? Passt alles ins Fenster, ohne waagerecht zu scrollen?
+- [ ] **Verständlich?** In jedem Bereich der Leiste links (Song, Text, Band, Gesang, Mix, Video, Pfade & App) ein paar
+      Erklärungen unter den Schaltern lesen. Verstehst du, was die Schalter machen? Welche Erklärung ist unklar, falsch
+      oder zu lang? Schreib den Schalter dazu.
+- [ ] **Glühbirne:** oben rechts klicken. Verschwinden alle Erklärungen? Zeigt die Maus auf einem Schalter die
+      Erklärung dann als Tooltip? App schließen und neu starten: bleiben sie aus? Wieder einschalten.
+- [ ] **Gruppen:** im Tab Band „Lebendige Band“ zu- und aufklappen, einen Schalter darin umlegen. Ändert sich rechts
+      „x von y an“? Findest du jeden Schalter, den du kennst, wieder (im Zweifel: Hilfe › Überblick)?
+- [ ] **Leiste links:** bleibt sie beim Herunterscrollen im Tab Gesang sichtbar? Fehlt dir der alte Tab-Streifen?
+- [ ] **Einfach:** oben „Einfach“. Sind die drei Schritte klar (Stil und Stimme, Text, Song machen)? Einen Song machen.
+- [ ] **Überblick:** Hilfe › „Überblick: Was ist wo?“. Hilft die Seite, wenn man die App nicht kennt?
+- [ ] **Werkstatt, Hör-Duell, Dialoge:** sehen sie aus wie der Rest (dunkle Karten, keine grauen Kästen mehr)?
+- [ ] **Handy:** Hilfe › Handy als Fernbedienung, auf dem Handy öffnen. Lässt sich die Leiste der Bereiche wischen,
+      und ist alles bedienbar?
+- [ ] **Schneller oder langsamer?** Öffnet die App, wechselt sie die Bereiche und reagiert sie so schnell wie in 1.14?
 
 ## P. Neu in 1.14: die Werkstatt fragt (20 Minuten)
 
@@ -336,7 +359,7 @@ mit Maus und auf deinem Bildschirm anfühlt. Bitte die drei zuerst.
 - [ ] **Mix pro Instrument:** In Einrichten „Mix wie die Vorbilder“ laden, im Tab Song einen Lieblingssong als
       Vorbild angeben, Song erzeugen. Klingt das Verhältnis von Gesang, Schlagzeug und Bass mehr wie im Vorbild? Im
       Protokoll steht eine Zeile „Mix wie die Vorbilder“.
-- [ ] **KI-Begleitung (Versuch):** In Einrichten laden, unter Pfade einschalten. Einen Song mit „Seed festhalten“
+- [ ] **KI-Begleitung (Versuch):** In Einrichten laden, unter Pfade & App einschalten. Einen Song mit „Seed festhalten“
       einmal mit und einmal ohne KI-Begleitung erzeugen und im Verlauf mit A und B vergleichen. Welche Begleitung
       gefällt dir besser, und wie lange hat es gedauert?
 - [ ] **Klang-Veredler:** einschalten, Song erzeugen, im Player „Veredelt“ anhören.

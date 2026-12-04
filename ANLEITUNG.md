@@ -3,6 +3,15 @@
 In fünf Schritten zum ersten Song. Alles Weitere steht darunter; wenn etwas nicht klappt, hilft
 **Hilfe › Fehlerbehebung**.
 
+## Neu in 1.15: neue Oberfläche mit Erklärungen
+
+Unter jedem Schalter und Regler steht jetzt in einem Satz, was er macht. Kennst du alles schon, blendet die
+**Glühbirne** oben rechts die Erklärungen aus; dann zeigt die Maus sie als Tooltip. Die Bereiche (Werkstatt, Song,
+Text, Band, Gesang, Mix, Video, Verlauf, Pfade & App) stehen in der **Leiste links** neben den Einstellungen, oben in
+jedem steht, wofür er da ist. Die Schalter sind in **Gruppen** sortiert: ein Klick klappt eine Gruppe auf, rechts
+steht, wie viele ihrer Schalter an sind. Wo was ist, erklärt **Hilfe › Überblick: Was ist wo?** auf einer Seite.
+Alle Funktionen sind geblieben, nur übersichtlicher.
+
 ## Neu in 1.14: die Werkstatt fragt
 
 Im Tab **Werkstatt** beginnt jeder Schritt mit Fragen, eine nach der anderen: worum es geht, wie man sich danach
@@ -110,7 +119,7 @@ Seed und macht den ganzen Song.
 **Song-Bibliothek (Tab Verlauf).** Jeder Song mit Note, Name und Notiz. Oben suchen (Name, Notiz, Stil, Seed,
 Album, Tonart, Tempo, Datum), mit ★ nur Favoriten zeigen, sortieren nach neu, Note oder Name. Der Stift gibt einem Song einen Namen und eine
 Notiz. Favoriten, Songs mit Namen und Album-Songs bleiben immer; von den anderen behält der Verlauf die neuesten 30
-(einstellbar unter Pfade › App). ↺ holt Einstellungen und Seed eines Songs zurück. Das Film-Symbol macht das Lyric-Video
+(einstellbar unter Pfade & App › App). ↺ holt Einstellungen und Seed eines Songs zurück. Das Film-Symbol macht das Lyric-Video
 eines Songs aus dem Verlauf, ohne ihn neu zu erzeugen (1.7.1), so wie es gerade im Tab Video eingestellt ist.
 
 **Album über Nacht.** Oben „Album“: wie viele Songs (bis 30), welche Stile (reihum), ein Name und auf Wunsch ein
@@ -165,7 +174,7 @@ Mastering, Lautstärke-Verlauf, Gesangslautstärke, Vorschläge für Tempo, Tona
 Schlagzeug, Bass und Rest, und der Mix bringt diese vier Gruppen deines Songs auf denselben Abstand und dieselbe
 Helligkeit, höchstens ein paar dB. Aus den Vorbildern landet nichts im Song, sie werden nur gemessen.
 
-**KI-Begleitung (Versuch).** Nach dem Einrichten unter Pfade einschalten. Der Anticipatory Music Transformer hört
+**KI-Begleitung (Versuch).** Nach dem Einrichten unter Pfade & App einschalten. Der Anticipatory Music Transformer hört
 Melodie, Bass und Schlagzeug und schreibt dazu Klavier, Gitarre, Streicher, Synths und Bläser; diese ersetzen die
 komponierte Begleitung. Ob das besser klingt, ist offen: Mach denselben Song (Seed festhalten) einmal mit und einmal
 ohne und vergleich im Verlauf mit A und B. Mit NVIDIA-Grafikkarte geht es deutlich schneller als ohne.
@@ -232,7 +241,7 @@ besser“, „B besser“ oder „gleich“, am Ende übernimmt die App die Gewi
 Melodie, Klang und Mix; Funktionen, die in deinem Stil nichts ändern, überspringt sie. Beim ersten Duell singt NEUTRINO
 den Refrain, danach geht es meist schneller.
 
-- *Aufgeräumt* (Pfade › App): was im Duell „gleich“ klang, ist danach aus und sein Schalter verschwindet aus den Tabs.
+- *Aufgeräumt* (Pfade & App › App): was im Duell „gleich“ klang, ist danach aus und sein Schalter verschwindet aus den Tabs.
   Ausschalten zeigt wieder alle.
 
 **Text-Baukasten** (Tab Text „Text-Baukasten“, in der einfachen Ansicht „Text bauen“). Setzt ohne KI einen
@@ -268,7 +277,7 @@ Fürs Mastering nach Vorbild braucht die App weiter die Datei selbst. YouTube er
 Nutzungsbedingungen nur, wo es selbst einen Knopf dafür anbietet; gedacht ist es für eigene Videos und solche, deren
 Rechteinhaber zustimmt.
 
-**Nicht mehr in OneDrive** (Pfade › App, „Arbeitsdateien außerhalb von OneDrive“). Windows legt `Dokumente` gern in
+**Nicht mehr in OneDrive** (Pfade & App › App, „Arbeitsdateien außerhalb von OneDrive“). Windows legt `Dokumente` gern in
 OneDrive. Dann lud OneDrive bei jedem Song ein paar GB Spuren und Zwischenspeicher hoch oder lagerte sie aus, und sie
 fehlten beim Lesen. Jetzt arbeitet die App in `%LOCALAPPDATA%\Vloid Songs` auf diesem PC: Spuren, Gesang zum
 Wiederverwenden, Verlauf und Projekte. Der alte Verlauf bleibt, wo er ist, und erscheint weiter im Tab Verlauf; jede
@@ -475,7 +484,7 @@ Phrasen beginnen auch vor dem Takt, lange Töne dürfen Spannungstöne sein, der
 Ton des Songs, und es gibt Triolen. „Akkord-Würze“ (Regler) bringt Zwischendominanten, Leihakkorde und die
 Marusa-Folge in die Akkorde. „Eigenes Intro-Riff“ gibt Intro, Zwischenspiel und Outro ein eigenes Riff.
 
-**KI-Melodie (Versuch).** Tab Pfade, unter der KI-Begleitung: das Modell schlägt vier Refrain-Melodien vor; singt eine
+**KI-Melodie (Versuch).** Tab Pfade & App, unter der KI-Begleitung: das Modell schlägt vier Refrain-Melodien vor; singt eine
 besser als die komponierte (nach denselben Punkten wie „Beste Melodie suchen“), singen alle Refrains sie. Ab Werk aus,
 braucht die eingerichtete KI-Begleitung.
 
@@ -533,7 +542,7 @@ Verlauf legt ihn zurück: Band und Mix entstehen neu, NEUTRINO singt nicht noch 
 `final_song_acappella.mp3` (nur Gesang), beide so laut wie im Song. Jede MP3 trägt Titel, Stimme, Stil, Tempo,
 Tonart, Liedtext und ein Titelbild, das Handy und Musik-Apps anzeigen.
 
-**Lyric-Video in 1080p** im Farbverlauf des Stils, oder vor einem eigenen Bild (Tab Pfade).
+**Lyric-Video in 1080p** im Farbverlauf des Stils, oder vor einem eigenen Bild (Tab Pfade & App).
 
 **Restzeit und Meldung.** Während ein Song entsteht, steht da, wie lange es nach früheren Läufen derselben Art noch
 dauert. Ist ein längerer Lauf fertig, meldet Windows das unten rechts; so kannst du solange etwas anderes machen.
@@ -554,7 +563,7 @@ löscht ihn (neu einrichten geht jederzeit). Darunter: wie groß Songs und aufge
 | Alles vom Gesang 1.1: Noten für NEUTRINO, StyleShift pro Sektion, Begleitstimmen, Stil-Effekte, Platz in der Band, Airwindows, PSOLA | Tab Gesang |
 | Gesangsklang wie im Vorbild | Tab Song, unter den Vorbildern |
 | Bass mit Ghost-Notes, Gitarren-Anschlag | Tab Band |
-| Echtes Schlagzeug, echte Grooves, Bewertung, Veredler, KI-Begleitung | Tab Pfade |
+| Echtes Schlagzeug, echte Grooves, Bewertung, Veredler, KI-Begleitung | Tab Pfade & App |
 | Mix pro Instrument (Demucs) und alles andere von den Vorbildern | Tab Song, unter den Vorbildern |
 | Verschiedene Tonarten im Album | im Album-Fenster |
 | Takt, Rap-Teil (Sektion im Ablauf) | Tab Song |
@@ -562,14 +571,14 @@ löscht ihn (neu einrichten geht jederzeit). Darunter: wie groß Songs und aufge
 | Rap von VOICEVOX, Idol-Rufe | Tab Gesang |
 | Vocal Chops, Ritardando | Tab Band, „Lebendige Band“ |
 | Off-Vocal und A-cappella, True Peak, MP3-Tags | Tab Mix |
-| Flügel, Bass und Gitarre aus Aufnahmen, Lyric-Video in den Farben des Stils | Tab Pfade |
-| Wiederverwenden, Protokoll, Update-Suche, Assistent beim Start, Meldung wenn fertig, Tastenkürzel, Projekte aufheben, Größe des Verlaufs, Datenordner | Pfade › App |
+| Flügel, Bass und Gitarre aus Aufnahmen, Lyric-Video in den Farben des Stils | Tab Pfade & App |
+| Wiederverwenden, Protokoll, Update-Suche, Assistent beim Start, Meldung wenn fertig, Tastenkürzel, Projekte aufheben, Größe des Verlaufs, Datenordner | Pfade & App › App |
 | Tonhöhe glätten, Härte zähmen, Verzierungen, Gesang im Groove, DiffSinger-Ausdruck, Gruppe, Klang von „Sprechen“ (1.3) | Tab Gesang |
 | Partikel erkennen (1.3) | Tab Text |
 | Beste Melodie, Auftakte, Spannungstöne, Höhepunkt, Triolen, Akkord-Würze, Intro-Riff (1.3) | Tab Song |
 | Kime, Band im Groove, Bass-Läufe, Läufe, Anison-Grooves, Aufbau, Surge-Klänge, Verstärker (1.3) | Tab Band |
 | Druck (1.3) | Tab Mix |
-| KI-Melodie (1.3, Versuch) | Tab Pfade |
+| KI-Melodie (1.3, Versuch) | Tab Pfade & App |
 | Akkorde je Stil, Melodie-Charakter je Stil (1.4) | Tab Song |
 | Arrangement je Stil, Charakter pro Song (1.4) | Tab Band |
 | Wohlfühlbereich der Stimme, Sanfte Nachbearbeitung, Weichere Gesangskette (1.4) | Tab Gesang |
@@ -581,7 +590,7 @@ löscht ihn (neu einrichten geht jederzeit). Darunter: wie groß Songs und aufge
 | Ausdruck aus dem Text, lange Töne, lebendige Doppelung, Hör-Check (1.5) | Tab Gesang |
 | Spannungskurve (1.6) | Tab Song, unter dem Ablauf |
 | Video-Links als Vorbild (1.6, ab Werk aus) | Tab Song, unter den Vorbildern |
-| Einfache Ansicht, Aufgeräumt, Arbeitsdateien außerhalb von OneDrive (1.6) | oben „Einfach“ und „Profi“; Pfade › App |
+| Einfache Ansicht, Aufgeräumt, Arbeitsdateien außerhalb von OneDrive (1.6) | oben „Einfach“ und „Profi“; Pfade & App › App |
 | Handy als Fernbedienung (1.6, ab Werk aus) | Hilfe › Handy als Fernbedienung |
 | Ruhiges, aufgeräumtes Video, Schärferes Video (1.7) | Tab Video |
 | Platz für die Stimme im Refrain, Vibrato auf langen Tönen, Leisere Ersatz-Atmer (1.7) | Tab Gesang |
@@ -590,6 +599,7 @@ löscht ihn (neu einrichten geht jederzeit). Darunter: wie groß Songs und aufge
 | Melodie-Gestalt je Song (1.12) | Tab Song |
 | Klangvielfalt je Song, Erkennungsklang auch für die Glocken (1.12) | Tab Band |
 | Stimme je Song abwechseln, Stimmfarbe je Song (1.12) | Tab Gesang |
+| Erklärungen unter den Schaltern (1.15) | Glühbirne oben rechts; Pfade & App › App |
 
 ## Wo was liegt
 
@@ -659,7 +669,7 @@ Schlägt NEUTRINO fehl, steht die Meldung im Protokoll, und die App versucht es 
 
 ## Gesang mit VOICEVOX
 
-[VOICEVOX](https://voicevox.hiroshiba.jp/) ist kostenlos und singt ab Version 0.16. VOICEVOX installieren und starten (die App reicht, sie läuft im Hintergrund), dann im Tab „Gesang“ bei „Gesang mit“ VOICEVOX wählen. Die Liste „VOICEVOX-Stimme“ zeigt alle Singstimmen, die VOICEVOX mitbringt; der Knopf daneben lädt sie neu. Läuft VOICEVOX auf einem anderen Rechner oder Port, die Adresse im Tab „Pfade“ eintragen (Standard `http://127.0.0.1:50021`).
+[VOICEVOX](https://voicevox.hiroshiba.jp/) ist kostenlos und singt ab Version 0.16. VOICEVOX installieren und starten (die App reicht, sie läuft im Hintergrund), dann im Tab „Gesang“ bei „Gesang mit“ VOICEVOX wählen. Die Liste „VOICEVOX-Stimme“ zeigt alle Singstimmen, die VOICEVOX mitbringt; der Knopf daneben lädt sie neu. Läuft VOICEVOX auf einem anderen Rechner oder Port, die Adresse im Tab „Pfade & App“ eintragen (Standard `http://127.0.0.1:50021`).
 
 VOICEVOX singt die Hauptstimme, die zweite Stimme im Refrain und mit zwei anderen Figuren den Chor im letzten Refrain. Silben, die VOICEVOX nicht kennt (zum Beispiel lateinische Buchstaben), singt es als „ら“, ein kleines „っ“ wird eine kurze Pause. Ist NEUTRINO gewählt, aber nicht da, springt VOICEVOX automatisch ein. Lautstärke pro Silbe und Ausdruck pro Phrase gibt die App VOICEVOX direkt mit, es singt also selbst laut und leise (`--ohne-voicevox-dynamik`: erst danach).
 
@@ -728,7 +738,7 @@ Das lädt etwa 250 MB nach `tools\soundfonts` (mit `--ohne-verzerrt` 130 MB weni
 | cleane und verzerrte E-Gitarre | FreePats Electric Guitar FSBS | CC0 |
 | Schlagzeug (Rock: Red Zeppelin, sonst Black Pearl) | AVL Drumkits von Glen MacArthur | CC-BY-SA 3.0 |
 
-Alles andere spielt weiter GeneralUser GS. Im Tab „Pfade“ steht, wie viele der zusätzlichen SoundFonts da sind, und ein Schalter stellt sie zum Vergleichen ab. Mit einem eigenen SoundFont in den Einstellungen bleiben sie aus (zeigt die Einstellung auf den mitgelieferten `soundfont.sf2`, zählt das nicht als eigener).
+Alles andere spielt weiter GeneralUser GS. Im Tab „Pfade & App“ steht, wie viele der zusätzlichen SoundFonts da sind, und ein Schalter stellt sie zum Vergleichen ab. Mit einem eigenen SoundFont in den Einstellungen bleiben sie aus (zeigt die Einstellung auf den mitgelieferten `soundfont.sf2`, zählt das nicht als eigener).
 
 **Orchester aus echten Aufnahmen:** Am echtesten klingen Streicher, Bläser, Harfe, Pauken und Stabspiele aus den Aufnahmen von [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (Versilian Studios, CC0). Einmal ausführen:
 
@@ -736,9 +746,9 @@ Alles andere spielt weiter GeneralUser GS. Im Tab „Pfade“ steht, wie viele d
 uv run setup_samples.py
 ```
 
-Das lädt etwa 1,2 GB nach `tools\samples` (mit `--nur Violin Harp` nur einzelne Instrumente). Bricht es ab, macht der nächste Start dort weiter. Danach spielen Streicher, Solo-Geige, Bratsche, Cello, Kontrabass, Tremolo, Pizzicato, Harfe, Pauken, Trompete, Posaune, Tuba, Horn, Bläsersatz, Flöte, Piccolo, Oboe, Klarinette, Fagott, Glockenspiel, Marimba, Xylophon und Röhrenglocken aus den Aufnahmen. Ein eingebauter Sampler spielt sie (`sfz.py`, liest das SFZ-Format): kurze Töne nehmen die kurz gespielten Aufnahmen (Spiccato, Staccato), Streicher- und Bläsersätze verteilen ihre Töne nach der Tonhöhe auf Geigen, Bratschen, Celli und Kontrabässe bzw. Trompeten, Posaunen und Tuba, und jedes Instrument wird auf dieselbe Lautstärke gebracht. Langsam anschwellende Streicher setzen etwas später in der Aufnahme ein, damit sie auf dem Schlag kommen. Der Schalter „Orchester aus echten Aufnahmen“ im Tab „Pfade“ (oder `--ohne-samples`) stellt das ab; wie bei den SoundFonts bleibt es mit einem eigenen SoundFont aus.
+Das lädt etwa 1,2 GB nach `tools\samples` (mit `--nur Violin Harp` nur einzelne Instrumente). Bricht es ab, macht der nächste Start dort weiter. Danach spielen Streicher, Solo-Geige, Bratsche, Cello, Kontrabass, Tremolo, Pizzicato, Harfe, Pauken, Trompete, Posaune, Tuba, Horn, Bläsersatz, Flöte, Piccolo, Oboe, Klarinette, Fagott, Glockenspiel, Marimba, Xylophon und Röhrenglocken aus den Aufnahmen. Ein eingebauter Sampler spielt sie (`sfz.py`, liest das SFZ-Format): kurze Töne nehmen die kurz gespielten Aufnahmen (Spiccato, Staccato), Streicher- und Bläsersätze verteilen ihre Töne nach der Tonhöhe auf Geigen, Bratschen, Celli und Kontrabässe bzw. Trompeten, Posaunen und Tuba, und jedes Instrument wird auf dieselbe Lautstärke gebracht. Langsam anschwellende Streicher setzen etwas später in der Aufnahme ein, damit sie auf dem Schlag kommen. Der Schalter „Orchester aus echten Aufnahmen“ im Tab „Pfade & App“ (oder `--ohne-samples`) stellt das ab; wie bei den SoundFonts bleibt es mit einem eigenen SoundFont aus.
 
-**Flügel, E-Bass und E-Gitarre aus Aufnahmen:** `setup_band.py` lädt den Salamander-Flügel (Yamaha C5 von Alexander Holm, CC BY 3.0, 8 von 16 Anschlag-Schichten), den Growlybass und die Emily-Gitarre (Karoryfer Samples, CC0), zusammen etwa 550 MB nach `tools\samples\Band` (mit `--nur bass` nur eines). Flügel, Finger- und Plektrum-Bass sowie Jazz- und saubere E-Gitarre spielen dann daraus, Slides im Bass inklusive; verzerrte Gitarren schicken die direkt eingespielte Emily-Gitarre in den Verstärker (`band_library.py`). Der Schalter „Flügel, E-Bass und E-Gitarre aus echten Aufnahmen“ im Tab „Pfade“ (oder `--ohne-band-samples`) stellt das ab.
+**Flügel, E-Bass und E-Gitarre aus Aufnahmen:** `setup_band.py` lädt den Salamander-Flügel (Yamaha C5 von Alexander Holm, CC BY 3.0, 8 von 16 Anschlag-Schichten), den Growlybass und die Emily-Gitarre (Karoryfer Samples, CC0), zusammen etwa 550 MB nach `tools\samples\Band` (mit `--nur bass` nur eines). Flügel, Finger- und Plektrum-Bass sowie Jazz- und saubere E-Gitarre spielen dann daraus, Slides im Bass inklusive; verzerrte Gitarren schicken die direkt eingespielte Emily-Gitarre in den Verstärker (`band_library.py`). Der Schalter „Flügel, E-Bass und E-Gitarre aus echten Aufnahmen“ im Tab „Pfade & App“ (oder `--ohne-band-samples`) stellt das ab.
 
 **Echtes Schlagzeug und Grooves:** `setup_drums.py` lädt das DRS Kit (DrumGizmo, CC BY 4.0, etwa 130 MB), ein im Studio aufgenommenes Schlagzeug mit mehreren Anschlag-Schichten; akustische Schlagzeuge spielen dann daraus (`drum_kit.py`, `--ohne-echtes-schlagzeug`). `setup_grooves.py` lädt das Groove MIDI Dataset (Google Magenta, CC BY 4.0, etwa 3 MB): Pop, Rock, Ballade, City Pop und Idol-Pop spielen Phrasen und Fills echter Schlagzeuger mit ihrem Timing (`grooves.py`, `--ohne-echte-grooves`). Der Bass spielt Ghost-Notes und Slides (`--ohne-bass-leben`), die Gitarre schlägt je nach Teil anders an (`--ohne-anschlagmuster`).
 
@@ -746,15 +756,15 @@ Supersaw, Pluck, Pad, Lead, Chiptune-Klänge, Reese- und Sub-Bass und die breite
 
 **Schlagzeug aus der Drum-Machine:** Im Tab „Band“ steht beim Schlagzeug statt einer Spielweise der Klang: „wie der Stil“, das SoundFont-Schlagzeug oder die Drum-Machine 808 oder 909. Die App baut jeden Schlag wie die Roland-Maschinen aus Sinus, Rauschen und Rechteck-Schwingungen (`drum_machine.py`): die 808 mit langer, tiefer Bassdrum und metallischen Hi-Hats, die 909 kurz und druckvoll mit hellerer Snare. Ein offenes Hi-Hat verstummt, sobald ein geschlossenes kommt. Future Bass spielt von sich aus mit der 808.
 
-**Gitarren über Verstärker und Box:** Verzerrte E-Gitarren (Overdrive und Distortion) spielt der SoundFont sauber, verzerrt wird erst danach wie mit einem echten Verstärker, und eine Box nimmt das Kratzen weg (`guitar_amp.py`). Das klingt rockiger, besonders bei Akkorden. Wer eine echte Box hören möchte, wählt im Tab „Pfade“ eine Impulsantwort (WAV); kostenlose gibt es viele im Netz. Ein Schalter im Tab „Band“ stellt das ab.
+**Gitarren über Verstärker und Box:** Verzerrte E-Gitarren (Overdrive und Distortion) spielt der SoundFont sauber, verzerrt wird erst danach wie mit einem echten Verstärker, und eine Box nimmt das Kratzen weg (`guitar_amp.py`). Das klingt rockiger, besonders bei Akkorden. Wer eine echte Box hören möchte, wählt im Tab „Pfade & App“ eine Impulsantwort (WAV); kostenlose gibt es viele im Netz. Ein Schalter im Tab „Band“ stellt das ab.
 
-**Surge XT und andere VST3-Instrumente:** [Surge XT](https://surge-synthesizer.github.io) ist kostenlos und hat echte Supersaws, Reese-Bässe und Flächen, wie Future Bass und Drum and Bass sie brauchen. Ist es installiert, bietet der Tab „Pfade“ es an („Surge XT gefunden – übernehmen“), sonst trägt man den Pfad zur `.vst3`-Datei dort ein. Im Tab „Band“ öffnet „Klang wählen“ pro Spur (Synth, Lead, Bass, Gegenstimme) das Fenster des Instruments: einen Klang aussuchen, das Fenster schließen, und die Spur spielt ihn. „zurück“ gibt die Spur wieder dem Stil. Ohne gewählte Klänge spielt das Instrument wie bisher Synth und Lead mit seinem Standardklang. Getestet ist das mit einem nachgebauten Instrument, nicht mit Surge XT selbst; klappt etwas nicht, steht es im Protokoll, und die Spur spielt wie sonst.
+**Surge XT und andere VST3-Instrumente:** [Surge XT](https://surge-synthesizer.github.io) ist kostenlos und hat echte Supersaws, Reese-Bässe und Flächen, wie Future Bass und Drum and Bass sie brauchen. Ist es installiert, bietet der Tab „Pfade & App“ es an („Surge XT gefunden – übernehmen“), sonst trägt man den Pfad zur `.vst3`-Datei dort ein. Im Tab „Band“ öffnet „Klang wählen“ pro Spur (Synth, Lead, Bass, Gegenstimme) das Fenster des Instruments: einen Klang aussuchen, das Fenster schließen, und die Spur spielt ihn. „zurück“ gibt die Spur wieder dem Stil. Ohne gewählte Klänge spielt das Instrument wie bisher Synth und Lead mit seinem Standardklang. Getestet ist das mit einem nachgebauten Instrument, nicht mit Surge XT selbst; klappt etwas nicht, steht es im Protokoll, und die Spur spielt wie sonst.
 
 **Schneller rendern:** Die Spuren rendern gleichzeitig auf bis zu sechs Prozessorkernen. Mit vier Kernen ist das Rendern etwa zweieinhalbmal so schnell (die Instrumente eines ganzen Songs in 21 statt 50 Sekunden); VST-Instrumente spielen nacheinander.
 
 ## Vorbild-Songs
 
-Im Tab „Song“ gibst du jedem Song einen oder mehrere Vorbild-Songs (WAV, MP3, FLAC, OGG oder M4A), jeden mit einem Gewicht, wie stark er zählt. Lieblingssongs, die du öfter nimmst, legst du in den Ordner `Vorbilder` im Datenordner (oder einen eigenen, Tab „Pfade“); dort hakst du sie nur noch an.
+Im Tab „Song“ gibst du jedem Song einen oder mehrere Vorbild-Songs (WAV, MP3, FLAC, OGG oder M4A), jeden mit einem Gewicht, wie stark er zählt. Lieblingssongs, die du öfter nimmst, legst du in den Ordner `Vorbilder` im Datenordner (oder einen eigenen, Tab „Pfade & App“); dort hakst du sie nur noch an.
 
 Was die Vorbilder bestimmen, schaltest du einzeln an und aus:
 
@@ -786,7 +796,7 @@ Im Tab „Mix“ stellst du ein, wie stark ACE-Step den Klang verändert (wenig:
 uv run setup_ace_step.py           # etwa 20 GB: Modelle etwa 10 GB, PyTorch mit CUDA etwa 6 GB
 ```
 
-Das lädt ACE-Step in einer festen Fassung nach `tools\ace-step`, legt dort seine eigene Umgebung an (die App bleibt unberührt), lädt die Modelle und prüft, ob die Grafikkarte erkannt wird. Es braucht eine NVIDIA-Grafikkarte; mit 4 GB lagert ACE-Step Teile in den Arbeitsspeicher aus und rechnet mit kleineren Zahlen (INT8), das dauert pro Song ein paar Minuten. Ausschalten: Schalter im Tab „Pfade“ oder `--ohne-veredler`. Es ist ein Versuch: Getestet ist der Ablauf mit einem nachgebauten Modell, nicht mit ACE-Step selbst. Klappt etwas nicht, steht es im Protokoll (die ganze Ausgabe von ACE-Step in `tools\ace-step\letzter_lauf.log`), und es gibt nur den normalen Song.
+Das lädt ACE-Step in einer festen Fassung nach `tools\ace-step`, legt dort seine eigene Umgebung an (die App bleibt unberührt), lädt die Modelle und prüft, ob die Grafikkarte erkannt wird. Es braucht eine NVIDIA-Grafikkarte; mit 4 GB lagert ACE-Step Teile in den Arbeitsspeicher aus und rechnet mit kleineren Zahlen (INT8), das dauert pro Song ein paar Minuten. Ausschalten: Schalter im Tab „Pfade & App“ oder `--ohne-veredler`. Es ist ein Versuch: Getestet ist der Ablauf mit einem nachgebauten Modell, nicht mit ACE-Step selbst. Klappt etwas nicht, steht es im Protokoll (die ganze Ausgabe von ACE-Step in `tools\ace-step\letzter_lauf.log`), und es gibt nur den normalen Song.
 
 ## KI-Begleitung (Versuch)
 
@@ -825,7 +835,7 @@ Seit 1.7 nimmt das Video den Song, der im Ausgabeordner liegt (laut `songkarte.j
 kommen von dort. Liegt dort ein anderer Song als der im Player, warnt die App. Hat der Song im Verlauf keinen Namen,
 fragt sie einmal danach.
 
-„Lyric-Video (MP4)“ unter dem Player (oder `--lyric-video`) macht aus dem Song ein Video in 1920×1080, zum Beispiel für YouTube: der Farbverlauf des Stils (wie beim Titelbild), unten die Wellenform des Songs und in der Mitte der Text, Silbe für Silbe in der Farbe des Stils eingefärbt, darunter schon die nächste Zeile. Ein eigenes Bild als Hintergrund wählst du im Tab „Pfade“ („Hintergrundbild des Lyric-Videos“, `--video-hintergrund BILD`); es wird auf 16:9 zugeschnitten. Mit dem Schalter „Lyric-Video in den Farben des Stils“ aus (`--ohne-stilfarben`) ist es dunkel mit pinkem Text wie bis 1.1. Die Zeiten kommen aus der Gesangsmelodie, der Text steht also genau dann da, wenn er gesungen wird; die Zeilen sind die Zeilen aus dem Tab „Text“. Das Video baut ffmpeg (dasselbe wie für die MP3, die Version von Gyan hat alles dabei) und landet als `lyric_video.mp4` im Ausgabeordner. Ein Song ohne Gesang hat keinen Text zum Mitlesen und damit auch kein Lyric-Video.
+„Lyric-Video (MP4)“ unter dem Player (oder `--lyric-video`) macht aus dem Song ein Video in 1920×1080, zum Beispiel für YouTube: der Farbverlauf des Stils (wie beim Titelbild), unten die Wellenform des Songs und in der Mitte der Text, Silbe für Silbe in der Farbe des Stils eingefärbt, darunter schon die nächste Zeile. Ein eigenes Bild als Hintergrund wählst du im Tab „Pfade & App“ („Hintergrundbild des Lyric-Videos“, `--video-hintergrund BILD`); es wird auf 16:9 zugeschnitten. Mit dem Schalter „Lyric-Video in den Farben des Stils“ aus (`--ohne-stilfarben`) ist es dunkel mit pinkem Text wie bis 1.1. Die Zeiten kommen aus der Gesangsmelodie, der Text steht also genau dann da, wenn er gesungen wird; die Zeilen sind die Zeilen aus dem Tab „Text“. Das Video baut ffmpeg (dasselbe wie für die MP3, die Version von Gyan hat alles dabei) und landet als `lyric_video.mp4` im Ausgabeordner. Ein Song ohne Gesang hat keinen Text zum Mitlesen und damit auch kein Lyric-Video.
 
 ## Die Oberfläche
 
@@ -852,7 +862,7 @@ Alle Einstellungen speichert die App sofort. Eigene Vorlagen (Tab „Song“) me
 
 ## Verlauf, Neu würfeln und Varianten
 
-Jeder fertige Song landet zusätzlich im Unterordner `verlauf\`: die MP3 und daneben eine JSON-Datei mit allen Einstellungen und dem Seed. Im Tab „Verlauf“ ist das eine Song-Bibliothek: Suche, nur Favoriten, Sortieren nach Note oder Name, eigener Name und Notiz pro Song. Die 30 neuesten Songs bleiben (einstellbar unter Pfade › App, 0 = alle), Favoriten, Songs mit Namen und Album-Songs immer.
+Jeder fertige Song landet zusätzlich im Unterordner `verlauf\`: die MP3 und daneben eine JSON-Datei mit allen Einstellungen und dem Seed. Im Tab „Verlauf“ ist das eine Song-Bibliothek: Suche, nur Favoriten, Sortieren nach Note oder Name, eigener Name und Notiz pro Song. Die 30 neuesten Songs bleiben (einstellbar unter Pfade & App › App, 0 = alle), Favoriten, Songs mit Namen und Album-Songs immer.
 
 Gefällt dir alles außer einem Teil, wird nur dieser neu gewürfelt. Teile sind `chords` (Akkorde und Ablauf), `melody` (Gesangsmelodie, im Solo das Solo) und jedes Instrument: `piano`, `bass`, `guitar`, `strings`, `synth`, `brass`, `bells`, `choir`, `counter`, `perc`, `drums`. Mit einer Sektion dahinter (`melody:Chorus`, `drums:Verse`, `chords:Bridge`) wird der Teil nur dort neu; Sektionen sind `Intro`, `Build-up`, `Verse`, `PreChorus`, `Chorus`, `Bridge`, `Drop`, `Solo` und `Outro`.
 
@@ -875,7 +885,7 @@ uv run setup_bewertung.py          # mit NVIDIA-Grafikkarte etwa 3 GB
 uv run setup_bewertung.py --cpu    # ohne Grafikkarte, kleiner und langsamer
 ```
 
-Das legt in `tools\bewertung` eine eigene Umgebung mit PyTorch an (die App selbst bleibt unberührt) und lädt das Modell. Ausschalten: Schalter im Tab „Pfade“ oder `--ohne-bewertung`. Die Note ist eine Schätzung, kein Urteil: anhören lohnt sich trotzdem.
+Das legt in `tools\bewertung` eine eigene Umgebung mit PyTorch an (die App selbst bleibt unberührt) und lädt das Modell. Ausschalten: Schalter im Tab „Pfade & App“ oder `--ohne-bewertung`. Die Note ist eine Schätzung, kein Urteil: anhören lohnt sich trotzdem.
 
 Die ZIP-Datei enthält den Mix, jede Spur als WAV (`Spuren\`) und MIDI (`MIDI\`), die Gesangsnoten als MusicXML und UST (`Gesang\`), `einstellungen.json` und `song.txt` mit Tempo und Tonart. Alle Spuren starten bei 0:00 und lassen sich so in jede DAW ziehen.
 

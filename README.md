@@ -5,10 +5,10 @@ Melodie und Harmonie, die abgestimmte Band, natürliche Stimme und den Ablauf mi
 
 Erzeugt komplette Vocaloid-Songs auf Knopfdruck: Akkorde, Bass, Schlagzeug, Melodie und Begleitung, Gesang mit NEUTRINO oder VOICEVOX (oder einer lokalen Vorschau-Stimme), Mix mit Kompressor und Limiter und am Ende eine fertige MP3.
 
-Läuft unter Windows. Version 1.14.0 macht die Song-Werkstatt zum Gespräch: sie fragt dich Schritt für Schritt und
-Part für Part, eine Frage nach der anderen (worum es geht, wie es sich anfühlen soll, wo man den Song hört …), stellt
-aus den Antworten alles ein und lässt Melodien und Akkorde im Hör-Duell gegeneinander antreten. Seit 1.13.0 gibt es
-die Werkstatt mit Skizzen in Sekunden, Varianten und eigener Besetzung je Part, Rückgängig und Bauplänen. Alle Änderungen stehen im [Changelog](CHANGELOG.md).
+Läuft unter Windows. Version 1.15.0 gibt der App eine neue, übersichtliche Oberfläche: unter jedem Schalter und
+Regler steht in einem Satz, was er macht (die Glühbirne oben blendet das aus), die Bereiche stehen in einer Leiste
+links, die vielen Schalter in Gruppen zum Aufklappen, und Hilfe › Überblick erklärt, was wo ist. Seit 1.14.0 fragt
+die Song-Werkstatt Schritt für Schritt und Part für Part, seit 1.13.0 baust du dort den Song selbst. Alle Änderungen stehen im [Changelog](CHANGELOG.md).
 
 | Zum Lesen | Was drinsteht |
 | --- | --- |

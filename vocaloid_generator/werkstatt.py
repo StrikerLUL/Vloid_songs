@@ -52,7 +52,7 @@ NOT_IN_DRAFT = ("neutrino_pfad", "soundfont_pfad", "output_ordner", "vst_path", 
                 "reference_folder", "voicevox_url", "reuse_steps", "log_file", "update_check", "setup_wizard",
                 "done_notice", "show_karaoke", "lyric_hints", "shortcuts", "simple_view", "tidy_switches",
                 "remote_lan", "video_links", "local_cache", "history_keep", "keep_projects", "werkstatt_profi",
-                "werkstatt_fragen", "quality", "draft")
+                "werkstatt_fragen", "quality", "draft", "show_help")
 
 # Vorlagen für den Aufbau, zusätzlich zu Kurz, Standard und Lang (gui.labels.STRUCTURES)
 STRUCTURES = {

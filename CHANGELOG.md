@@ -2,6 +2,47 @@
 
 Jede Version hat hier einen Abschnitt. Die App zeigt ihn einmal nach einem Update (Hilfe › Was ist neu).
 
+## 1.15.0
+
+Die **Oberfläche ist neu**: Strikers Wunsch war, dass alles moderner aussieht, übersichtlicher wird und man versteht,
+was die einzelnen Sachen machen. Keine Funktion ist weggefallen, kein Schalter hat seine Bedeutung geändert, und es
+entstehen dieselben Songs wie in 1.14.0.
+
+**Aussehen**
+
+- Ein Design für die ganze App: dunkle Karten mit runden Ecken, ein Farbverlauf von Pink nach Violett für die
+  Hauptknöpfe („Song erzeugen“, „Song machen“), die Windows-Schrift Segoe UI, ruhigere Felder und Umschalter. Auch
+  Werkstatt, Hör-Duell, Dialoge und die Meldungen unten haben jetzt dieselben Farben (Meldungen: dunkel, die Art zeigt
+  der farbige Rand).
+- Die Einstellungen stehen nicht mehr in zehn Reitern nebeneinander, sondern in einer **Leiste links** mit Symbol und
+  Namen: Werkstatt, Song, Text, Band, Gesang, Mix, Video, Verlauf und **Pfade & App** (vorher „Pfade“). Auf dem Handy
+  wird daraus eine Leiste zum Wischen.
+- Jede Karte links hat einen Kopf mit Symbol, Titel und einem Satz, wozu sie da ist: dein Song, Fortschritt (jetzt
+  direkt unter dem Player), Song verwenden, Neu würfeln, Noten, Phrase reparieren.
+
+**Erklärungen**
+
+- **Unter jedem Schalter und Regler steht, was er macht**, in einem Satz in Alltagssprache (rund 150 Schalter und 20
+  Regler). Bisher stand das nur im Tooltip, den erst die Maus zeigt.
+- Die **Glühbirne** oben rechts blendet alle Erklärungen aus oder ein (dasselbe unter Pfade & App › App). Sind sie aus,
+  erscheint die Erklärung wieder als Tooltip über dem Schalter. Die Wahl bleibt gespeichert.
+- Oben in jedem Bereich eine **Einleitung**: was man dort macht und ein Tipp (z. B. im Mix: „Für YouTube und Spotify
+  ist −14 LUFS richtig“).
+- **Hilfe › Überblick: Was ist wo?** erklärt Kopfzeile, linke Seite, jeden Bereich und die Tastenkürzel auf einer
+  Seite; auch im Fenster „Was ist neu“ gibt es den Knopf dazu.
+- Jeder Neu-würfeln-Knopf sagt im Tooltip, was neu entsteht (z. B. Bass: „Eine neue Basslinie auf denselben
+  Akkorden.“), und der Verlauf hat eine Legende zu seinen Symbolen.
+
+**Übersicht**
+
+- Die vielen Schalter stecken in **Gruppen zum Aufklappen** (z. B. Band: Spuren, Klang, Lebendige Band, Dein
+  Produzentenstil, VST-Instrument). Das Wichtigste jedes Bereichs ist offen, der Rest zu. Rechts an jeder Gruppe
+  steht, wie viele ihrer Schalter an sind („18 von 19 an“), auch wenn sie zu ist.
+- **Einfach** zeigt den Weg in drei Schritten: 1 Stil und Stimme, 2 Text, 3 Song machen, darunter die Werkstatt für
+  alle, die selbst bauen wollen. Jeder Schritt erklärt seine Felder (z. B. was Kurz, Standard und Lang enthalten).
+- Neue Einstellung `show_help` (Erklärungen an, Standard an); sie gehört zur App, nicht zum Song, und landet nicht in
+  Vorlagen, Bauplänen oder im Verlauf.
+
 ## 1.14.0
 
 Die **Song-Werkstatt fragt** jetzt: Strikers Wunsch nach 1.13 war, dass sie noch viel mehr führt, mit Fragen. Jeder

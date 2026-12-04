@@ -414,12 +414,78 @@ def update_dialog(found: updates.Release | None = None) -> ui.dialog:
     return dialog
 
 
-def whats_new(text: str, version: str = VERSION) -> ui.dialog:
+def whats_new(text: str, version: str = VERSION, on_overview: Callable[[], None] | None = None) -> ui.dialog:
     with ui.dialog() as dialog, ui.card().classes("w-[640px] max-w-full bg-grey-9"):
         _title(f"Neu in Version {version}")
         with ui.scroll_area().classes("w-full").style("height: 60vh"):
             ui.markdown(text or "Für diese Version ist nichts notiert.").mark("whats-new")
-        ui.button("Schließen", on_click=dialog.close).props("flat no-caps")
+        with ui.row().classes("w-full justify-end gap-2"):
+            if on_overview is not None:          # 1.15.0
+                ui.button("Überblick: Was ist wo?", icon="map", on_click=lambda: (dialog.close(), on_overview())) \
+                    .props("outline no-caps").mark("whats-new-overview")
+            ui.button("Schließen", on_click=dialog.close).props("flat no-caps")
+    return dialog
+
+
+# ── Überblick (1.15.0) ──────────────────────────────────────────────────────────
+HEADER_PARTS = (
+    ("swap_horiz", "Einfach / Profi", "Einfach zeigt nur das Wichtigste auf einer Seite, Profi alle Einstellungen in "
+                                      "Tabs. Umschalten ändert keine Einstellung."),
+    ("content_copy", "Fassungen", "Wie viele Fassungen auf einmal entstehen (nur Profi); alle landen im Verlauf."),
+    ("bolt", "Entwurf", "Der ganze Song schnell und ohne NEUTRINO, zum Vorhören. „Richtig machen“ macht ihn fertig."),
+    ("nightlight", "Album", "Viele Songs am Stück, z. B. über Nacht; morgens nach Note sortiert in einem Ordner."),
+    ("auto_awesome", "Song erzeugen", "Ein neuer Song mit allen Einstellungen, mit Gesang und Mastering."),
+    ("lock", "Seed … fest", "Erscheint, wenn der Song festgehalten ist; ein Klick gibt ihn frei."),
+    ("lightbulb", "Erklärungen", "Blendet alle Erklärtexte unter den Schaltern ein oder aus."),
+    ("help_outline", "Hilfe", "Diese Übersicht, Anleitung, Einrichten, System prüfen, Fehlerbericht, Handy als "
+                              "Fernbedienung und Updates."),
+)
+SONG_PARTS = (
+    ("graphic_eq", "Dein Song", "Der Player mit Wellenform; darunter einzelne Spuren zum Anhören und der Text zum "
+                                "Mitlesen."),
+    ("timelapse", "Fortschritt", "Was die App gerade macht und wie lange es noch dauert; im Protokoll jede "
+                                 "Einzelheit."),
+    ("ios_share", "Song verwenden", "Lyric-Video, Video-Vorschau, Paket für YouTube, MP3 aufs Handy, ZIP für die DAW "
+                                    "und Noten für Tuning-Tools."),
+    ("casino", "Neu würfeln (Profi)", "Nur einen Teil neu machen, z. B. die Melodie; dazu drei Refrain-Melodien, "
+                                      "Remix in einem anderen Stil, Stimmen-Casting und Hör-Duell."),
+    ("piano", "Noten (Profi)", "Alle Töne des Songs. Mit „Gesang bearbeiten“ ziehst du Töne der Melodie und lässt "
+                               "nur sie neu singen."),
+    ("healing", "Phrase reparieren", "Eine Zeile, die schief klingt, allein neu singen lassen."),
+)
+KEYS = (
+    ("space_bar", "Leertaste", "spielt den Song oder hält ihn an"),
+    ("keyboard_return", "Strg + Enter", "erzeugt einen neuen Song"),
+    ("undo", "Strg + Z", "nimmt die letzte Änderung an einem Ton zurück"),
+)
+
+
+def overview() -> ui.dialog:
+    """Was ist wo? Ein Rundgang durch die App in einfachen Sätzen; die Tabs kommen aus aussehen.TABS."""
+    from gui.aussehen import TABS, bubble
+
+    def section(title: str, rows) -> None:
+        ui.label(title).classes("vg-eyebrow q-mt-md")
+        for icon, name, text in rows:
+            with ui.row().classes("w-full items-start no-wrap gap-3 q-py-xs"):
+                bubble(icon)
+                with ui.column().classes("gap-0 col"):
+                    ui.label(name).classes("vg-label")
+                    ui.label(text).classes("vg-card-about")
+
+    with ui.dialog() as dialog, ui.card().classes("w-[760px] max-w-full").mark("overview"):
+        _title("Überblick: Was ist wo?")
+        _hint("Oben erzeugst du Songs, links hörst und verwendest du sie, rechts stellst du alles ein. Unter jedem "
+              "Schalter steht, was er macht; die Glühbirne oben rechts blendet diese Erklärungen ein oder aus.")
+        with ui.scroll_area().classes("w-full").style("height: 62vh"):
+            section("Oben in der Kopfzeile", HEADER_PARTS)
+            section("Links: dein Song", SONG_PARTS)
+            section("Rechts: die Einstellungen (Seitenleiste)", [(icon, name, about) for icon, name, about
+                                                                in TABS.values()])
+            section("Tastenkürzel", KEYS)
+        with ui.row().classes("w-full justify-end"):
+            ui.button("Alles klar", icon="check", on_click=dialog.close).props("unelevated no-caps color=secondary") \
+                .mark("overview-close")
     return dialog
 
 
@@ -503,6 +569,7 @@ def help_menu(s: SongSettings, pick: PickFn, on_change: Callable[[], None]) -> N
 
     with ui.button(icon="help_outline").props("flat round").mark("help-menu").tooltip("Hilfe"):
         with ui.menu():
+            ui.menu_item("Überblick: Was ist wo?", lambda: show(overview)).mark("menu-overview")
             ui.menu_item("Erste Schritte", lambda: page("Erste Schritte", "ANLEITUNG.md")).mark("menu-guide")
             ui.menu_item("Fehlerbehebung", lambda: page("Fehlerbehebung", "FEHLERBEHEBUNG.md")).mark("menu-help")
             ui.menu_item("Einrichten", lambda: show(lambda: setup_wizard(s, pick, on_change))).mark("menu-setup")
@@ -514,7 +581,9 @@ def help_menu(s: SongSettings, pick: PickFn, on_change: Callable[[], None]) -> N
             ui.menu_item("Protokoll öffnen", lambda: media.open_folder(config.LOG_DIR))
             ui.separator()
             ui.menu_item("Nach Update suchen", lambda: show(update_dialog)).mark("menu-update")
-            ui.menu_item("Was ist neu", lambda: show(lambda: whats_new(updates.changes()))).mark("menu-news")
+            ui.menu_item("Was ist neu", lambda: show(lambda: whats_new(updates.changes(),
+                                                                         on_overview=lambda: show(overview)))) \
+                .mark("menu-news")
             ui.menu_item("Credits und Lizenzen", lambda: page("Credits und Lizenzen", "CREDITS.md")) \
                 .mark("menu-credits")
             ui.separator()

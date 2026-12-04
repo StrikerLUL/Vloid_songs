@@ -13,6 +13,18 @@ PARTS = {
 PART_HINTS = {
     "melody": "Neue Gesangsmelodie; die Gegenstimme antwortet mit.",
     "chords": "Neue Akkorde und neuer Ablauf; alles, was auf den Akkorden spielt, ändert sich mit.",
+    # 1.15.0: jeder Knopf sagt, was er neu macht
+    "drums": "Das Schlagzeug spielt neu gewürfelt: anderer Groove, andere Fills. Tempo und Ablauf bleiben.",
+    "bass": "Eine neue Basslinie auf denselben Akkorden.",
+    "piano": "Eine neue Klavierbegleitung auf denselben Akkorden.",
+    "guitar": "Eine neue Gitarrenstimme auf denselben Akkorden.",
+    "strings": "Eine neue Streicherstimme auf denselben Akkorden.",
+    "synth": "Eine neue Synth-Stimme: Flächen, Arpeggios oder Plucks.",
+    "brass": "Eine neue Bläserstimme.",
+    "bells": "Eine neue Glockenstimme: Glitzern, Spieluhr oder die Hook.",
+    "choir": "Ein neuer Chor (Aahs und Oohs) hinter dem Gesang.",
+    "counter": "Eine neue Gegenstimme, die dem Gesang antwortet.",
+    "perc": "Neue Percussion: Shaker, Claps, Tamburin oder Congas.",
 }
 SCALES = {"minor": "Moll", "major": "Dur", "dorian": "Dorisch", "phrygian": "Phrygisch"}
 METERS = {"4/4": "4/4", "3/4": "3/4 (Walzer)", "6/8": "6/8 (wiegend)"}

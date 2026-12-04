@@ -41,7 +41,7 @@ def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Call
                  on_build_text: Callable, on_hooks: Callable = None,
                  on_werkstatt: Callable = None) -> Callable[[], None]:
     """Baut die einfache Ansicht; Rückgabe: refresh() für Stimmen, Länge und Zeitschätzung."""
-    from gui.panels import favorite_voice, hint, seed_notice
+    from gui.panels import favorite_voice, seed_notice
 
     def style_changed() -> None:
         from preset_manager import preset_settings
@@ -58,63 +58,95 @@ def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Call
         if value in labels.STRUCTURES:
             s.active_sections = list(labels.STRUCTURES[value])
 
+    from gui.aussehen import bubble, explain, option
+
+    def step(number: int, title: str, about: str) -> None:
+        with ui.row().classes("w-full items-center no-wrap gap-3"):
+            ui.label(str(number)).classes("vg-step-number")
+            with ui.column().classes("gap-0 col"):
+                ui.label(title).classes("vg-step-title")
+                ui.label(about).classes("vg-card-about vg-help")
+
     with ui.column().classes("w-full gap-3").mark("simple-panel"):
-        ui.label("Dein Song in drei Schritten").classes("text-h6").mark("simple-workflow-title")
-        ui.label("1. Stil und Stimme wählen  ·  2. Text prüfen  ·  3. Refrain wählen oder Song erzeugen") \
-            .classes("text-body2").mark("simple-workflow-steps")
-        hint("Hier stellst du nur das Wichtigste ein. Alles andere steht unter „Profi“ oben rechts und bleibt, wie es "
-             "dort eingestellt ist.")
-        ui.select(list(STYLES), label="Stil").bind_value(s, "style").classes("w-full").mark("simple-style") \
-            .on("update:model-value", lambda: ui.timer(0.05, style_changed, once=True))
-        with ui.row().classes("w-full items-center flex-wrap gap-3"):
-            ui.label("Stimmung").classes("w-24")
-            ui.label("ruhig").classes("text-caption text-grey-5")
-            ui.slider(min=0, max=1, step=0.05).bind_value(s, "mood").classes("col").mark("simple-mood") \
-                .tooltip("Ruhig: weicheres Schlagzeug, weniger Fills, schlankere Besetzung. Wild: härter, mehr "
-                         "Fills und Becken, alle spielen mit")
-            ui.label("wild").classes("text-caption text-grey-5")
-        voice = ui.select([s.singer], label="Stimme").bind_value(s, "singer").classes("w-full").mark("simple-singer")
-        ui.switch("Stimme je Song abwechseln").bind_value(s, "voice_rotation").props("dense") \
-            .mark("simple-voice-rotation") \
-            .tooltip("Jeder neue Song singt mit einer passenden installierten Stimme; die gewählte kommt am öftesten")
-        with ui.row().classes("w-full items-center flex-wrap gap-3"):
-            ui.label("Länge").classes("w-24")
-            length = ui.toggle(list(labels.STRUCTURES), value=length_of(s.active_sections) or None,
-                               on_change=lambda e: length_changed(e.value)).props("no-caps dense").mark("simple-length")
-        with ui.row().classes("w-full items-center flex-wrap gap-3"):
-            ui.label("Qualität").classes("w-24")
-            ui.toggle(list(qualitaet.PRESETS)).bind_value(s, "quality").props("no-caps dense") \
-                .on_value_change(lambda: refresh()).mark("simple-quality")
-        quality_hint = ui.label().classes("text-caption text-grey-5").mark("simple-quality-hint")
-        with ui.row().classes("w-full items-center no-wrap"):
-            ui.label("Text").classes("text-subtitle2")
-            ui.space()
-            ui.button("Text bauen", icon="edit_note", on_click=lambda: on_build_text()) \
-                .props("flat dense no-caps").mark("simple-build-text") \
-                .tooltip("Thema und Stimmung wählen: die App setzt einen japanischen Text mit Romaji und Deutsch "
-                         "zusammen, ohne KI")
-        ui.textarea(placeholder="[Verse]\n…\n[Chorus]\n…").bind_value(s, "lyrics").props("outlined autogrow") \
-            .classes("w-full").style("max-height: 16rem; overflow: auto").mark("simple-lyrics")
-        ui.label().bind_text_from(s, "lyrics", backward=lambda text: "Text eingetragen" if (text or "").strip()
-                                  else "Noch kein Text eingetragen") \
-            .classes("text-caption text-grey-5").mark("simple-text-status")
-        with ui.row().classes("w-full items-center gap-2 q-mt-sm"):
+        # 1.15.0: dieselbe Einleitung wie in den anderen Tabs, die drei Schritte als eigene Karten
+        with ui.element("div").classes("vg-hero"):
+            bubble("auto_awesome", "pink")
+            with ui.column().classes("gap-0 col"):
+                ui.label("Dein Song in drei Schritten").classes("vg-intro-title").mark("simple-workflow-title")
+                ui.label("1. Stil und Stimme wählen  ·  2. Text prüfen  ·  3. Refrain wählen oder Song erzeugen") \
+                    .classes("vg-intro-text").mark("simple-workflow-steps")
+                ui.label("Hier stellst du nur das Wichtigste ein. Alles andere steht unter „Profi“ oben und bleibt, "
+                         "wie es dort eingestellt ist.").classes("vg-intro-tip vg-help")
+        with ui.column().classes("vg-step"):
+            step(1, "Stil und Stimme", "Wie der Song klingen soll, wer singt und wie lang er wird.")
+            ui.select(list(STYLES), label="Stil").bind_value(s, "style").classes("w-full").mark("simple-style") \
+                .on("update:model-value", lambda: ui.timer(0.05, style_changed, once=True))
+            explain("Der Stil bringt Band, Klang, Tempo und Tonart mit, z. B. Rock, Ballade oder Kawaii Chiptune.")
+            with ui.row().classes("w-full items-center no-wrap gap-3"):
+                ui.label("Stimmung").classes("w-24 vg-label")
+                ui.label("ruhig").classes("text-caption text-grey-5")
+                ui.slider(min=0, max=1, step=0.05).bind_value(s, "mood").classes("col").mark("simple-mood") \
+                    .tooltip("Ruhig: weicheres Schlagzeug, weniger Fills, schlankere Besetzung. Wild: härter, mehr "
+                             "Fills und Becken, alle spielen mit")
+                ui.label("wild").classes("text-caption text-grey-5")
+            explain("Ruhig: weicheres Schlagzeug, weniger Fills, schlankere Besetzung. Wild: härter, mehr Fills und "
+                    "Becken, alle spielen mit.")
+            voice = ui.select([s.singer], label="Stimme").bind_value(s, "singer").classes("w-full") \
+                .mark("simple-singer")
+            option(s, "voice_rotation", "Stimme je Song abwechseln", "Jeder neue Song singt mit einer passenden "
+                   "installierten Stimme; die gewählte kommt am öftesten.", marker="simple-voice-rotation")
+            with ui.row().classes("w-full items-center flex-wrap gap-3"):
+                ui.label("Länge").classes("w-24 vg-label")
+                length = ui.toggle(list(labels.STRUCTURES), value=length_of(s.active_sections) or None,
+                                   on_change=lambda e: length_changed(e.value)).props("no-caps dense") \
+                    .mark("simple-length")
+            explain("Kurz: Intro, Strophe, Pre-Chorus, Refrain, Outro. Standard: zwei Strophen, Bridge und drei "
+                    "Refrains. Lang: dazu Build-up, Drop und ein doppelter Refrain am Schluss.")
+            with ui.row().classes("w-full items-center flex-wrap gap-3"):
+                ui.label("Qualität").classes("w-24 vg-label")
+                ui.toggle(list(qualitaet.PRESETS)).bind_value(s, "quality").props("no-caps dense") \
+                    .on_value_change(lambda: refresh()).mark("simple-quality")
+            quality_hint = ui.label().classes("text-caption text-grey-5").mark("simple-quality-hint")
+        with ui.column().classes("vg-step"):
+            step(2, "Text", "Der japanische Text, den die Stimme singt. Eine Überschrift wie [Verse] oder [Chorus] "
+                 "pro Abschnitt.")
+            with ui.row().classes("w-full items-center no-wrap"):
+                ui.label().bind_text_from(s, "lyrics", backward=lambda text: "Text eingetragen" if (text or "").strip()
+                                          else "Noch kein Text eingetragen") \
+                    .classes("text-caption text-grey-5").mark("simple-text-status")
+                ui.space()
+                ui.button("Text bauen", icon="edit_note", on_click=lambda: on_build_text()) \
+                    .props("outline dense no-caps").mark("simple-build-text") \
+                    .tooltip("Thema und Stimmung wählen: die App setzt einen japanischen Text mit Romaji und Deutsch "
+                             "zusammen, ohne KI")
+            ui.textarea(placeholder="[Verse]\n…\n[Chorus]\n…").bind_value(s, "lyrics").props("outlined autogrow") \
+                .classes("w-full").style("max-height: 16rem; overflow: auto").mark("simple-lyrics")
+            explain("Kein Japanisch? „Text bauen“ setzt einen Text aus fertigen Zeilen zusammen, mit Romaji und "
+                    "deutscher Übersetzung.")
+        with ui.column().classes("vg-step"):
+            step(3, "Song machen", "Erst einen Refrain aussuchen, oder gleich den ganzen Song erzeugen.")
+            with ui.row().classes("w-full items-center gap-2"):
+                if on_hooks is not None:
+                    ui.button("1. Refrain auswählen", icon="queue_music", on_click=lambda: on_hooks()) \
+                        .props("outline no-caps").mark("simple-hooks") \
+                        .tooltip("Drei kurze Melodien mit schlichter Begleitung anhören und eine davon nehmen")
+                ui.button("Song machen", icon="auto_awesome", on_click=lambda: on_generate(), color=None) \
+                    .props("unelevated size=lg no-caps").classes("col vg-cta").mark("simple-generate")
+                ui.button("Hör-Duell", icon="hearing", on_click=lambda: on_duel()).props("outline no-caps") \
+                    .mark("simple-duel").tooltip("Zwei Fassungen blind vergleichen: die App lernt, was dir gefällt")
             if on_hooks is not None:
-                ui.button("1. Refrain auswählen", icon="queue_music", on_click=lambda: on_hooks()) \
-                    .props("unelevated no-caps color=secondary").mark("simple-hooks") \
-                    .tooltip("Drei kurze Melodien mit schlichter Begleitung anhören und eine davon nehmen")
-            ui.button("Song machen", icon="auto_awesome", on_click=lambda: on_generate()) \
-                .props("unelevated size=lg no-caps color=secondary").classes("col").mark("simple-generate")
-            ui.button("Hör-Duell", icon="hearing", on_click=lambda: on_duel()).props("outline no-caps") \
-                .mark("simple-duel").tooltip("Zwei Fassungen blind vergleichen: die App lernt, was dir gefällt")
-        if on_hooks is not None:
-            hint("Wähle zuerst eine Melodie, die dir gefällt. Mit „nehmen“ baust du den Song darum auf. "
-                 "„Song machen“ erzeugt auch direkt einen Song.")
+                explain("Wähle zuerst eine Melodie, die dir gefällt. Mit „nehmen“ baust du den Song darum auf. "
+                        "„Song machen“ erzeugt auch direkt einen Song. Im Hör-Duell vergleichst du blind zwei "
+                        "Fassungen, und die App lernt, was dir gefällt.")
         if on_werkstatt is not None:          # 1.13.0
-            with ui.row().classes("w-full items-center gap-2 q-mt-sm"):
+            with ui.row().classes("w-full items-center no-wrap gap-3 vg-step"):
+                bubble("construction")
+                with ui.column().classes("gap-0 col"):
+                    ui.label("Lieber selbst bauen?").classes("vg-step-title")
+                    ui.label("In der Werkstatt baust du den Song Schritt für Schritt und Part für Part, mit Fragen.") \
+                        .classes("vg-card-about")
                 ui.button("Song selbst bauen", icon="construction", on_click=lambda: on_werkstatt()) \
                     .props("outline no-caps").mark("simple-werkstatt")
-                hint("In der Werkstatt baust du den Song Schritt für Schritt und Part für Part.")
 
     def refresh() -> None:
         names = sorted(set(singers()) | {s.singer})

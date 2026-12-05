@@ -129,13 +129,24 @@ def setup_wizard(s: SongSettings, pick: PickFn, on_change: Callable[[], None]) -
             caches_label = ui.label("Zwischenspeicher: …").classes("text-body2 col").mark("wizard-caches")
             ui.button("Aufräumen", icon="cleaning_services", on_click=lambda: clear_caches()) \
                 .props("flat dense no-caps").mark("wizard-clear")
+        # 1.16.0 (Nr. 26): diese beiden Ordner wuchsen und wurden nie geleert
+        with ui.row().classes("w-full items-center no-wrap gap-2"):
+            duel_label = ui.label("Hör-Duell: …").classes("text-body2 col").mark("wizard-duel")
+            ui.button("Löschen", icon="delete_sweep", on_click=lambda: clear_duel()) \
+                .props("flat dense no-caps").mark("wizard-clear-duel")
+        with ui.row().classes("w-full items-center no-wrap gap-2"):
+            takes_label = ui.label("Alte Gesangsaufnahmen: …").classes("text-body2 col").mark("wizard-takes")
+            ui.button("Löschen", icon="delete_sweep", on_click=lambda: clear_takes()) \
+                .props("flat dense no-caps").mark("wizard-clear-takes")
         where = speicher.where(s)
         if where:
             _hint(where)
         _hint("Projekte sind der aufgehobene Gesang zum Wieder-Öffnen aus dem Verlauf; Favoriten und benannte Songs "
               "behalten ihres. Zwischenspeicher sind Messungen der Vorbilder, alte Protokolle und Fehlerberichte, die "
-              "beim nächsten Mal neu entstehen. Eingerichtete Klänge und Modelle lassen sich oben mit „Entfernen“ "
-              "löschen und jederzeit neu einrichten.")
+              "beim nächsten Mal neu entstehen. Der Ordner des Hör-Duells enthält nur die Hörproben; was du gewählt "
+              "hast, bleibt. Alte Gesangsaufnahmen braucht kein Song mehr; die des letzten Songs bleiben. "
+              "Eingerichtete Klänge und Modelle lassen sich oben mit „Entfernen“ löschen und jederzeit neu "
+              "einrichten.")
         with ui.row().classes("w-full items-center gap-2 q-mt-sm"):
             ui.switch("Beim Start zeigen, bis „Fertig“ gedrückt ist").bind_value(s, "setup_wizard").props("dense") \
                 .mark("wizard-show")
@@ -215,6 +226,10 @@ def setup_wizard(s: SongSettings, pick: PickFn, on_change: Callable[[], None]) -
         songs_label.set_text(f"Songs: {speicher.describe(total)}, davon {count} aufgehobene Projekte: "
                              f"{speicher.describe(projects)}")
         caches_label.set_text(f"Zwischenspeicher: {speicher.describe(caches)}")
+        duel = await run.io_bound(lambda: sum(speicher.size(p) for p in [speicher.duel_folder(s.output_dir())] if p))
+        takes = await run.io_bound(lambda: sum(speicher.size(p) for p in speicher.old_takes(s.output_dir())))
+        duel_label.set_text(f"Hör-Duell (Hörproben): {speicher.describe(duel)}")
+        takes_label.set_text(f"Alte Gesangsaufnahmen: {speicher.describe(takes)}")
         show()
 
     async def remove(c) -> None:
@@ -238,6 +253,27 @@ def setup_wizard(s: SongSettings, pick: PickFn, on_change: Callable[[], None]) -
             freed = await run.io_bound(speicher.drop_projects, s.output_dir())
             ui.notify(f"Projekte gelöscht: {speicher.describe(freed)} frei", type="positive")
             await measure()
+
+    def something_runs() -> bool:
+        import sys
+        page = sys.modules.get("gui.page")
+        return bool(page is not None and getattr(page, "_running", 0))
+
+    async def clear_duel() -> None:
+        if something_runs():
+            ui.notify("Gerade entsteht etwas (vielleicht ein Hör-Duell); lösch danach.", type="warning")
+            return
+        freed = await run.io_bound(speicher.clear_folders, [speicher.duel_folder(s.output_dir())])
+        ui.notify(f"Hör-Duell aufgeräumt: {speicher.describe(freed)} frei", type="positive")
+        await measure()
+
+    async def clear_takes() -> None:
+        if something_runs():
+            ui.notify("Gerade entsteht etwas; lösch danach.", type="warning")
+            return
+        freed = await run.io_bound(speicher.clear_folders, speicher.old_takes(s.output_dir()))
+        ui.notify(f"Alte Gesangsaufnahmen gelöscht: {speicher.describe(freed)} frei", type="positive")
+        await measure()
 
     async def clear_caches() -> None:
         freed = await run.io_bound(speicher.clear_caches)
@@ -271,6 +307,8 @@ def system_check(s: SongSettings) -> ui.dialog:
         _hint("Jeder Baustein macht etwas Kleines echt: einen Takt Klavier, zwei Töne mit NEUTRINO, einen Probeton "
               "bewerten, zum Schluss einen kurzen ganzen Song. Grau heißt: nicht eingerichtet.")
         summary = ui.label("").classes("text-subtitle1").mark("check-summary")
+        # 1.16.0 (Nr. 23): Bausteine, die bei den letzten Songs ausfielen, mit Grund und Knopf
+        failures = ui.column().classes("w-full gap-1").mark("check-failures")
         rows = ui.column().classes("w-full gap-1")
         progress = ui.linear_progress(value=0, show_value=False).props("rounded color=secondary")
         with ui.row().classes("w-full items-center gap-2"):
@@ -284,6 +322,10 @@ def system_check(s: SongSettings) -> ui.dialog:
             ui.button("Schließen", on_click=dialog.close).props("flat no-caps")
 
     def show(found) -> None:
+        import ausfaelle
+
+        from gui import ausfall
+        ausfall.rows(failures, ausfaelle.known(), s)
         rows.clear()
         if not found:
             summary.set_text("Noch nicht geprüft.")

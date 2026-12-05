@@ -275,6 +275,11 @@ class SectionMelodyWriter:
             major = (self.sec.tonic + 4) % 12 in scale_pcs(self.sec.tonic, self.sec.mode)
             self.avoid = self.char.avoid.get("major" if major else "minor", ())
         self.detached = {}
+        # 1.16.0 Nr. 1: der Refrain-Rhythmus des Songs (refrain_rhythmus.py), nur im Refrain und im 4/4-Takt
+        groove = extras.get("chorus_rhythm") if isinstance(extras, dict) else None
+        self.groove = groove if self.kind == "Chorus" and not self.waltz and hasattr(groove, "pull") else None
+        if self.groove is not None:
+            self.costs = self.groove.costs(self.costs)
 
     # ── Silben verteilen ─────────────────────────────────────────────────────────
     def allocate(self, syllables: list) -> tuple:
@@ -333,7 +338,7 @@ class SectionMelodyWriter:
             if variant and first in options and len(set(options)) > 1:
                 options = [o for o in options if o != first]
             motif = self.rng.choice(options) if self.char is None and not self._second_rhythm() \
-                else self._styled_choice(options)
+                and self.groove is None else self._styled_choice(options)
         else:
             eighths = set(range(0, self.bar_steps, 2))
             extra = [s for s in (3, 11, 7, 15, 1, 9, 5, 13) if s < self.bar_steps][:count - len(eighths)]
@@ -356,6 +361,8 @@ class SectionMelodyWriter:
                 if self.char is not None else 0.0
             if self._second_rhythm():
                 value += gestalt.SECOND_PULL * style_dna.rhythm_fit(o, self.shape.rhythm, self.bar_steps)
+            if self.groove is not None:
+                value += self.groove.pull(o, self.bar_steps)
             return value
         return self.rng.choices(options, [math.exp(pull(o)) for o in options])[0]
 
@@ -370,7 +377,14 @@ class SectionMelodyWriter:
             options = self.ends.get(min(count, 6))
             if self.own_rhythms:
                 options = options + self.extra.end.get(min(count, 6), [])
-            self.motifs[key] = self.rng.choice(options) if count <= 6 else self._motif(count)
+            if count > 6:
+                self.motifs[key] = self._motif(count)
+            elif self.groove is not None:         # 1.16.0: der Schlusstakt nach dem Refrain-Rhythmus
+                import refrain_rhythmus
+                self.motifs[key] = refrain_rhythmus.weighted(self.rng, options,
+                                                             lambda o: self.groove.pull(o, self.bar_steps))
+            else:
+                self.motifs[key] = self.rng.choice(options)
         return self.motifs[key]
 
     def phrase_rhythm(self, n: int, phrase_bars: int, role: str, pickup: tuple = ()) -> list:
@@ -381,7 +395,8 @@ class SectionMelodyWriter:
             counts, end = [], n
         else:
             body = phrase_bars - 1
-            end = 1 if n <= body + 1 else max(1, min(6, round(n / phrase_bars * 0.6)))
+            share = self.groove.end_share if self.groove is not None else 0.6
+            end = 1 if n <= body + 1 else max(1, min(6, round(n / phrase_bars * share)))
             rest = n - end
             while rest > body * _per_bar(self.bar_steps) and end < 6:
                 end += 1
@@ -611,12 +626,13 @@ class SectionMelodyWriter:
     def _pickup(self, ph: int, role: str, n: int, notes: list, phrase_start: float) -> tuple:
         """Einsätze vor der Eins für die ersten Silben der Phrase, oder (). Nie in der ersten Phrase der Sektion und
         nie in Phrasen, die wörtlich wiederkehren (H, A, P), damit die Hook gleich bleibt."""
-        if not self._grooves() or ph == 0 or role in ("H", "A", "P") or not notes:
+        if not (self._grooves() or self.groove is not None) or ph == 0 or role in ("H", "A", "P") or not notes:
             return ()
-        if self.rng.random() >= PICKUP_SHARE.get(self.kind, 0.3):
+        share = self.groove.pickup if self.groove is not None else PICKUP_SHARE.get(self.kind, 0.3)
+        if self.rng.random() >= share:
             return ()
         room = (phrase_start - notes[-1].start - notes[-1].dur) * STEPS_PER_BEAT - 1   # eine Sechzehntel zum Atmen
-        sizes, weights = zip(*PICKUP_SIZES)
+        sizes, weights = zip(*(self.groove.pickup_sizes if self.groove is not None else PICKUP_SIZES))
         k = min(self.rng.choices(sizes, weights)[0], n - 2)
         while k > 0:
             options = [p for p in PICKUPS[k] if -p[0] <= room]
@@ -628,9 +644,9 @@ class SectionMelodyWriter:
     def _push(self, slots: list, phrase: list, role: str) -> None:
         """Töne auf der Eins kommen eine Sechzehntel früher, der Ton davor wird so viel kürzer (Synkope über den
         Taktstrich). Gleiche Stellen gleicher Phrasen werden gleich vorgezogen."""
-        if not self._grooves():
+        if not (self._grooves() or self.groove is not None):
             return
-        share = PUSH_SHARE.get(self.kind, 0.2)
+        share = self.groove.push if self.groove is not None else PUSH_SHARE.get(self.kind, 0.2)
         early = PUSH_STEPS / STEPS_PER_BEAT
         for i in range(1, len(slots)):
             slot, before = slots[i], slots[i - 1]

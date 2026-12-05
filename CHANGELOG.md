@@ -2,6 +2,73 @@
 
 Jede Version hat hier einen Abschnitt. Die App zeigt ihn einmal nach einem Update (Hilfe › Was ist neu).
 
+## 1.16.0
+
+Diesmal geht es um Dinge, die still kaputt waren, um Zeit und um den Refrain. Grundlage war das Protokoll von
+Strikers PC: Surge XT und Airwindows luden seit dem 16.10. bei keinem einzigen Song, der Hör-Check lief nie, und ein
+Viertel der Zeit jedes Songs ging für Off-Vocal und A-cappella drauf. Jede Neuerung hat einen Schalter.
+
+**Surge XT und Airwindows laden wirklich**
+
+- Der Grund (auf Strikers PC nachgestellt): pedalboard nimmt unter Windows nur die Datei im VST3-Ordner an
+  (`…\Contents\x86_64-win\Surge XT.vst3`), nicht den Ordner selbst. Bis 1.15 bekam es den Ordner und meldete
+  „Unable to scan plugin“; der Mix lief ohne Airwindows, die Synths spielten die eigenen Klänge statt Surge XT. Jetzt
+  bekommt es die Datei, für Mix, Surge-Klänge und den Editor.
+- **Hilfe › System prüfen** lädt beide wirklich (in einem eigenen Prozess, ein Absturz hält die App nicht an) und nennt
+  die Ursache, wenn es nicht geht: fehlende Programmdatei, unvollständiger Download, kein 64-Bit, fehlende DLLs mit
+  dem Paket, das sie bringt (z. B. Visual C++ Redistributable), Windows-Fehlercode, „aus dem Internet“ blockiert.
+- Wichtig: Das Hör-Duell vom 31.10. („Airwindows-Bandmaschine: gleich“) galt nicht, Airwindows lud damals nie.
+
+**Ausfälle siehst du jetzt**
+
+- Fällt ein Baustein aus (Airwindows, Surge XT, Hör-Check, Support-Stimme), steht unter dem Player eine gelbe Zeile
+  „… geht gerade nicht“ mit dem Grund, seit wann und bei wie vielen Songs, und ein Knopf, der hilft: **Neu
+  einrichten** oder **Ausschalten**. Geht er wieder, verschwindet die Zeile. Dieselben Zeilen stehen in System
+  prüfen. Schalter: Pfade & App › App › „Zeigen, wenn ein Baustein ausfällt“.
+- Die Warnung „Run_support_model.bat fehlt“ steht nur noch einmal im Protokoll statt bei jeder Phrase.
+
+**Hör-Check repariert**
+
+- PyAV 19 kennt `metadata_errors` nicht mehr, faster-whisper 1.2.1 übergibt es noch: jeder Hör-Check brach ab. Jetzt
+  bereitet die App den Gesang als WAV mit 16 kHz vor, und der Hör-Check liest ihn selbst, ohne PyAV. Liest PyAV doch,
+  lässt die App das Argument weg.
+
+**Schneller: Off-Vocal und A-cappella auf Knopfdruck**
+
+- Bisher entstanden sie bei jedem Song und kosteten so lange wie der Mix (bei Striker 47 bis 413 Sekunden, ein
+  Viertel der ganzen Zeit). Jetzt macht sie der Knopf **„Off-Vocal + A-cappella“** unter „Song verwenden“, genauso
+  gemischt wie früher, für den Song, der gerade in der App ist. Wie früher bei jedem Song: Mix › Zusätzliche Dateien
+  (oder `--mit-offvocal`).
+
+**Nur Geändertes neu singen**
+
+- Änderst du Text oder Melodie eines Parts, singt NEUTRINO nur die Phrasen neu, die anders sind. Der Rest kommt aus
+  der letzten Aufnahme derselben Stimme; geschnitten wird in der Mitte der Pausen, mit kurzer Blende. Ändert sich zu
+  viel (mehr als 60 %), das Tempo oder die Länge, singt NEUTRINO alles wie bisher. Gilt für Hauptstimme, jede Fassung,
+  zweite Stimme, Chor und Begleitstimmen. Schalter: Gesang › Gesang wie produziert › „Nur Geändertes neu singen“
+  (`--ohne-teilsingen`); aus gilt eine zusammengesetzte Aufnahme nicht mehr, und NEUTRINO singt den ganzen Song.
+
+**Jeder Refrain mit eigenem Rhythmus**
+
+- Jeder Song würfelt für seinen Refrain eine von fünf Rhythmus-Familien, jede leicht verschoben: synkopisch, mit
+  Auftakt, gehalten (lange Schlusstöne), gerade (auf den Schlag, größere Sprünge) oder fließend (Schritt für Schritt).
+  Sie bestimmt, wie oft Töne vor die Eins rutschen, wie viele Phrasen mit Auftakt beginnen, welche Takt-Rhythmen
+  gewählt werden, wie lang der Schlusston ist und wie gern die Melodie springt. Gemessen an 40 Songs: Synkopen 40 bis
+  71 %, Phrasen mit Auftakt 4 bis 27 %, Schlusstöne im Schnitt 1,5 bis 2 Schläge, je nach Familie. Balladen halten
+  öfter, Rock geht öfter gerade. Der Steckbrief unter dem Player nennt ihn. Schalter: Song › Melodie und Akkorde ›
+  „Eigener Refrain-Rhythmus je Song“ (`--ohne-refrain-rhythmus`). „Melodie: nur der Refrain“ würfelt ihn neu.
+
+**Kleinigkeiten**
+
+- Das Feld **Tempo (BPM)** (auch in der Werkstatt) nimmt eine halb getippte Zahl nicht mehr an: wer „80“ tippte,
+  schickte erst die „8“, und das Protokoll meldete einen Fehler.
+- Gibt es den eingestellten **NEUTRINO-Ordner** nicht mehr und findet die App NEUTRINO im Programmordner, merkt sie
+  sich diesen (bei Striker stand bei jedem Start 7-mal „P:\Vloid\NEUTRINO nicht gefunden“). Schalter: Pfade & App ›
+  App › „Gefundenen NEUTRINO-Ordner merken“.
+- **Hilfe › Einrichten** räumt jetzt auch den Ordner des Hör-Duells (nur die Hörproben, die Ergebnisse bleiben) und
+  alte Gesangsaufnahmen auf, die kein Song mehr braucht.
+- TESTLISTE und README nannten noch 1.8 (Setup-1.8.0.exe); jetzt 1.16.0, mit Teil R für diese Version.
+
 ## 1.15.0
 
 Die **Oberfläche ist neu**: Strikers Wunsch war, dass alles moderner aussieht, übersichtlicher wird und man versteht,

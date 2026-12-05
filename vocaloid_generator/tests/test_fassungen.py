@@ -73,7 +73,7 @@ def tagged(monkeypatch):
 
 def test_a_song_gets_off_vocal_and_a_cappella_as_loud_as_in_the_song(tmp_path, silent_intro, tagged):
     root, _ = silent_intro
-    s = song_settings(tmp_path, root)
+    s = song_settings(tmp_path, root, vocal_versions=True)        # 1.16.0: sonst nur auf Knopfdruck
     result = pipeline.generate_song(s, keep_history=False)
     assert result.versions == {kind: os.path.join(result.output_dir, mp3)
                                for kind, (_, mp3, _) in pipeline.VERSIONS.items()}
@@ -96,6 +96,27 @@ def test_switched_off_there_are_no_versions_and_no_tags(tmp_path, neutrino_attra
     s = song_settings(tmp_path, root, vocal_versions=False, id3_tags=False)
     result = pipeline.generate_song(s, keep_history=False)
     assert result.versions == {} and result.mp3 and tagged == []
+
+
+def test_the_button_makes_the_same_versions_later(tmp_path, silent_intro, tagged):
+    """1.16.0 (Nr. 22): ohne vocal_versions entstehen sie nicht mit dem Song, der Knopf macht sie danach genauso."""
+    root, _ = silent_intro
+    auto = pipeline.generate_song(song_settings(tmp_path / "a", root, vocal_versions=True), keep_history=False)
+    later = pipeline.generate_song(song_settings(tmp_path / "b", root), keep_history=False)
+    assert later.versions == {} and pipeline.can_make_versions(later)
+    assert not pipeline.can_make_versions(auto)                        # hat sie schon
+    made = pipeline.make_versions(later)
+    assert made == {kind: os.path.join(later.output_dir, mp3) for kind, (_, mp3, _) in pipeline.VERSIONS.items()}
+    for name in ("final_offvocal.wav", "final_acappella.wav"):
+        a, _ = sf.read(os.path.join(auto.output_dir, name))
+        b, _ = sf.read(os.path.join(later.output_dir, name))
+        assert np.allclose(a, b, atol=1e-4), name
+    assert not pipeline.can_make_versions(later)
+    os.remove(later.mix_stems[0])                                      # die Spuren sind weg: geht nicht mehr
+    later.versions = {}
+    assert not pipeline.can_make_versions(later)
+    with pytest.raises(RuntimeError, match="Wieder öffnen"):
+        pipeline.make_versions(later)
 
 
 def test_the_master_keeps_true_peaks_below_minus_one_db():

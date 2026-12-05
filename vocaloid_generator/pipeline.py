@@ -54,7 +54,9 @@ NEW_150 = ("key_words", "catchy_chorus", "chorus_lift", "jpop_idol_split", "prod
 NEW_170 = ("vocal_room", "section_registers", "dynamic_arc")
 # Neuerungen aus 1.12.0, die die Noten ändern: jede Melodie mit eigener Gestalt, mehr Klänge und Spielweisen je Song
 NEW_1120 = ("melody_shape", "sound_variety")
-COMPOSITION_EXTRAS = NEW_COMPOSITION + NEW_140 + NEW_150 + NEW_170 + ("musical_coherence",) + NEW_1120
+# Neuerung aus 1.16.0, die die Noten ändert: jeder Refrain mit eigenem Rhythmus
+NEW_1160 = ("chorus_rhythm",)
+COMPOSITION_EXTRAS = NEW_COMPOSITION + NEW_140 + NEW_150 + NEW_170 + ("musical_coherence",) + NEW_1120 + NEW_1160
 
 
 @dataclass
@@ -76,10 +78,15 @@ class SongResult:
     versions: dict = field(default_factory=dict)   # {"offvocal" / "acappella": MP3, ohne ffmpeg WAV} (v6 Nr. 4)
     hearing: list = field(default_factory=list)    # hoercheck.Line je Zeile, wenn der Hör-Check lief (1.5.0 St4)
     warnings: list = field(default_factory=list)
+    failures: list = field(default_factory=list)   # 1.16.0: ausfaelle.Failure der Bausteine, die beim Song ausfielen
     share_dir: Optional[str] = None            # 1.7.1: wohin Video und YouTube-Ordner kommen; leer = output_dir
 
     repair_sources: dict = field(default_factory=dict, repr=False, compare=False)
     repair_tracks: Optional[dict] = field(default=None, repr=False, compare=False)
+    # 1.16.0 (Nr. 22): womit der Song gemischt wurde, damit Off-Vocal und A-cappella später auf Knopfdruck entstehen
+    mix_stems: list = field(default_factory=list, repr=False, compare=False)
+    mix_args: Optional[dict] = field(default=None, repr=False, compare=False)
+    mix_level: Optional[object] = field(default=None, repr=False, compare=False)
 
     @property
     def audio(self) -> Optional[str]:
@@ -171,6 +178,8 @@ def song_character(tracks: dict) -> dict:
         out["melody_features"] = tracks["melody_features"]
     if tracks.get("melody_shape") is not None:
         out["melody_shape"] = tracks["melody_shape"].describe()          # 1.12.0: für den Steckbrief
+    if tracks.get("chorus_rhythm") is not None:
+        out["chorus_rhythm"] = tracks["chorus_rhythm"].describe()        # 1.16.0
     if character is not None:
         out["summary"] = character.summary()
     return out
@@ -314,6 +323,8 @@ def generate_song(settings: SongSettings, progress: Optional[ProgressFn] = None,
         log.warning(speicher.low_space(out))
 
     report(0.05, "Komponiere Song...")
+    import ausfaelle
+    ausfaelle.start()                       # 1.16.0: was beim letzten Song ausfiel, gilt nicht mehr für diesen
     settings = with_taste(settings, seed)
     settings, seed = with_voice(settings, seed)
     tracks, seed = compose(settings, seed)
@@ -370,6 +381,7 @@ def _produce(settings: SongSettings, tracks: dict, out: str, report: ProgressFn,
     mix_args = mixdown.mix_arguments(settings, tracks, out, has_vocals=result.vocals_wav is not None,
                                      lead_sings=lead_sings, stems=len(stems))
     level = mische_spuren(spur_pfade=stems, output_pfad=result.mix_wav, **mix_args)
+    result.mix_stems, result.mix_args, result.mix_level = list(stems), mix_args, level
     _polish(settings, tracks, result, stems, mix_args, report)
     _mix_versions(settings, result, stems, mix_args, level, report)
 
@@ -408,6 +420,8 @@ def _produce(settings: SongSettings, tracks: dict, out: str, report: ProgressFn,
             project.keep_map(out, entry.audio)          # 1.7.1: fürs Video aus dem Verlauf (from_history)
     from vocal_repair import source_signature
     result.repair_sources = source_signature(result)
+    import ausfaelle
+    result.failures = ausfaelle.current()
     return result
 
 
@@ -426,14 +440,17 @@ VERSIONS = {"offvocal": ("final_offvocal.wav", "final_song_offvocal.mp3", "Off V
 
 
 def _mix_versions(settings: SongSettings, result: SongResult, stems: list, mix_args: dict, level,
-                  report: ProgressFn) -> None:
+                  report: ProgressFn, wanted: Optional[bool] = None) -> None:
     """Die Band ohne Gesang (Off-Vocal, zum Mitsingen und für Cover) und der Gesang allein (A-cappella), jeweils so
-    laut, wie sie im Song klingen: mit denselben Einstellungen gemischt, nur stumm geschaltet (mixer: level_of)."""
+    laut, wie sie im Song klingen: mit denselben Einstellungen gemischt, nur stumm geschaltet (mixer: level_of).
+    wanted: True macht sie auch ohne den Schalter vocal_versions (der Knopf unter dem Player, 1.16.0)."""
     out = result.output_dir
     for wav, mp3, _ in VERSIONS.values():
         for name in (wav, mp3):
             remove_file(os.path.join(out, name))        # eine Fassung vom letzten Song darf nicht als neue gelten
-    if not settings.vocal_versions or settings.draft or not result.vocals_wav or level is None:
+    result.versions = {}
+    wanted = settings.vocal_versions if wanted is None else wanted
+    if not wanted or settings.draft or not result.vocals_wav or level is None:
         return
     from mixer import mische_spuren
     report(0.9, "Mische Off-Vocal und A-cappella...")
@@ -452,6 +469,53 @@ def _mix_versions(settings: SongSettings, result: SongResult, stems: list, mix_a
             log.warning("%s nicht gemischt: %s", VERSIONS[kind][2], e)
         if os.path.exists(path):
             result.versions[kind] = path
+
+
+def can_make_versions(result: Optional[SongResult]) -> bool:
+    """Lassen sich Off-Vocal und A-cappella für diesen Song noch machen? Dafür müssen die Spuren, mit denen er
+    gemischt wurde, noch so im Ausgabeordner liegen (der Song, der gerade in der App ist)."""
+    if result is None or not result.vocals_wav or result.mix_level is None or not result.mix_stems:
+        return False
+    if result.settings is None or result.settings.draft:
+        return False
+    if all(os.path.exists(p) for p in result.versions.values()) and result.versions:
+        return False
+    if result.repair_sources:
+        from vocal_repair import source_signature
+        if source_signature(result) != result.repair_sources:
+            return False                # ein neuerer Song hat die Spuren überschrieben
+    return all(os.path.exists(p) for p in result.mix_stems)
+
+
+def make_versions(result: SongResult, progress: Optional[ProgressFn] = None) -> dict:
+    """
+    1.16.0 (Nr. 22): Off-Vocal und A-cappella auf Knopfdruck. Bis 1.15 entstanden sie bei jedem Song und kosteten
+    so lange wie der Mix selbst (bei Striker 47 bis 413 Sekunden, ein Viertel der ganzen Zeit), obwohl man sie selten
+    braucht. Gemischt wird genau wie damals: dieselben Spuren, dieselben Einstellungen, derselbe Pegel des Songs.
+    Rückgabe: {"offvocal" / "acappella": MP3, ohne ffmpeg WAV}. Wirft RuntimeError, wenn es nicht mehr geht.
+    """
+    report = _checked(progress)
+    if not can_make_versions(result):
+        raise RuntimeError("Off-Vocal und A-cappella gehen nur für einen Song mit Gesang, dessen Spuren noch im "
+                           "Ausgabeordner liegen. Öffne ihn im Verlauf noch einmal (Wieder öffnen) und drück dann den "
+                           "Knopf.")
+    report(0.05, "Mische Off-Vocal und A-cappella...")
+    _mix_versions(result.settings, result, result.mix_stems, result.mix_args or {}, result.mix_level,
+                  lambda fraction, message: report(0.1, message), wanted=True)
+    if not result.versions:
+        raise RuntimeError("Off-Vocal und A-cappella ließen sich nicht mischen (Protokoll ansehen).")
+    from exporter import exportiere_song
+    report(0.8, "Exportiere Off-Vocal und A-cappella...")
+    for kind, wav in list(result.versions.items()):
+        mp3 = os.path.join(result.output_dir, VERSIONS[kind][1])
+        result.versions[kind] = exportiere_song(wav_pfad=wav, mp3_pfad=mp3) or wav
+    if result.settings.id3_tags:
+        _write_tags(result)
+    if result.repair_sources:
+        from vocal_repair import source_signature
+        result.repair_sources = source_signature(result)
+    report(1.0, "Fertig")
+    return dict(result.versions)
 
 
 def _write_tags(result: SongResult) -> None:

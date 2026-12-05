@@ -366,3 +366,20 @@ def new_150(monkeypatch):
     import style_dna
     monkeypatch.setattr(pipeline, "COMPOSITION_EXTRAS", pipeline.NEW_COMPOSITION + pipeline.NEW_140 + pipeline.NEW_150)
     monkeypatch.setattr(style_dna, "SOUNDS", style_dna.STYLE_SOUNDS)
+
+
+@pytest.fixture(autouse=True)
+def without_partial_resing(monkeypatch):
+    """Nur Geändertes neu singen (1.16.0 Nr. 4) ist in den Tests aus: NEUTRINO (die Attrappe) singt jede Aufnahme
+    ganz, wie bisher; test_teilsingen.py holt es sich zurück."""
+    import teilsingen
+    monkeypatch.setattr(teilsingen, "ACTIVE", False)
+
+
+@pytest.fixture(autouse=True)
+def no_failures_from_earlier_tests():
+    """Ausfälle (1.16.0 Nr. 23) eines Tests stehen nicht unter dem Player des nächsten."""
+    import ausfaelle
+    ausfaelle.start()
+    yield
+    ausfaelle.start()

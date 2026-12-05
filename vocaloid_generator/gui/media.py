@@ -148,6 +148,8 @@ def profile(result) -> str:
         bits.append(character["summary"])
     if character.get("melody_shape"):
         bits.append("Melodie: " + character["melody_shape"])
+    if character.get("chorus_rhythm"):
+        bits.append("Refrain-Rhythmus: " + character["chorus_rhythm"])
     return "Steckbrief: " + " · ".join(bits) if bits else ""
 
 

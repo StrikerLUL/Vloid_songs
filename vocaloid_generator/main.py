@@ -106,7 +106,14 @@ OFF_170 = (
     ("dynamic_arc", "--ohne-lautstaerke-bogen", "kein leiser Anfang, kein größter letzter Refrain, kein Ausklingen "
                                                 "im Mix"),
 )
-OFF_ALL = OFF_130 + OFF_140 + OFF_150 + OFF_160 + OFF_170
+# Neuerungen aus 1.16.0
+OFF_1160 = (
+    ("partial_resing", "--ohne-teilsingen", "NEUTRINO singt nach einer Änderung den ganzen Gesang neu, nicht nur die "
+                                           "geänderten Phrasen"),
+    ("chorus_rhythm", "--ohne-refrain-rhythmus", "der Refrain läuft im Rhythmus wie bis 1.15, ohne eigenen Rhythmus "
+                                                 "je Song"),
+)
+OFF_ALL = OFF_130 + OFF_140 + OFF_150 + OFF_160 + OFF_170 + OFF_1160
 
 
 def _off(name: str):
@@ -278,6 +285,8 @@ def parse_args(argv=None):
     p.add_argument("--ohne-true-peak", action="store_true",
                    help="nur die Samples begrenzen, nicht die Spitzen dazwischen (-1 dBTP)")
     p.add_argument("--ohne-offvocal", action="store_true", help="keine MP3s ohne Gesang (Off-Vocal) und nur mit Gesang")
+    p.add_argument("--mit-offvocal", action="store_true",
+                   help="auch MP3s ohne Gesang (Off-Vocal) und nur mit Gesang (seit 1.16.0 sonst nur auf Knopfdruck)")
     p.add_argument("--ohne-tags", action="store_true", help="MP3 ohne Titel, Liedtext und Titelbild in den Tags")
     p.add_argument("--ohne-veredler", action="store_true",
                    help="keine zweite Fassung mit von ACE-Step veredelter Band (setup_ace_step.py)")
@@ -475,7 +484,7 @@ def main(argv=None) -> int:
                  "lofi_texture": False if args.ohne_lofi_klang else None,
                  "mix_movement": False if args.ohne_bewegung else None,
                  "true_peak": False if args.ohne_true_peak else None,
-                 "vocal_versions": False if args.ohne_offvocal else None,
+                 "vocal_versions": False if args.ohne_offvocal else True if args.mit_offvocal else None,
                  "id3_tags": False if args.ohne_tags else None,
                  "ref_stems": False if args.ohne_vorbild_gruppen else None,
                  "ref_vocal_curve": False if args.ohne_vorbild_gesangsklang else None,

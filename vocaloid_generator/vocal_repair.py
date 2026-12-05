@@ -278,6 +278,7 @@ def repair_phrase(settings, result, index, progress=None, keep_history=True):
         args = pipeline.mixdown.mix_arguments(settings, result.repair_tracks, str(stage), has_vocals=True,
                                               lead_sings=False, stems=len(stems))
         level = mische_spuren(spur_pfade=stems, output_pfad=updated.mix_wav, **args)
+        updated.mix_stems, updated.mix_args, updated.mix_level = list(stems), args, level
         # Reuse the already polished band; never run ACE-Step again.
         if result.polished_wav and (stage / "band_veredelt.wav").exists():
             updated.polished_wav = str(stage / "final_mix_veredelt.wav")
@@ -319,6 +320,7 @@ def repair_phrase(settings, result, index, progress=None, keep_history=True):
             setattr(updated, name, move(getattr(updated, name)))
         for name in ("wav_files", "midi_files", "versions"):
             setattr(updated, name, {key: move(path) for key, path in getattr(updated, name).items()})
+        updated.mix_stems = [move(path) for path in updated.mix_stems]
         updated.output_dir = str(final)
         updated.repair_sources = {move(path): digest for path, digest in staged_signature.items()}
         if keep_history:

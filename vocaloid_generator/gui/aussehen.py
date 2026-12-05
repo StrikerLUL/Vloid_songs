@@ -420,3 +420,24 @@ def slider_row(target, attr: str, text: str, lo: float, hi: float, step: float, 
             tip(slider, about, duplicate=True)
             ui.label(about).classes("vg-help vg-row-help")
     return slider
+
+
+def whole_number(target, attr: str, label: str, lo: int, hi: int):
+    """1.16.0 (Nr. 9): ein Zahlenfeld, das die Einstellung erst ändert, wenn die Zahl passt. Bis 1.15 schickte das
+    Feld „Tempo (BPM)“ beim Tippen von „80“ zuerst die „8“, und die Einstellung lehnte sie ab (Fehler im Protokoll).
+    Jetzt bleibt eine halb getippte Zahl nur im Feld. Verlässt man es, gilt die nächste erlaubte Zahl (ui.number
+    begrenzt auf lo bis hi); ein leeres Feld zeigt wieder den gültigen Wert."""
+    def accepted(value):
+        try:
+            number = int(round(float(value)))
+        except (TypeError, ValueError):
+            return getattr(target, attr)
+        return number if lo <= number <= hi else getattr(target, attr)
+
+    field = ui.number(label, min=lo, max=hi, step=1, precision=0).bind_value(target, attr, forward=accepted)
+
+    def settle() -> None:
+        if accepted(field.value) != field.value:
+            field.set_value(getattr(target, attr))
+    field.on("blur", settle)
+    return field

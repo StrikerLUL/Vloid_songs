@@ -30,7 +30,7 @@ import rating
 import resume
 import updates
 import youtube
-from gui import aussehen, dialogs, einfach, hoerduell, labels, media, panels
+from gui import ausfall, aussehen, dialogs, einfach, hoerduell, labels, media, panels
 from gui import werkstatt as werkstatt_gui
 from gui.components import Karaoke, PianoRoll, WavePlayer, add_style
 from settings import ChannelSettings, SongSettings, edit_key
@@ -278,6 +278,9 @@ def build() -> None:
                 profile_label.set_visibility(False)
                 hearing_label = ui.label().classes("text-caption text-grey-5").mark("hearing-check")
                 render_label = ui.label().classes("text-caption text-warning").mark("render-warning")
+                # 1.16.0 (Nr. 23): je ausgefallenem Baustein eine Zeile mit Grund und Knopf
+                failure_box = ui.column().classes("w-full gap-1").mark("failures")
+                failure_box.set_visibility(False)
                 lyrics_view = Karaoke().classes("w-full").mark("karaoke") \
                     .bind_visibility_from(settings, "show_karaoke")
                 stem_row = ui.row().classes("gap-1 q-mt-sm")
@@ -327,6 +330,13 @@ def build() -> None:
                         .props("outline no-caps").mark("mp3-download") \
                         .tooltip("Lädt den Song auf dieses Gerät (Downloads)")
                     mp3_button.set_visibility(remote)
+                    versions_button = ui.button("Off-Vocal + A-cappella", icon="mic_off",
+                                                on_click=lambda: make_versions()).props("outline no-caps") \
+                        .mark("make-versions") \
+                        .tooltip("Macht den Song ohne Gesang (zum Mitsingen, für Cover) und den Gesang allein, so laut "
+                                 "wie im Song. Seit 1.16.0 nur auf Knopfdruck: bei jedem Song kostete das ein Viertel "
+                                 "der Zeit (immer: Mix › Zusätzliche Dateien).")
+                    versions_button.set_visibility(False)
                     folder_button = ui.button("Ausgabeordner öffnen", icon="folder",
                                               on_click=lambda: media.open_folder(settings.output_dir())) \
                         .props("flat no-caps").tooltip("Öffnet den Ordner, in dem der Song mit allen Spuren liegt")
@@ -1298,15 +1308,8 @@ def build() -> None:
         warnings = getattr(result, "warnings", ()) or render_status.warnings(result.wav_files)
         render_label.set_text(" · ".join(warnings))
         render_label.set_visibility(bool(warnings))
-        found = media.stems(result)
-        stem_row.clear()
-        with stem_row:
-            if found:
-                ui.label("Anhören:").classes("text-caption self-center q-mr-xs")
-            for name, path in found.items():
-                ui.button(name, on_click=lambda _, n=name, p=path: play(n, p)) \
-                    .props("dense no-caps " + ("unelevated" if name == "Mix" else "outline")) \
-                    .mark(f"stem-{name}")
+        show_failures(result)
+        found = show_stems(result)
         if found:
             await play(*next(iter(found.items())))
         data = await run.io_bound(media.piano_roll, result)
@@ -1320,6 +1323,52 @@ def build() -> None:
             for i, track in enumerate(data["tracks"]):
                 ui.chip(track["name"], color=track["color"], text_color="black",
                         on_click=lambda e, i=i: toggle_track(e.sender, i)).props("dense clickable")
+
+    def show_stems(result) -> dict:
+        found = media.stems(result)
+        stem_row.clear()
+        with stem_row:
+            if found:
+                ui.label("Anhören:").classes("text-caption self-center q-mr-xs")
+            for name, path in found.items():
+                ui.button(name, on_click=lambda _, n=name, p=path: play(n, p)) \
+                    .props("dense no-caps " + ("unelevated" if name == "Mix" else "outline")) \
+                    .mark(f"stem-{name}")
+        versions_button.set_visibility(pipeline.can_make_versions(result))
+        return found
+
+    def show_failures(result) -> None:
+        """1.16.0 (Nr. 23): welche Bausteine beim Song ausgefallen sind, mit Grund und Knopf."""
+        failures = list(getattr(result, "failures", ()) or ()) if settings.show_failures else []
+        ausfall.rows(failure_box, failures, settings)
+
+    async def make_versions() -> None:
+        """1.16.0 (Nr. 22): Off-Vocal und A-cappella für den Song, der gerade in der App ist."""
+        result = state["result"]
+        if job.running:
+            ui.notify("Gerade entsteht noch etwas, Off-Vocal und A-cappella gehen danach.", type="warning")
+            return
+        if result is None or job.blocked():
+            return
+        job.start()
+        set_busy(True)
+        done = "Fertig"
+        try:
+            await run.io_bound(pipeline.make_versions, result, job.report)
+        except RuntimeError as e:
+            ui.notify(str(e), type="warning", multi_line=True)
+            done = JOB_FAILED
+        except cancel.Cancelled:
+            ui.notify("Abgebrochen.", type="warning")
+            done = CANCELLED
+        finally:
+            job.report(1.0 if done == "Fertig" else job.fraction, done)
+            job.running = False
+            set_busy(False)
+        if done == "Fertig":
+            show_stems(result)
+            ui.notify("Off-Vocal und A-cappella sind fertig: im Player unter „Anhören“ und im Ausgabeordner.",
+                      type="positive")
 
     async def play(name: str, path: str) -> None:
         if not os.path.exists(path):
@@ -1404,7 +1453,7 @@ def build() -> None:
             cancel.reset()
         for button in (generate_button, draft_button, full_button, album_button, zip_button, notes_button, video_button,
                        preview_button, youtube_button, hooks_button, cast_button, duel_button, remix_button,
-                       *reroll_buttons.values()):
+                       versions_button, *reroll_buttons.values()):
             button.set_enabled(not busy)
         resing_button.set_enabled(not busy and _edited(settings) > 0)
         listen_button.set_enabled(not busy and _edited(settings) > 0)

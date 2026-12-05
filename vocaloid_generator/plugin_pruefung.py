@@ -13,7 +13,7 @@
 # - Was sagt Windows selbst, wenn es die DLL im Bündel lädt (LoadLibraryExW und sein Fehlercode)?
 # - Welche DLLs, die das Plugin braucht, fehlen auf diesem PC (z. B. die Visual-C++-Laufzeit)?
 # - Hat Windows die Datei als „aus dem Internet“ markiert (Zone.Identifier) oder blockiert die App-Steuerung sie?
-# test_load() lädt ein Plugin in einem eigenen Prozess: stürzt es beim Laden ab, bleibt die App stehen.
+# probe_load() lädt ein Plugin in einem eigenen Prozess: stürzt es beim Laden ab, bleibt die App stehen.
 import logging
 import os
 import struct
@@ -272,7 +272,7 @@ def explain(bundle: str, error: BaseException = None) -> str:
     return said or "Das Plugin lädt nicht"
 
 
-def test_load(bundle: str, timeout: int = TIMEOUT) -> tuple:
+def probe_load(bundle: str, timeout: int = TIMEOUT) -> tuple:
     """(geladen?, Meldung): lädt das Plugin wie die App, aber in einem eigenen Prozess."""
     code = ("import sys\nfrom pedalboard import load_plugin\nplugin = load_plugin(sys.argv[1])\n"
             f"print({LOADED!r}, type(plugin).__name__, flush=True)\n")
@@ -296,7 +296,7 @@ def check(bundle: str, name: str) -> tuple:
     """Für „System prüfen“: (True/False/None, Meldung). None: nicht eingerichtet."""
     if not bundle:
         return None, f"{name} nicht eingerichtet"
-    loaded, said = test_load(bundle)
+    loaded, said = probe_load(bundle)
     if loaded:
         return True, f"{name} lädt ({bundle})"
     return False, explain(bundle, said)

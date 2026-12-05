@@ -5,16 +5,18 @@ Melodie und Harmonie, die abgestimmte Band, natürliche Stimme und den Ablauf mi
 
 Erzeugt komplette Vocaloid-Songs auf Knopfdruck: Akkorde, Bass, Schlagzeug, Melodie und Begleitung, Gesang mit NEUTRINO oder VOICEVOX (oder einer lokalen Vorschau-Stimme), Mix mit Kompressor und Limiter und am Ende eine fertige MP3.
 
-Läuft unter Windows. Version 1.15.0 gibt der App eine neue, übersichtliche Oberfläche: unter jedem Schalter und
-Regler steht in einem Satz, was er macht (die Glühbirne oben blendet das aus), die Bereiche stehen in einer Leiste
-links, die vielen Schalter in Gruppen zum Aufklappen, und Hilfe › Überblick erklärt, was wo ist. Seit 1.14.0 fragt
-die Song-Werkstatt Schritt für Schritt und Part für Part, seit 1.13.0 baust du dort den Song selbst. Alle Änderungen stehen im [Changelog](CHANGELOG.md).
+Läuft unter Windows. Version 1.16.0 lädt Surge XT und Airwindows unter Windows endlich wirklich, repariert den
+Hör-Check und zeigt unter dem Player, wenn ein Baustein ausfällt (mit Grund und Knopf, der hilft). NEUTRINO singt
+nach einer Änderung nur die geänderten Phrasen neu, jeder Refrain bekommt seinen eigenen Rhythmus, und Off-Vocal und
+A-cappella entstehen nur noch auf Knopfdruck (das spart etwa ein Viertel der Zeit). Seit 1.15.0 steht unter jedem
+Schalter, was er macht, seit 1.14.0 fragt die Song-Werkstatt Schritt für Schritt. Alle Änderungen stehen im
+[Changelog](CHANGELOG.md).
 
 | Zum Lesen | Was drinsteht |
 | --- | --- |
 | [ANLEITUNG.md](ANLEITUNG.md) | Erste Schritte, was die App kann, jeder Schalter, alle Details und die Kommandozeile (in der App: Hilfe › Erste Schritte) |
 | [FEHLERBEHEBUNG.md](FEHLERBEHEBUNG.md) | wenn etwas nicht klappt (Hilfe › Fehlerbehebung) |
-| [TESTLISTE.md](TESTLISTE.md) | der Praxistest einschließlich der neuen Funktionen aus 1.8 |
+| [TESTLISTE.md](TESTLISTE.md) | der Praxistest, die neuen Funktionen bis 1.16 zuerst |
 | [CHANGELOG.md](CHANGELOG.md) | was in jeder Version neu ist |
 | [CREDITS.md](CREDITS.md) | wessen Arbeit drinsteckt, mit Lizenzen |
 

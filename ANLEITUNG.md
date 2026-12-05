@@ -3,6 +3,16 @@
 In fünf Schritten zum ersten Song. Alles Weitere steht darunter; wenn etwas nicht klappt, hilft
 **Hilfe › Fehlerbehebung**.
 
+## Neu in 1.16: Ausfälle sichtbar, nur Geändertes neu singen, eigener Refrain-Rhythmus
+
+Fällt ein Baustein aus (Airwindows, Surge XT, Hör-Check, Support-Stimme), steht unter dem Player eine gelbe Zeile
+„… geht gerade nicht“ mit dem Grund und einem Knopf: **Neu einrichten** oder **Ausschalten**. Dieselben Zeilen zeigt
+**Hilfe › System prüfen**, das Surge XT und Airwindows jetzt wirklich lädt. **Off-Vocal und A-cappella** macht der
+Knopf „Off-Vocal + A-cappella“ unter „Song verwenden“, wenn du sie brauchst (immer: Mix › Zusätzliche Dateien).
+Änderst du Text oder Melodie, singt NEUTRINO **nur die geänderten Phrasen** neu. Und jeder Song bekommt einen eigenen
+**Refrain-Rhythmus** (synkopisch, mit Auftakt, gehalten, gerade oder fließend); der Steckbrief unter dem Player nennt
+ihn.
+
 ## Neu in 1.15: neue Oberfläche mit Erklärungen
 
 Unter jedem Schalter und Regler steht jetzt in einem Satz, was er macht. Kennst du alles schon, blendet die
@@ -538,7 +548,8 @@ und Klang eines anderen Stils. Den ursprünglichen Stil wählen bringt den Song 
 Verlauf legt ihn zurück: Band und Mix entstehen neu, NEUTRINO singt nicht noch einmal, und du kannst weiter Töne
 ändern oder neu würfeln.
 
-**Mehr in jeder MP3.** Neben dem Song liegen `final_song_offvocal.mp3` (ohne Gesang, zum Selbersingen) und
+**Mehr in jeder MP3.** Auf Knopfdruck („Off-Vocal + A-cappella“ unter „Song verwenden“, seit 1.16; bei jedem Song mit
+Mix › Zusätzliche Dateien) liegen neben dem Song `final_song_offvocal.mp3` (ohne Gesang, zum Selbersingen) und
 `final_song_acappella.mp3` (nur Gesang), beide so laut wie im Song. Jede MP3 trägt Titel, Stimme, Stil, Tempo,
 Tonart, Liedtext und ein Titelbild, das Handy und Musik-Apps anzeigen.
 
@@ -600,6 +611,10 @@ löscht ihn (neu einrichten geht jederzeit). Darunter: wie groß Songs und aufge
 | Klangvielfalt je Song, Erkennungsklang auch für die Glocken (1.12) | Tab Band |
 | Stimme je Song abwechseln, Stimmfarbe je Song (1.12) | Tab Gesang |
 | Erklärungen unter den Schaltern (1.15) | Glühbirne oben rechts; Pfade & App › App |
+| Eigener Refrain-Rhythmus je Song (1.16) | Tab Song › Melodie und Akkorde |
+| Nur Geändertes neu singen (1.16) | Tab Gesang › Gesang wie produziert |
+| Zeigen, wenn ein Baustein ausfällt, gefundenen NEUTRINO-Ordner merken (1.16) | Pfade & App › App |
+| Off-Vocal und A-cappella bei jedem Song (seit 1.16 ab Werk aus, sonst per Knopf) | Tab Mix › Zusätzliche Dateien |
 
 ## Wo was liegt
 
@@ -1017,6 +1032,8 @@ uv run vocaloid_generator\main.py --style Rock --bpm 140 --key E --scale minor -
 | `--ohne-idol-rufe`, `--ohne-chops`, `--ohne-ritardando` | keine Rufe im Refrain, keine Vocal Chops im Drop, Ballade bis zum Schluss im Tempo |
 | `--oeffnen NR`, `--ohne-projekt` | einen Song aus dem Verlauf wieder öffnen (sein Gesang bleibt), oder den Gesang neuer Songs nicht aufheben |
 | `--ohne-true-peak`, `--ohne-offvocal`, `--ohne-tags` | Limiter nur auf die Samples, keine MP3s ohne Gesang und nur mit Gesang, MP3 ohne Tags |
+| `--mit-offvocal` | auch MP3s ohne Gesang und nur mit Gesang (seit 1.16 sonst nur auf Knopfdruck in der App) |
+| `--ohne-teilsingen`, `--ohne-refrain-rhythmus` | 1.16 einzeln abschalten: NEUTRINO singt nach einer Änderung alles neu; der Refrain läuft im Rhythmus wie bis 1.15 |
 | `--ohne-band-samples` | Flügel, Bass und Gitarre aus dem SoundFont statt aus den Aufnahmen |
 | `--video-hintergrund BILD`, `--ohne-stilfarben` | eigenes Hintergrundbild fürs Lyric-Video, oder dunkel mit pinkem Text wie bis 1.1 |
 | `--ohne-tonhoehe-glaetten`, `--ohne-haerte-zaehmen`, `--ohne-verzierungen`, `--ohne-gesang-im-groove`, `--ohne-diffsinger-ausdruck`, `--ohne-partikel` | Gesang 1.3 einzeln abschalten: schiefe Töne bleiben, keine Zähmung schriller Stellen, keine Verzierungen, Gesang genau auf dem Schlag, DiffSinger wie das Varianz-Modell, は/へ/を wie geschrieben |
@@ -1038,4 +1055,4 @@ uv run vocaloid_generator\main.py --style Rock --bpm 140 --key E --scale minor -
 | `--ohne-wohlfuehlbereich`, `--ohne-sanfte-nachbearbeitung`, `--ohne-weiche-gesangskette` | Stimme 1.4 einzeln abschalten: kein Tempo-Hinweis und StyleShift pro Sektion zerlegt immer, jede Phrase ganz neu gerechnet, die Gesangskette mit 6:1 wie bis 1.3 |
 | `-v` | alle Details ausgeben |
 
-Die fertigen Dateien landen in `Songs` im Datenordner (oder im Ordner aus den Einstellungen): `final_song.mp3`, `final_mix.wav`, `final_song_offvocal.mp3` (ohne Gesang), `final_song_acappella.mp3` (nur Gesang), die einzelnen Spuren als WAV und MIDI, `vocals.xml` für NEUTRINO, die `.ust`-Dateien für OpenUtau `liedtext.json` mit der Zeit jeder Silbe (für das Mitlesen und das Lyric-Video), `songkarte.json` mit Sektionen, Schlägen und Akkorden fürs Musikvideo und nach dem Hör-Check `hoer_check.txt`.
+Die fertigen Dateien landen in `Songs` im Datenordner (oder im Ordner aus den Einstellungen): `final_song.mp3`, `final_mix.wav`, `final_song_offvocal.mp3` (ohne Gesang) und `final_song_acappella.mp3` (nur Gesang, beide auf Knopfdruck oder mit `--mit-offvocal`), die einzelnen Spuren als WAV und MIDI, `vocals.xml` für NEUTRINO, die `.ust`-Dateien für OpenUtau `liedtext.json` mit der Zeit jeder Silbe (für das Mitlesen und das Lyric-Video), `songkarte.json` mit Sektionen, Schlägen und Akkorden fürs Musikvideo und nach dem Hör-Check `hoer_check.txt`.

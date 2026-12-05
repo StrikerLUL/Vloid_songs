@@ -54,7 +54,9 @@ NEW_150 = ("key_words", "catchy_chorus", "chorus_lift", "jpop_idol_split", "prod
 NEW_170 = ("vocal_room", "section_registers", "dynamic_arc")
 # Neuerungen aus 1.12.0, die die Noten ändern: jede Melodie mit eigener Gestalt, mehr Klänge und Spielweisen je Song
 NEW_1120 = ("melody_shape", "sound_variety")
-COMPOSITION_EXTRAS = NEW_COMPOSITION + NEW_140 + NEW_150 + NEW_170 + ("musical_coherence",) + NEW_1120
+# Neuerung aus 1.16.0, die die Noten ändert: jeder Refrain mit eigenem Rhythmus
+NEW_1160 = ("chorus_rhythm",)
+COMPOSITION_EXTRAS = NEW_COMPOSITION + NEW_140 + NEW_150 + NEW_170 + ("musical_coherence",) + NEW_1120 + NEW_1160
 
 
 @dataclass
@@ -176,6 +178,8 @@ def song_character(tracks: dict) -> dict:
         out["melody_features"] = tracks["melody_features"]
     if tracks.get("melody_shape") is not None:
         out["melody_shape"] = tracks["melody_shape"].describe()          # 1.12.0: für den Steckbrief
+    if tracks.get("chorus_rhythm") is not None:
+        out["chorus_rhythm"] = tracks["chorus_rhythm"].describe()        # 1.16.0
     if character is not None:
         out["summary"] = character.summary()
     return out

@@ -1,6 +1,6 @@
-# Testliste für Vloid Songs 1.15.0
+# Testliste für Vloid Songs 1.16.0
 
-## Neu in 1.8: gezielte Reparatur und Vergleich
+## Noch offen aus 1.8: gezielte Reparatur und Vergleich
 
 - [ ] Einen kurzen Song mit NEUTRINO erzeugen. Unter dem Player eine Phrase anhand von Text und Zeit auswählen,
       StyleShift ändern und „Phrase neu singen“ wählen. Die neue Fassung hören; der ursprüngliche Song bleibt im Verlauf.
@@ -13,8 +13,9 @@
       eigene Songs und Einstellungen müssen erhalten bleiben.
 
 Etwa zwei Stunden auf deinem PC, davon viel Warten. 1.1 bis 1.7 sind noch nicht ganz getestet, deshalb stehen
-ihre Punkte (A bis N) weiter hier; neu sind Teil O (die Song-Werkstatt, 1.13), Teil P (die Werkstatt fragt, 1.14)
-und Teil Q (die neue Oberfläche, 1.15), und die sind die wichtigsten. Wenig Zeit: A, B, C, Q, P und O.
+ihre Punkte (A bis N) weiter hier; neu sind Teil O (die Song-Werkstatt, 1.13), Teil P (die Werkstatt fragt, 1.14),
+Teil Q (die neue Oberfläche, 1.15) und Teil R (Plugins, Hör-Check, Ausfälle, Teilsingen, Refrain-Rhythmus, 1.16),
+und die sind die wichtigsten. Wenig Zeit: A, R, Q, P und O.
 Hak ab, was klappt, und schreib zu allem anderen eine Zeile, was passiert ist. Am Ende **Hilfe › Fehlerbericht speichern** und das ZIP zusammen mit der
 Liste zurückschicken.
 
@@ -23,7 +24,7 @@ genannten Schalter aus erzeugen und im Tab Verlauf mit A und B hin- und herschal
 
 ## A. Installieren (5 Minuten)
 
-- [ ] `VloidSongs-Setup-1.8.0.exe` von der Release-Seite starten, durchklicken. Am Ende startet die App von selbst.
+- [ ] `VloidSongs-Setup-1.16.0.exe` von der Release-Seite starten, durchklicken. Am Ende startet die App von selbst.
 - [ ] Im Startmenü gibt es „Vloid Songs“, und es startet die App.
 - [ ] `Dokumente\Vloid Songs` gibt es, mit `Songs` und `Einstellungen.json`.
 - [ ] Hattest du vorher den entpackten Ordner: In Einrichten unter „Deine Daten“ den alten Ordner wählen,
@@ -268,6 +269,39 @@ Schriften unter Windows. Bitte die drei zuerst. Für den Vergleich mit 1.6 gibt 
 - [ ] **Atmer:** Hilfe › System prüfen, Zeile „Atmer“: Was steht da? Stören die Atmer zwischen den Zeilen noch?
 - [ ] **Lautstärke-Bogen:** Fängt die Ballade leiser an, ist der letzte Refrain am größten? Klingt sie am Ende aus,
       statt hart aufzuhören?
+
+## R. Neu in 1.16: Plugins, Hör-Check, Ausfälle, Teilsingen, Refrain-Rhythmus (25 Minuten)
+
+Den Plugin-Fehler habe ich auf deinem PC nachgestellt (Surge XT und Airwindows luden seit dem 16.10. bei keinem
+einzigen Song) und den Grund gefunden: pedalboard nimmt unter Windows nur die Datei im VST3-Ordner an. Gehört habe ich
+die beiden in einem Song unter Windows noch nicht. Auch nicht ausprobiert: der Hör-Check mit dem echten
+faster-whisper, NEUTRINO beim Teilsingen (hier sang eine Attrappe) und wie die neuen Refrains klingen. Bitte die zuerst.
+
+- [ ] **Surge XT und Airwindows:** Hilfe › System prüfen › Prüfen. Steht bei „Airwindows-Effekte“ und „Surge XT“ jeweils
+      „lädt“? Dann einen Future-Bass-Song: klingen Supersaw und Bass anders (voller) als in 1.15? Das Hör-Duell vom
+      31.10. („Airwindows-Bandmaschine: gleich“) galt nicht, weil Airwindows nie lud; wenn du magst, das Duell
+      „Mix“ noch einmal machen.
+- [ ] **Hör-Check:** einen Song mit NEUTRINO. Steht unter dem Player eine Zeile „Hör-Check: …“ mit einem Ergebnis
+      statt eines Fehlers?
+- [ ] **Ausfälle:** Steht unter dem Player eine gelbe Zeile „… geht gerade nicht“? Was steht darin, und hilft der
+      Knopf daneben? Dieselben Zeilen zeigt Hilfe › System prüfen.
+- [ ] **Off-Vocal per Knopf:** Ist ein Song spürbar schneller fertig als in 1.15 (Zeit steht unten beim Fortschritt)?
+      Dann unter „Song verwenden“ „Off-Vocal + A-cappella“: entstehen beide MP3s im Ausgabeordner, und spielen sie im
+      Player unter „Anhören“? Immer wie früher: Mix › Zusätzliche Dateien.
+- [ ] **Nur Geändertes neu singen:** „Seed festhalten“, einen NEUTRINO-Song mit eigenem Text für Strophe 2
+      („[Verse 2]“) machen. Dann ein Wort in Strophe 2 ändern und noch einmal erzeugen. Geht das Singen deutlich
+      schneller, und steht im Protokoll „Nur Geändertes neu gesungen: … Phrasen“? Hörst du an den Schnitten (kurz vor
+      und nach der geänderten Zeile) ein Knacken, einen Sprung in der Stimme oder einen abgeschnittenen Atmer?
+      Aus: Tab Gesang › Gesang wie produziert › „Nur Geändertes neu singen“.
+- [ ] **Refrain-Rhythmus:** drei Songs im selben Stil mit verschiedenen Seeds. Laufen die Refrains rhythmisch
+      verschieden (Auftakte, Synkopen, lange Töne)? Der Steckbrief unter dem Player nennt den Rhythmus. Klingt einer
+      davon schlechter als in 1.15? Zum Vergleich: Tab Song › Melodie und Akkorde › „Eigener Refrain-Rhythmus je
+      Song“ aus, gleicher Seed.
+- [ ] **Tempo-Feld:** im Tab Song „80“ ins Tempo tippen. Steht danach kein Fehler im Protokoll?
+- [ ] **NEUTRINO-Ordner:** App zweimal starten. Steht beim zweiten Mal „P:\Vloid\NEUTRINO nicht gefunden“ nicht mehr
+      im Protokoll? Unter Pfade & App steht jetzt der Ordner im Programmordner.
+- [ ] **Aufräumen:** Hilfe › Einrichten, unten bei Speicher: Zeigen „Hör-Duell“ und „Alte Gesangsaufnahmen“ eine
+      Größe? „Löschen“: bleiben deine Songs und die Ergebnisse der Hör-Duelle?
 
 ## Q. Neu in 1.15: die neue Oberfläche (15 Minuten)
 

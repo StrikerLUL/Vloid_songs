@@ -66,6 +66,10 @@ und Systeminfo (keine Songs) und landet in `Dokumente\Vloid Songs\Fehlerberichte
 - **Surge-Klänge oder Verstärker klingen wie vorher.** Sie brauchen Surge XT und die Verstärker-Modelle aus
   Einrichten. Fehlen sie oder lädt ein Modell nicht, spielt die App ihre eigenen Synths und Verzerrer, und das
   Protokoll sagt warum. Einrichten noch einmal starten lädt nach, was fehlt.
+- **„Surge XT geht gerade nicht“ oder „Airwindows geht gerade nicht“ unter dem Player.** Bis 1.15 lud pedalboard
+  beide unter Windows nie („Unable to scan plugin“), weil es den VST3-Ordner statt der Datei darin bekam; 1.16 gibt
+  ihm die Datei. Steht die Zeile trotzdem da, nennt sie den Grund (z. B. fehlende DLL, unvollständiger Download).
+  Der Knopf daneben richtet den Baustein neu ein; Hilfe › System prüfen lädt beide noch einmal zur Probe.
 - **Ein Song mit E-Gitarren rendert länger.** Die Verstärker-Modelle rechnen jede verzerrte Gitarre einzeln durch.
   Zum Ausprobieren „Entwurf“ nehmen (dort sind sie aus) oder im Tab Band „Verstärker“ ausschalten.
 - **Mix pro Instrument tut nichts.** Es braucht Demucs (Einrichten, „Mix wie die Vorbilder“) und mindestens ein
@@ -90,7 +94,8 @@ und Systeminfo (keine Songs) und landet in `Dokumente\Vloid Songs\Fehlerberichte
   der Prozessor, das dauert einige Minuten pro Song. Läuft das Bildmodell nicht, nimmt das Video die gezeichnete
   Szene; die Ausgabe steht in `tools\bilder\letzter_lauf.log` im Programmordner.
 - **Kein Hör-Check unter dem Player.** Er braucht „Hör-Check für den Text“ aus Einrichten und einen Song mit
-  Gesang und Text. Die Ausgabe der Spracherkennung steht in `tools\hoercheck\letzter_lauf.log`. Meldet er
+  Gesang und Text. Bis 1.15 brach er mit PyAV 19 ab („unexpected keyword argument 'metadata_errors'“); seit 1.16
+  liest er den Gesang selbst. Fällt er aus, steht der Grund in der Zeile „Der Hör-Check geht gerade nicht“. Die Ausgabe der Spracherkennung steht in `tools\hoercheck\letzter_lauf.log`. Meldet er
   undeutliche Zeilen, steht in `hoer_check.txt` im Songordner, was er gehört hat, und welche Wörter du in
   Lesungen.txt prüfen solltest.
 

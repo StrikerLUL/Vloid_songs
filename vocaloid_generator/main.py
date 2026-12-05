@@ -106,7 +106,14 @@ OFF_170 = (
     ("dynamic_arc", "--ohne-lautstaerke-bogen", "kein leiser Anfang, kein größter letzter Refrain, kein Ausklingen "
                                                 "im Mix"),
 )
-OFF_ALL = OFF_130 + OFF_140 + OFF_150 + OFF_160 + OFF_170
+# Neuerungen aus 1.16.0
+OFF_1160 = (
+    ("partial_resing", "--ohne-teilsingen", "NEUTRINO singt nach einer Änderung den ganzen Gesang neu, nicht nur die "
+                                           "geänderten Phrasen"),
+    ("chorus_rhythm", "--ohne-refrain-rhythmus", "der Refrain läuft im Rhythmus wie bis 1.15, ohne eigenen Rhythmus "
+                                                 "je Song"),
+)
+OFF_ALL = OFF_130 + OFF_140 + OFF_150 + OFF_160 + OFF_170 + OFF_1160
 
 
 def _off(name: str):

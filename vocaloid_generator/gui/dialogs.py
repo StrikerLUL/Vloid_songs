@@ -144,8 +144,9 @@ def setup_wizard(s: SongSettings, pick: PickFn, on_change: Callable[[], None]) -
         _hint("Projekte sind der aufgehobene Gesang zum Wieder-Öffnen aus dem Verlauf; Favoriten und benannte Songs "
               "behalten ihres. Zwischenspeicher sind Messungen der Vorbilder, alte Protokolle und Fehlerberichte, die "
               "beim nächsten Mal neu entstehen. Der Ordner des Hör-Duells enthält nur die Hörproben; was du gewählt "
-              "hast, bleibt. Alte Gesangsaufnahmen braucht kein Song mehr; die des letzten Songs bleiben. Eingerichtete Klänge und Modelle lassen sich oben mit „Entfernen“ "
-              "löschen und jederzeit neu einrichten.")
+              "hast, bleibt. Alte Gesangsaufnahmen braucht kein Song mehr; die des letzten Songs bleiben. "
+              "Eingerichtete Klänge und Modelle lassen sich oben mit „Entfernen“ löschen und jederzeit neu "
+              "einrichten.")
         with ui.row().classes("w-full items-center gap-2 q-mt-sm"):
             ui.switch("Beim Start zeigen, bis „Fertig“ gedrückt ist").bind_value(s, "setup_wizard").props("dense") \
                 .mark("wizard-show")

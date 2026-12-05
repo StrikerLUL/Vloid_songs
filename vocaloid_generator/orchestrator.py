@@ -144,6 +144,12 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
         again = {key.partition(":")[2]: n for key, n in dice.variations.items() if key.startswith("melody:")}
         shape = gestalt.choose(profile.name, dice.label("melody"), again)
         log.info("Melodie-Gestalt: %s", shape.describe())
+    chorus_groove = None
+    if "chorus_rhythm" in extras and not m.native:      # 1.16.0 Nr. 1: eigener Refrain-Rhythmus (refrain_rhythmus.py)
+        import refrain_rhythmus
+        chorus_groove = refrain_rhythmus.choose(profile.name, dice.label("melody"), dice.variations.get("melody:Chorus", 0))
+        extras = {**(extras if isinstance(extras, dict) else dict.fromkeys(extras, True)), "chorus_rhythm": chorus_groove}
+        log.info("Refrain-Rhythmus: %s", chorus_groove.describe())
     melody = write_vocal_melody(real if m.native else plan, sung, dice.part("melody"),
                                 rerolls=dice.rerolled_kinds("melody"), imported=imported_melody, motifs=motifs,
                                 singable=singable, extras=extras, shape=shape)
@@ -303,6 +309,7 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
     tracks["plan"] = real
     tracks["character"] = character          # 1.5.0: der Verlauf merkt ihn sich für die Daumen (geschmack.py)
     tracks["melody_shape"] = shape           # 1.12.0: für den Steckbrief des Songs
+    tracks["chorus_rhythm"] = chorus_groove   # 1.16.0
     tracks["musical_report"] = musical_report
     if "musical_coherence" in extras:
         from musicality import melody_features

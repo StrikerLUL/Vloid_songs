@@ -133,11 +133,6 @@ VOICE_SWITCHES = (
                                                      "hauchig und den Refrain kräftig, lange Töne werden zum Ende "
                                                      "hauchiger, hohe Töne gespannter"),
     # 1.4.0
-    # 1.16.0
-    ("partial_resing", "Nur Geändertes neu singen", "Änderst du Text oder Melodie eines Parts, singt NEUTRINO nur die "
-                                                    "Phrasen neu, die anders sind; der Rest kommt aus dem "
-                                                    "Zwischenspeicher. Braucht „Fertige Schritte wiederverwenden“. "
-                                                    "Aus: jede Änderung singt den ganzen Song neu"),
     ("voice_comfort", "Wohlfühlbereich der Stimme", "Liegt das Tempo weit außerhalb dessen, was die NEUTRINO-Stimme "
                                                     "am schönsten singt (MERROW etwa 80 bis 140 BPM), steht im "
                                                     "Protokoll, welche installierte Stimme besser passt. Kennt "
@@ -173,6 +168,11 @@ VOICE_SWITCHES = (
                                           "den Hauch ein wenig, passend zum Stil (Ballade weicher, Rock kräftiger). "
                                           "Deine Regler bleiben die Mitte; der Steckbrief unter dem Player sagt, "
                                           "was der Song bekam"),
+    # 1.16.0
+    ("partial_resing", "Nur Geändertes neu singen", "Änderst du Text oder Melodie eines Parts, singt NEUTRINO nur die "
+                                                    "Phrasen neu, die anders sind; der Rest kommt aus dem "
+                                                    "Zwischenspeicher. Braucht „Fertige Schritte wiederverwenden“. "
+                                                    "Aus: jede Änderung singt den ganzen Song neu"),
 )
 # (Einstellung, Text, von, bis, Schritt, Erklärung), 0 = aus
 VOICE_SLIDERS = (

@@ -73,7 +73,7 @@ def tagged(monkeypatch):
 
 def test_a_song_gets_off_vocal_and_a_cappella_as_loud_as_in_the_song(tmp_path, silent_intro, tagged):
     root, _ = silent_intro
-    s = song_settings(tmp_path, root)
+    s = song_settings(tmp_path, root, vocal_versions=True)        # 1.16.0: sonst nur auf Knopfdruck
     result = pipeline.generate_song(s, keep_history=False)
     assert result.versions == {kind: os.path.join(result.output_dir, mp3)
                                for kind, (_, mp3, _) in pipeline.VERSIONS.items()}

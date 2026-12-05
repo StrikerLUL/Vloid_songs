@@ -189,7 +189,8 @@ def _render_vst(midi: pretty_midi.PrettyMIDI, vst_pfad, state: str = ""):
         return None
     try:
         import mido
-        plugin = load_plugin(vst_pfad)
+        import plugin_pruefung
+        plugin = load_plugin(plugin_pruefung.load_path(vst_pfad))   # 1.16.0: unter Windows die DLL im Bündel
         if not getattr(plugin, "is_instrument", False):
             log.warning("%s ist kein Instrument, sondern ein Effekt", os.path.basename(vst_pfad))
             return None
@@ -832,7 +833,12 @@ def _airwindows(tone, vocal_chain: bool) -> tuple:
         channel, buss = airwindows.effect(airwindows.CONSOLE_CHANNEL), airwindows.effect(airwindows.CONSOLE_BUSS)
     except Exception as e:  # noqa: BLE001 – ein Plugin, das nicht lädt, ist kein Grund für einen schlechteren Mix
         log.warning("Airwindows nicht geladen, der Mix läuft ohne: %s", e)
+        import ausfaelle
+        import plugin_pruefung
+        ausfaelle.report("airwindows", plugin_pruefung.explain(airwindows.find(), e))     # 1.16.0 (Nr. 20, 23)
         return None, None, None
+    import ausfaelle
+    ausfaelle.working("airwindows")
     log.info("Airwindows: Band auf dem Gesang, Console7 auf jeder Spur und der Summe")
     return tape, channel, buss
 

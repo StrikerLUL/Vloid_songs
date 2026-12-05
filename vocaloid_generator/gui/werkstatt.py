@@ -24,7 +24,7 @@ import spannung
 import textbaukasten
 import werkstatt as ws
 import werkstatt_fragen as wf
-from gui import labels
+from gui import aussehen, labels
 from settings import INSTRUMENTS, KEYS, MASTER_TARGETS, SongSettings
 from styles import STYLES
 
@@ -456,8 +456,7 @@ def werkstatt_panel(s: SongSettings, tools: Werkzeuge) -> Callable[[], None]:
                     .props("no-caps dense").mark("ws-scale")
         else:
             with ui.grid(columns=2).classes("w-full gap-x-4"):
-                ui.number("Tempo (BPM)", min=40, max=260, step=1, precision=0) \
-                    .bind_value(s, "bpm", forward=lambda v: int(v or 120)).mark("ws-bpm")
+                aussehen.whole_number(s, "bpm", "Tempo (BPM)", 40, 260).mark("ws-bpm")
                 ui.select(list(KEYS), label="Tonart").bind_value(s, "key").mark("ws-key")
                 ui.select(labels.SCALES, label="Tonleiter").bind_value(s, "scale").mark("ws-scale-profi")
                 ui.select(labels.METERS, label="Takt").bind_value(s, "meter").mark("ws-meter")

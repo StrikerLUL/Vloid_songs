@@ -70,7 +70,9 @@ def choose(plugin_path: str, state: str = "", timeout: float = CHOOSE_TIMEOUT) -
 def _editor(plugin_path: str, before: str, after: str) -> None:
     """Läuft im eigenen Prozess: Instrument laden, Fenster zeigen, nach dem Schließen den Klang speichern."""
     from pedalboard import load_plugin
-    plugin = load_plugin(plugin_path)
+
+    import plugin_pruefung
+    plugin = load_plugin(plugin_pruefung.load_path(plugin_path))     # 1.16.0: unter Windows die DLL im Bündel
     with open(before, encoding="ascii") as f:
         state = f.read().strip()
     if state:

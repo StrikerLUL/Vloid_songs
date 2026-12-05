@@ -203,8 +203,11 @@ def check_song(folder: str, vocals: str, progress=None) -> list:
     if progress:
         progress(0.5, "Hör-Check: die Spracherkennung hört den Gesang ab...")
     words = transcribe(vocals, folder)
+    import ausfaelle
     if words is None:
+        ausfaelle.report("hoercheck", last_error or problem())     # 1.16.0: nicht mehr nur im Protokoll
         return []
+    ausfaelle.working("hoercheck")
     found = compare(lines, words)
     with open(os.path.join(folder, RESULT_FILE), "w", encoding="utf-8") as f:
         json.dump([asdict(line) for line in found], f, ensure_ascii=False, indent=1)
@@ -214,12 +217,48 @@ def check_song(folder: str, vocals: str, progress=None) -> list:
     return found
 
 
+SAMPLE_RATE = 16000             # so liest faster-whisper den Ton
+
+
+def prepare(audio: str, target: str) -> Optional[str]:
+    """1.16.0: der Gesang als WAV mit 16 kHz, mono, 16 Bit, die hoercheck_worker.py ohne PyAV liest (PyAV 19 brach
+    faster-whisper beim Öffnen ab). None, wenn sich die Datei nicht lesen lässt; dann liest faster-whisper selbst."""
+    import math
+
+    import numpy as np
+    import soundfile as sf
+    try:
+        data, rate = sf.read(audio, dtype="float32", always_2d=True)
+    except (RuntimeError, OSError) as e:
+        log.debug("Hör-Check: %s nicht lesbar (%s), faster-whisper liest selbst", audio, e)
+        return None
+    mono = data.mean(axis=1)
+    if rate != SAMPLE_RATE:
+        from scipy.signal import resample_poly
+        divisor = math.gcd(int(rate), SAMPLE_RATE)
+        mono = resample_poly(mono, SAMPLE_RATE // divisor, int(rate) // divisor)
+    sf.write(target, np.clip(mono, -1.0, 1.0).astype(np.float32), SAMPLE_RATE, subtype="PCM_16")
+    return target
+
+
+last_error = ""                 # warum die Erkennung zuletzt nicht lief (die letzte Zeile ihrer Meldung)
+
+
+def _last_line(text: str) -> str:
+    lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+    return lines[-1][:300] if lines else ""
+
+
 def transcribe(audio: str, folder: str) -> Optional[list]:
-    """[{"start", "end", "word"}] der Erkennung; None, wenn sie nicht lief."""
+    """[{"start", "end", "word"}] der Erkennung; None, wenn sie nicht lief (Grund in last_error)."""
+    global last_error
+    last_error = ""
     request = os.path.join(folder, "hoercheck_auftrag.json")
     output = os.path.join(folder, "hoercheck_woerter.json")
+    samples = prepare(audio, os.path.join(folder, "hoercheck_ton.wav"))
     with open(request, "w", encoding="utf-8") as f:
-        json.dump({"model": MODEL, "audio": os.path.abspath(audio), "output": output, "folder": model_folder()}, f)
+        json.dump({"model": MODEL, "audio": os.path.abspath(audio), "output": output, "folder": model_folder(),
+                   "samples": os.path.abspath(samples) if samples else ""}, f)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     config.hf_without_links(model_folder())
     try:
@@ -227,12 +266,15 @@ def transcribe(audio: str, folder: str) -> Optional[list]:
                           encoding="utf-8", errors="replace", creationflags=flags)
     except (OSError, subprocess.TimeoutExpired) as e:
         log.warning("Hör-Check fehlgeschlagen: %s", e)
+        last_error = str(e)
         return None
     finally:
-        try:
-            os.remove(request)
-        except OSError:
-            pass
+        for leftover in (request, samples):
+            try:
+                if leftover:
+                    os.remove(leftover)
+            except OSError:
+                pass
     try:
         os.makedirs(FOLDER, exist_ok=True)
         with open(os.path.join(FOLDER, LOG_FILE), "w", encoding="utf-8") as f:
@@ -242,6 +284,7 @@ def transcribe(audio: str, folder: str) -> Optional[list]:
     marked = any(ln.startswith(MARKER) for ln in (done.stdout or "").splitlines())
     if done.returncode != 0 or not marked:
         log.warning("Hör-Check fehlgeschlagen: %s", (done.stderr or done.stdout or "").strip()[-800:])
+        last_error = _last_line(done.stderr or done.stdout) or f"Rückgabewert {done.returncode}"
         return None
     try:
         with open(output, encoding="utf-8") as f:

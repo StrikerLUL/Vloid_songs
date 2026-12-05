@@ -429,6 +429,7 @@ LETZTER_LAUF = {"grafikkarte": None, "styleshift": None, "version": "", "support
 SUPPORT_BAT = "Run_support_model.bat"
 CPU_MELDUNG = "CPU モード"         # so meldet NEUTRINO, dass es ohne Grafikkarte singt
 _AUF_DEM_PROZESSOR: set = set()     # schon gewarnt (je NEUTRINO-Ordner einmal pro Programmstart)
+_OHNE_SUPPORT: set = set()          # 1.16.0: „Run_support_model.bat fehlt“ schon gewarnt (stand 15-mal je Song im Protokoll)
 
 
 def _run(cmd: list, cwd: str, timeout: int) -> subprocess.CompletedProcess:
@@ -484,7 +485,12 @@ def neutrino_synthese(xml_pfad, output_wav_pfad, neutrino_pfad, model_pfad, thre
                 dateien["support"] = os.path.join(os.path.abspath(support_pfad), "")
                 mit_support = _run_bat_aufruf(neutrino_pfad, neutrino_exe, dateien, threads, style_shift, SUPPORT_BAT)
                 if mit_support is None:
-                    log.warning("%s fehlt oder kennt keine Support-Stimme; NEUTRINO singt ohne", SUPPORT_BAT)
+                    import ausfaelle
+                    if neutrino_pfad not in _OHNE_SUPPORT:      # 1.16.0: einmal statt bei jeder Phrase
+                        _OHNE_SUPPORT.add(neutrino_pfad)
+                        log.warning("%s fehlt oder kennt keine Support-Stimme; NEUTRINO singt ohne", SUPPORT_BAT)
+                    ausfaelle.report("support", f"{SUPPORT_BAT} fehlt in {neutrino_pfad} oder kennt keine "
+                                     "Support-Stimme (gibt es erst ab NEUTRINO 3.2)")
             versuche = [mit_support, bat,
                         cmd + shift + ["-m"],                          # -m: Grafikkarte, sonst Prozessor
                         cmd + shift,
@@ -497,6 +503,9 @@ def neutrino_synthese(xml_pfad, output_wav_pfad, neutrino_pfad, model_pfad, thre
                     mit_shift = versuch is not versuche[4] and (not aus_bat or not style_shift
                                                                 or _bat_kennt_styleshift(neutrino_pfad, versuch is bat))
                     support = os.path.basename(os.path.normpath(support_pfad)) if versuch is mit_support else ""
+                    if support:
+                        import ausfaelle
+                        ausfaelle.working("support")
                     LETZTER_LAUF.update(grafikkarte="-m" in versuch and CPU_MELDUNG not in ausgabe,
                                         styleshift=mit_shift if style_shift else None, support=support)
                     if not LETZTER_LAUF["grafikkarte"] and neutrino_pfad not in _AUF_DEM_PROZESSOR:
@@ -507,6 +516,9 @@ def neutrino_synthese(xml_pfad, output_wav_pfad, neutrino_pfad, model_pfad, thre
                 if versuch is mit_support:
                     log.warning("Support-Stimme abgelehnt, NEUTRINO singt ohne: %s",
                                 (run.stderr or run.stdout or "").strip()[-200:])
+                    import ausfaelle
+                    ausfaelle.report("support", "NEUTRINO lehnt die Support-Stimme ab: "
+                                     + ((run.stderr or run.stdout or "").strip()[-200:] or "ohne Meldung"))
         else:
             log.info("[NEUTRINO v2] Singe...")
             run = _run([neutrino_exe, full, timing, f0, mel, model, "-n", "1", "-k", str(style_shift), "-o", threads,

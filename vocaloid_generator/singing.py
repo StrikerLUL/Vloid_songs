@@ -49,7 +49,8 @@ VOCAL_FIELDS = ("bpm", "meter", "seed", "rap_voice", "rap_speaker", "singer", "v
                 "recorded_breaths", "text_expression", "note_swells", "psola_reshape", "own_vocal", "own_vocal_align", "phrase_fixes", "style",
                 "telephone_fx", "stutter_fx", "hard_tune", "formant_fx", "vocal_swing", "breathiness", "shimmer",
                 "intonation", "ornaments", "vocal_pocket", "group_vocals", "diffsinger_expression", "spoken_sound",
-                "voice_comfort", "gentle_reshape", "long_note_vibrato", "soft_breaths", "selective_vocals")
+                "voice_comfort", "gentle_reshape", "long_note_vibrato", "soft_breaths", "selective_vocals",
+                "partial_resing")
 
 
 def _vocal_key(settings: SongSettings, tracks: dict) -> str:
@@ -486,6 +487,7 @@ def _neutrino_lead(settings: SongSettings, data: list, xml: str, wav: str, neutr
     wird in den Pausen wie beim Comping. Bei mehreren Fassungen kommt jede Phrase aus der saubersten (Comping, ohne:
     die sauberste ganze Fassung je Gruppe); in den double_windows (Sekunden) wird aus den zweitbesten Phrasen eine
     echte Doppelung (vocals_double.wav)."""
+    import teilsingen
     import voice_fx
     from vocal_synthesizer import erstelle_musicxml, stimmlage
     transpose = stimmlage(singer)[2]
@@ -498,14 +500,17 @@ def _neutrino_lead(settings: SongSettings, data: list, xml: str, wav: str, neutr
     for i, shift in enumerate(shifts):
         groups.setdefault(shift, set()).add(i)
     everything = set(range(len(notes)))
-    parts = [_Part(settings.style_shift if not groups else next(iter(groups)), xml, everything - fixed, model_dir)]
+    whole = teilsingen.Lines(data, silben, transpose) if silben is not None else None
+    parts = [_Part(settings.style_shift if not groups else next(iter(groups)), xml, everything - fixed, model_dir,
+                   lines=whole)]
     if len(groups) > 1:
         parts = []
         for k, (shift, keep) in enumerate(sorted(groups.items())):
             part_data, part_silben = voice_fx.only_notes(data, silben, keep)
             part_xml = erstelle_musicxml(part_data, part_silben, settings.bpm, wav[:-4] + f"_stil_{k + 1}.xml",
                                          transpose, neutrino_score.options(settings))
-            parts.append(_Part(shift, part_xml, keep - fixed, model_dir))     # die MusicXML bleibt, wie sie war
+            parts.append(_Part(shift, part_xml, keep - fixed, model_dir,     # die MusicXML bleibt, wie sie war
+                               lines=teilsingen.Lines(part_data, part_silben, transpose)))
     for k, (shift, other, keep) in enumerate(fixes):
         part_data, part_silben = voice_fx.only_notes(data, silben, keep)
         part_xml = erstelle_musicxml(part_data, part_silben, settings.bpm, wav[:-4] + f"_phrase_{k + 1}.xml",
@@ -551,6 +556,7 @@ class _Part(NamedTuple):
     keep: set
     model_dir: str
     fixed: bool = False
+    lines: object = None        # teilsingen.Lines: Noten und Silben hinter xml (1.16.0 Nr. 4)
 
 
 def _phrase_fixes(settings: SongSettings, notes: list, singer: str) -> list:
@@ -639,7 +645,7 @@ def _sing_takes(settings: SongSettings, parts: list, wav: str, neutrino_dir: str
             slot = "phrase" if part.fixed else f"{os.path.basename(wav)}#{k + 1}"
             LETZTER_LAUF["styleshift"] = None
             try:
-                _neutrino(settings, part_xml, take, neutrino_dir, model_dir, plan[k], slot)
+                _neutrino(settings, part_xml, take, neutrino_dir, model_dir, plan[k], slot, part.lines)
             except Exception as e:  # noqa: BLE001 – eine misslungene Fassung ist kein Grund aufzuhören
                 if k == 0:
                     raise
@@ -724,34 +730,53 @@ _takes_used: set = set()
 
 
 def _neutrino(settings: SongSettings, xml: str, wav: str, neutrino_dir: str, model_dir: str, shift: int,
-              slot: Optional[str] = None) -> None:
+              slot: Optional[str] = None, lines=None) -> None:
     """NEUTRINO singt xml nach wav, oder die Aufnahme kommt aus TAKE_CACHE. slot: welche Aufnahme das ist (z. B.
-    die zweite Fassung der Hauptstimme); Standard der Dateiname von wav."""
+    die zweite Fassung der Hauptstimme); Standard der Dateiname von wav.
+    lines (teilsingen.Lines): die Noten und Silben hinter xml; mit ihnen singt NEUTRINO nach einer Änderung nur die
+    geänderten Phrasen neu (1.16.0 Nr. 4, Schalter partial_resing)."""
     import soundfile as sf
 
+    import teilsingen
     import vocal_synthesizer
     cached = None
     support = _support_model(settings, neutrino_dir, model_dir)
     slot = (slot or os.path.basename(wav)) + (f"|{support}" if support else "")
     key = _take_key(xml, neutrino_dir, model_dir, shift, slot) if settings.reuse_steps else None
+    folder = os.path.join(os.path.dirname(wav), TAKE_CACHE)
+    family = None
+    if key and lines is not None and settings.partial_resing and teilsingen.ACTIVE:
+        family = teilsingen.family(settings, lines,
+                                   f"{shift}|{os.path.abspath(model_dir)}|{_neutrino_id(neutrino_dir)}|{slot}")
     if key:
-        cached = os.path.join(os.path.dirname(wav), TAKE_CACHE, key + ".flac")
-        if os.path.exists(cached):
+        cached = os.path.join(folder, key + ".flac")
+        # eine aus Teilen zusammengesetzte Aufnahme gilt ohne partial_resing nicht: dann singt NEUTRINO alles
+        if os.path.exists(cached) and (settings.partial_resing or not teilsingen.spliced(folder, key)):
             try:
                 audio, rate = sf.read(cached, dtype="float32")
                 sf.write(wav, audio, rate, subtype="FLOAT")
                 _takes_used.add(os.path.abspath(cached))
+                if family:
+                    teilsingen.remember(folder, family, key, settings, lines)
                 return
             except Exception as e:  # noqa: BLE001 – dann eben neu singen
                 log.debug("Gesungene Aufnahme %s nicht lesbar: %s", cached, e)
-    vocal_synthesizer.neutrino_synthese(xml, wav, neutrino_dir, model_dir, style_shift=shift,
-                                        **({"support_pfad": support} if support else {}))
+
+    def sing(score: str, target: str) -> None:
+        vocal_synthesizer.neutrino_synthese(score, target, neutrino_dir, model_dir, style_shift=shift,
+                                            **({"support_pfad": support} if support else {}))
+    pieces = bool(family) and teilsingen.sing_changed(settings, lines, wav, folder, family, sing)
+    if not pieces:
+        sing(xml, wav)
     if cached:
         try:
             os.makedirs(os.path.dirname(cached), exist_ok=True)
             audio, rate = sf.read(wav, dtype="float32")
             sf.write(cached, audio, rate, format="FLAC", subtype="PCM_24")
             _takes_used.add(os.path.abspath(cached))
+            teilsingen.mark(folder, key, pieces)
+            if family:
+                teilsingen.remember(folder, family, key, settings, lines)
         except Exception as e:  # noqa: BLE001
             log.debug("Aufnahme nicht zwischengespeichert: %s", e)
 
@@ -769,6 +794,8 @@ def _support_model(settings: SongSettings, neutrino_dir: str, model_dir: str) ->
         if name not in _support_missing:
             _support_missing.add(name)
             log.warning("Support-Stimme %s nicht gefunden (Ordner model von NEUTRINO), singt ohne", name)
+        import ausfaelle
+        ausfaelle.report("support", f"Die Stimme {name} fehlt im Ordner model von NEUTRINO ({neutrino_dir})")
         return None
     return path
 
@@ -797,10 +824,17 @@ def _prune_takes(out: str) -> None:
     folder = os.path.join(out, TAKE_CACHE)
     if not os.path.isdir(folder):
         return
+    import teilsingen
+    kept = set()
     for name in os.listdir(folder):
         path = os.path.abspath(os.path.join(folder, name))
+        if name == teilsingen.INDEX:
+            continue
         if path not in _takes_used:
             remove_file(path)
+        elif name.endswith(".flac"):
+            kept.add(name[:-5])
+    teilsingen.prune(folder, kept)      # die Phrasen der gelöschten Aufnahmen vergessen
     if not os.listdir(folder):
         os.rmdir(folder)
 
@@ -853,6 +887,7 @@ def _neutrino_choir(settings: SongSettings, tracks: dict, out: str, neutrino_dir
     """Im letzten Refrain singen zwei weitere Stimmen die Melodie mit (andere installierte Stimmen, sonst dieselbe
     heller und dunkler)."""
     import soundfile as sf
+    import teilsingen
     import voice_fx
     from vocal_synthesizer import erstelle_musicxml, installed_singers, stimmlage
     window = final_chorus(tracks.get("plan"))
@@ -872,7 +907,8 @@ def _neutrino_choir(settings: SongSettings, tracks: dict, out: str, neutrino_dir
         wav = os.path.join(out, f"vocals_chor_{k + 1}.wav")
         try:
             erstelle_musicxml(data, silben, settings.bpm, xml, stimmlage(singer)[2], neutrino_score.options(settings))
-            _neutrino(settings, xml, wav, neutrino_dir, os.path.join(neutrino_dir, "model", singer), shift)
+            _neutrino(settings, xml, wav, neutrino_dir, os.path.join(neutrino_dir, "model", singer), shift,
+                      lines=teilsingen.Lines(data, silben, stimmlage(singer)[2]))
             audio, rate = sf.read(wav, dtype="float32", always_2d=True)
             sung.append(audio.mean(axis=1))
         except Exception as e:  # noqa: BLE001
@@ -1108,12 +1144,14 @@ PAD_PANS = (-0.6, 0.0, 0.6)
 
 def _sing_harmony(settings, tracks, out, neutrino_dir, model_dir, transpose, harmony_wav) -> None:
     """Zweite Stimme im Refrain, mit NEUTRINO gesungen; mit harmony_double zweimal, links und rechts."""
+    import teilsingen
     from vocal_synthesizer import erstelle_musicxml
     xml = erstelle_musicxml(tracks["harmony_data"], tracks["harmony_silben"], settings.bpm,
                             os.path.join(out, "vocals_harmony.xml"), transpose, neutrino_score.options(settings))
     shift = _chorus_shift(settings)
+    lines = teilsingen.Lines(tracks["harmony_data"], tracks["harmony_silben"], transpose)
     try:
-        _neutrino(settings, xml, harmony_wav, neutrino_dir, model_dir, shift)
+        _neutrino(settings, xml, harmony_wav, neutrino_dir, model_dir, shift, lines=lines)
         log.info("Zweite Stimme im Refrain gesungen.")
     except Exception as e:
         log.warning("Zweite Stimme fehlgeschlagen, der Song bekommt nur die Hauptstimme: %s", e)
@@ -1124,7 +1162,7 @@ def _sing_harmony(settings, tracks, out, neutrino_dir, model_dir, transpose, har
     # singt NEUTRINO bei gleichem StyleShift jedes Mal dasselbe, klingt die zweite Fassung eine Stufe heller
     other = shift if _neutrino_repeats(neutrino_dir) is False else (shift + 1 if shift < 6 else shift - 1)
     try:
-        _neutrino(settings, xml, second, neutrino_dir, model_dir, other)
+        _neutrino(settings, xml, second, neutrino_dir, model_dir, other, lines=lines)
         _stereo([harmony_wav, second], (-HARMONY_PAN, HARMONY_PAN), harmony_wav)
         log.info("Zweite Stimme gedoppelt, links und rechts")
     except Exception as e:  # noqa: BLE001 – dann eben ungedoppelt
@@ -1206,6 +1244,7 @@ def _neutrino_calls(settings: SongSettings, tracks: dict, out: str, neutrino_dir
 def _sing_line(settings: SongSettings, data: list, silben: list, out: str, name: str, neutrino_dir: str,
                singer: str, shift: int) -> Optional[str]:
     """Eine Begleitstimme mit NEUTRINO nach out/name.wav; None, wenn es nicht klappt."""
+    import teilsingen
     from vocal_synthesizer import erstelle_musicxml, stimmlage
     if not any(p is not None for p, _ in data):
         return None
@@ -1213,7 +1252,8 @@ def _sing_line(settings: SongSettings, data: list, silben: list, out: str, name:
     wav = os.path.join(out, name + ".wav")
     try:
         erstelle_musicxml(data, silben, settings.bpm, xml, stimmlage(singer)[2], neutrino_score.options(settings))
-        _neutrino(settings, xml, wav, neutrino_dir, os.path.join(neutrino_dir, "model", singer), shift)
+        _neutrino(settings, xml, wav, neutrino_dir, os.path.join(neutrino_dir, "model", singer), shift,
+                  lines=teilsingen.Lines(data, silben, stimmlage(singer)[2]))
         return wav
     except Exception as e:  # noqa: BLE001 – eine Begleitstimme ist kein Grund, den Song aufzugeben
         log.warning("%s nicht gesungen: %s", name, e)

@@ -220,6 +220,30 @@ def check_grooves(settings, folder: str) -> tuple:
     return True, grooves.status()
 
 
+def check_airwindows(settings, folder: str) -> tuple:
+    """1.16.0 (Nr. 20): lädt Airwindows Consolidated wie der Mix, in einem eigenen Prozess, und nennt die Ursache."""
+    import airwindows
+    import plugin_pruefung
+    return _plugin_result("airwindows", *plugin_pruefung.check(airwindows.find(), "Airwindows Consolidated"))
+
+
+def check_surge(settings, folder: str) -> tuple:
+    """1.16.0 (Nr. 20): lädt Surge XT wie die Synth-Spuren und nennt die Ursache, wenn es nicht geht."""
+    import plugin_pruefung
+    import surge_sounds
+    if not surge_sounds.installed():
+        return None, "Surge XT nicht eingerichtet"
+    return _plugin_result("surge", *plugin_pruefung.check(surge_sounds.plugin_path(), "Surge XT"))
+
+
+def _plugin_result(key: str, ok, message: str) -> tuple:
+    """Das Ergebnis gilt auch für die Zeile unter dem Player (ausfaelle)."""
+    import ausfaelle
+    if ok:
+        ausfaelle.working(key)
+    return ok, message
+
+
 def check_soundfonts(settings, folder: str) -> tuple:
     import sound_library
     have = sound_library.installed()
@@ -313,6 +337,8 @@ CHECKS = (
     ("band", "Flügel, Bass und Gitarre", check_band, False),
     ("drums", "Echtes Schlagzeug", check_drums, False),
     ("grooves", "Echte Grooves", check_grooves, False),
+    ("airwindows", "Airwindows-Effekte", check_airwindows, False),     # 1.16.0: lädt das Plugin wirklich
+    ("surge", "Surge XT", check_surge, False),
     ("mp3", "MP3-Export", check_mp3, False),
     ("video", "Lyric-Video", check_video, False),
     ("neutrino", "NEUTRINO", check_neutrino, False),

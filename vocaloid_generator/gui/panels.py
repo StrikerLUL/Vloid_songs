@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from nicegui import run, ui
 
 import vorlagen
-from gui import labels
+from gui import aussehen, labels
 from gui.aussehen import Group, counted, explain, group, option, slider_row
 from gui.aussehen import tip as add_tip
 from lyrics import _HEADER, is_translation, options as lyric_options, syllables
@@ -52,8 +52,7 @@ def song_panel(s: SongSettings, pick: PickFn, apply_template: Callable[[SongSett
             ui.select(labels.SCALES, label="Tonleiter").bind_value(s, "scale") \
                 .tooltip("Dur klingt hell und fröhlich, Moll traurig oder dramatisch; Dorisch und Phrygisch sind "
                          "Farben dazwischen")
-            ui.number("Tempo (BPM)", min=40, max=260, step=1, precision=0) \
-                .bind_value(s, "bpm", forward=lambda v: int(v or 160)).mark("bpm") \
+            aussehen.whole_number(s, "bpm", "Tempo (BPM)", 40, 260).mark("bpm") \
                 .tooltip("Schläge pro Minute: etwa 70 ist eine Ballade, 120 Pop, 160 ein schneller Anime-Song")
             ui.select(labels.METERS, label="Takt").bind_value(s, "meter").mark("meter") \
                 .tooltip("3/4: Bum-Tschak-Tschak wie ein Walzer. 6/8: wiegend, das Tempo zählt dann die punktierten "
@@ -134,6 +133,11 @@ VOICE_SWITCHES = (
                                                      "hauchig und den Refrain kräftig, lange Töne werden zum Ende "
                                                      "hauchiger, hohe Töne gespannter"),
     # 1.4.0
+    # 1.16.0
+    ("partial_resing", "Nur Geändertes neu singen", "Änderst du Text oder Melodie eines Parts, singt NEUTRINO nur die "
+                                                    "Phrasen neu, die anders sind; der Rest kommt aus dem "
+                                                    "Zwischenspeicher. Braucht „Fertige Schritte wiederverwenden“. "
+                                                    "Aus: jede Änderung singt den ganzen Song neu"),
     ("voice_comfort", "Wohlfühlbereich der Stimme", "Liegt das Tempo weit außerhalb dessen, was die NEUTRINO-Stimme "
                                                     "am schönsten singt (MERROW etwa 80 bis 140 BPM), steht im "
                                                     "Protokoll, welche installierte Stimme besser passt. Kennt "
@@ -296,6 +300,11 @@ MELODY_SWITCHES = (
                                                 "fällt. Dazu Phrasenfolge, Lage, Abstand Strophe/Refrain, "
                                                 "Sprungfreude und ein zweiter Rhythmus. Bis 1.11 hatte jeder Refrain "
                                                 "eines Stils dieselbe Kontur"),
+    # 1.16.0
+    ("chorus_rhythm", "Eigener Refrain-Rhythmus je Song", "Jeder Song würfelt, wie sein Refrain läuft: mehr oder "
+                                                          "weniger Synkopen, Auftakte und lange Haltetöne, mehr "
+                                                          "Schritte oder mehr Sprünge. Bis 1.15 liefen die Refrains "
+                                                          "zweier Songs rhythmisch fast gleich"),
 )
 # (Einstellung, Text, von, bis, Schritt, Erklärung): Regler der Neuerungen aus 1.3.0, 0 = aus
 MELODY_SLIDERS = (
@@ -1452,9 +1461,10 @@ def mix_panel(s: SongSettings) -> None:
                "MP3 und Streaming heben Spitzen zwischen den Samples sonst über 0 dB; das kann knacksen. YouTube und "
                "Spotify empfehlen -1 dBTP.")
     with group("Zusätzliche Dateien", "library_music", "Was neben der MP3 noch entsteht."):
-        option(s, "vocal_versions", "Off-Vocal und A-cappella dazu (ohne Gesang / nur Gesang)",
-               "Zwei weitere MP3s neben dem Song, so laut wie im Song: zum Mitsingen, für Cover und Remixe. Im Player "
-               "unter den Spuren.")
+        option(s, "vocal_versions", "Off-Vocal und A-cappella bei jedem Song (ohne Gesang / nur Gesang)",
+               "Zwei weitere MP3s neben dem Song, so laut wie im Song: zum Mitsingen, für Cover und Remixe. Kostet so "
+               "lange wie der Mix selbst. Aus: der Knopf „Off-Vocal + A-cappella“ unter „Song verwenden“ macht sie nur "
+               "für den Song, für den du sie brauchst.")
         option(s, "id3_tags", "Titel, Liedtext und Titelbild in die MP3 schreiben",
                "Handy, Auto und Musik-Apps zeigen den Song dann mit Namen, Stil, Tempo, Text und Cover.")
     polish = Group("Klang-Veredler (ACE-Step, Versuch)", "auto_fix_normal", "Eine zweite Fassung, in der eine KI die "
@@ -1620,6 +1630,12 @@ def app_settings(s: SongSettings, tidy: Callable[[], None] = lambda: None,
     import userdata
     with group("App", "settings", "Wie sich die App verhält: Wiederverwenden, Updates, Tastenkürzel, Verlauf und wo "
                "deine Daten liegen.", marker="group-app"):
+        option(s, "show_failures", "Zeigen, wenn ein Baustein ausfällt",
+               "Lädt z. B. Airwindows, Surge XT oder der Hör-Check nicht, steht unter dem Player eine Zeile mit dem "
+               "Grund und einem Knopf, der hilft. Aus: es steht nur im Protokoll (wie bis 1.15).")
+        option(s, "remember_neutrino", "Gefundenen NEUTRINO-Ordner merken",
+               "Gibt es den eingestellten NEUTRINO-Ordner nicht mehr und findet die App NEUTRINO im Programmordner, "
+               "trägt sie diesen Ordner ein. Aus: der alte Pfad bleibt stehen, die App nimmt trotzdem den gefundenen.")
         option(s, "show_help", "Erklärungen unter jedem Schalter und oben in jedem Tab",
                "Aus: die Erklärungen erscheinen nur noch als Tooltip, wenn die Maus auf einem Schalter steht. Dasselbe "
                "macht die Glühbirne oben rechts.", on_change=lambda: on_help())

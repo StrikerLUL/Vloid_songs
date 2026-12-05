@@ -160,6 +160,50 @@ def drop_projects(output_dir: str, keep_favorites: bool = True) -> int:
     return freed
 
 
+# ── 1.16.0 (Nr. 26): Hör-Duell und alte Gesangsaufnahmen ─────────────────────────
+DEPTH = 4                   # so tief sucht old_takes unter dem Ausgabeordner
+
+
+def duel_folder(output_dir: str) -> str:
+    """Der Ordner des Hör-Duells im Ausgabeordner (Ausschnitte und Fassungen); "" wenn es ihn nicht gibt. Die
+    Ergebnisse der Duelle liegen im Datenordner und bleiben."""
+    import hoer_duell
+    path = os.path.join(output_dir, hoer_duell.FOLDER)
+    return path if os.path.isdir(path) else ""
+
+
+def old_takes(output_dir: str) -> list:
+    """[Ordner] mit Gesangsaufnahmen (singing.TAKE_CACHE), die kein Song mehr braucht: alle unter dem Ausgabeordner
+    außer dem des letzten Songs (aus dem „Nur Geändertes neu singen“ und „Wieder öffnen“ schöpfen)."""
+    from singing import TAKE_CACHE
+    if not os.path.isdir(output_dir):
+        return []
+    current = os.path.abspath(os.path.join(output_dir, TAKE_CACHE))
+    root_depth = os.path.abspath(output_dir).rstrip(os.sep).count(os.sep)
+    found = []
+    for root, dirs, _ in os.walk(output_dir):
+        if os.path.abspath(root).count(os.sep) - root_depth >= DEPTH:
+            dirs[:] = []
+        if TAKE_CACHE in dirs:
+            path = os.path.abspath(os.path.join(root, TAKE_CACHE))
+            if path != current:
+                found.append(path)
+            dirs.remove(TAKE_CACHE)
+        dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root, d))]
+    return found
+
+
+def clear_folders(paths: list) -> int:
+    """Ordner löschen; Rückgabe: freigegebene Bytes."""
+    freed = 0
+    for path in paths:
+        if path and os.path.isdir(path):
+            freed += size(path)
+            shutil.rmtree(path, ignore_errors=True)
+            log.info("Gelöscht: %s", path)
+    return freed
+
+
 def describe(n: Optional[int]) -> str:
     """„1,2 GB“, „350 MB“, „12 KB“."""
     if n is None:

@@ -106,7 +106,10 @@ def with_patch(state: bytes, fxp: bytes) -> bytes:
 @lru_cache(maxsize=1)
 def _plugin(path: str):
     from pedalboard import load_plugin
-    return load_plugin(path)        # einmal laden (dauert Sekunden), die Spuren rendern nacheinander
+
+    import plugin_pruefung
+    # einmal laden (dauert Sekunden), die Spuren rendern nacheinander; 1.16.0: unter Windows die DLL im Bündel
+    return load_plugin(plugin_pruefung.load_path(path))
 
 
 def load(plugin, voice: str, rate: int) -> None:
@@ -147,6 +150,9 @@ def render(notes: list, voice: str, rate: int, path: str = "") -> Optional[np.nd
                                dtype=np.float32)
     except Exception as e:  # noqa: BLE001 – ein kaputtes Plugin darf den Song nicht anhalten
         log.warning("Surge XT konnte %s nicht spielen (%s), nimmt die eigene Stimme", voice, e)
+        import ausfaelle
+        import plugin_pruefung
+        ausfaelle.report("surge", plugin_pruefung.explain(path, e))      # 1.16.0 (Nr. 20, 23)
         return None
     audio = np.vstack([audio, audio]) if audio.ndim == 1 or audio.shape[0] == 1 else audio[:2]
     level = float(np.sqrt(np.mean(audio ** 2)))
@@ -156,4 +162,6 @@ def render(notes: list, voice: str, rate: int, path: str = "") -> Optional[np.nd
     own = render_notes(notes, voice)
     audio *= float(np.sqrt(np.mean(own ** 2))) / level
     log.info("Surge XT spielt %s (%s)", voice, os.path.basename(SOUNDS[voice].file)[:-4])
+    import ausfaelle
+    ausfaelle.working("surge")
     return audio

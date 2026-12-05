@@ -99,7 +99,9 @@ def with_processor(state: bytes, name: str, values: tuple) -> bytes:
 def effect(spec: tuple, path: Optional[str] = None):
     """Ein Airwindows-Effekt (spec: (Name, Regler)) als pedalboard-Plugin; wirft, wenn es fehlt."""
     from pedalboard import load_plugin
-    plugin = load_plugin(path or find())
+
+    import plugin_pruefung
+    plugin = load_plugin(plugin_pruefung.load_path(path or find()))     # 1.16.0: unter Windows die DLL (Nr. 20)
     plugin.raw_state = with_processor(plugin.raw_state, *spec)
     return plugin
 

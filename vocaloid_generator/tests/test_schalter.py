@@ -150,11 +150,14 @@ ELSEWHERE = {
     "producer_bells": "test_vielfalt_1120.py::test_the_producer_sound_plays_the_bells_only_with_its_switch",
     "voice_rotation": "test_vielfalt_1120.py::test_new_songs_rotate_between_fitting_installed_voices",
     "voice_color": "test_vielfalt_1120.py::test_each_song_colors_the_voice_a_little",
+    # 1.16.0
+    "partial_resing": "test_teilsingen.py::test_switched_off_neutrino_sings_everything_again",
+    "chorus_rhythm": "test_refrain_rhythmus.py::test_each_song_has_its_own_chorus_rhythm_and_the_switch_turns_it_off",
 }
 # Bedienung der App, ändert den Song nicht
 APP = ("show_karaoke", "reuse_steps", "log_file", "update_check", "setup_wizard", "done_notice", "lyric_hints",
        "shortcuts", "simple_view", "tidy_switches", "remote_lan", "video_links", "werkstatt_profi",
-       "werkstatt_fragen", "show_help")
+       "werkstatt_fragen", "show_help", "show_failures", "remember_neutrino")
 
 GROUPS = {"NOTES": NOTES, "MIX": tuple(MIX), "RENDER": RENDER, "LIVEN": LIVEN, "STYLE_FX": tuple(STYLE_FX),
           "SCORE": SCORE, "SUGGESTIONS": SUGGESTIONS, "WIRED": WIRED, "ELSEWHERE": tuple(ELSEWHERE), "APP": APP}

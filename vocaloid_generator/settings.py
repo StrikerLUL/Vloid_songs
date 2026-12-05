@@ -371,7 +371,9 @@ class SongSettings(BaseModel):
     master_lufs: float = Field(-12.0, ge=-20.0, le=-6.0)   # Ziel-Lautheit des Masters (MASTER_TARGETS)
     true_peak: bool = True             # auch zwischen den Samples höchstens -1 dBTP (mixer.TRUE_PEAK_DB)
     mix_punch: bool = True             # I10: Parallelkompression Schlagzeug, Bus-Kompressor Band, Mehrband im Master
-    vocal_versions: bool = True        # Off-Vocal (ohne Gesang) und A-cappella (nur Gesang) als eigene MP3
+    # Off-Vocal (ohne Gesang) und A-cappella (nur Gesang) bei jedem Song als eigene MP3. 1.16.0: aus; sie kosteten
+    # ein Viertel der Zeit jedes Songs, jetzt macht sie ein Knopf unter dem Player bei Bedarf (pipeline.make_versions)
+    vocal_versions: bool = False
     id3_tags: bool = True              # Titel, Stimme, Stil, Tempo, Tonart, Liedtext und Titelbild in die MP3
 
     # 1.6.0
@@ -406,6 +408,11 @@ class SongSettings(BaseModel):
     werkstatt_fragen: bool = True      # 1.14.0: jeder Schritt der Werkstatt beginnt mit Fragen (werkstatt_fragen.py)
     # 1.15.0: unter jedem Schalter und oben in jedem Tab steht, was er macht (gui/aussehen.py); aus: nur als Tooltip
     show_help: bool = True
+    # 1.16.0
+    show_failures: bool = True         # unter dem Player steht, welcher Baustein gerade ausfällt (ausfaelle.py)
+    remember_neutrino: bool = True     # findet die App NEUTRINO woanders, merkt sie sich den Ordner (neutrino_pfad)
+    partial_resing: bool = True        # NEUTRINO singt nur die Phrasen neu, die sich geändert haben (teilsingen.py)
+    chorus_rhythm: bool = True         # jeder Refrain mit eigenem Rhythmus: Synkopen, Auftakte, Haltetöne (refrain_rhythmus.py)
     # wer in einem Vorkommen spielt: {„Verse#1“: [„piano“, „bass“]}; fehlt es, entscheidet der Stil wie bisher
     part_instruments: dict[str, list[str]] = Field(default_factory=dict)
 
@@ -538,7 +545,13 @@ class SongSettings(BaseModel):
 
     # ── Pfade ──────────────────────────────────────────────────────────────────
     def neutrino_dir(self) -> str:
-        return _existing_or_default(self.neutrino_pfad, config.NEUTRINO_PFAD, "NEUTRINO-Ordner")
+        found = _existing_or_default(self.neutrino_pfad, config.NEUTRINO_PFAD, "NEUTRINO-Ordner")
+        if self.remember_neutrino and self.neutrino_pfad and found != self.neutrino_pfad and _has_neutrino(found):
+            # 1.16.0 (Nr. 25): bei Striker stand bei jedem Start 7-mal „P:\Vloid\NEUTRINO nicht gefunden“ im
+            # Protokoll, dann nahm die App doch den Ordner im Programmordner; jetzt merkt sie sich diesen
+            log.info("NEUTRINO-Ordner %s gibt es nicht mehr; ab jetzt gilt %s", self.neutrino_pfad, found)
+            self.neutrino_pfad = found
+        return found
 
     def soundfont_file(self) -> str:
         return _existing_or_default(self.soundfont_pfad, config.SOUNDFONT_PFAD, "SoundFont")
@@ -660,10 +673,18 @@ class SongSettings(BaseModel):
             return cls.model_validate({k: v for k, v in data.items() if k not in bad})
 
 
+_WARNED: set = set()        # 1.16.0: jeder fehlende Ordner einmal pro Programmstart im Protokoll, nicht bei jedem Aufruf
+
+
 def _existing_or_default(configured: str, default: str, label: str) -> str:
     if configured and os.path.exists(configured):
         return configured
-    if configured:
+    if configured and (label, configured) not in _WARNED:
+        _WARNED.add((label, configured))
         log.warning("%s nicht gefunden: %s. Nutze %s", label, configured, default)
     return default
+
+
+def _has_neutrino(folder: str) -> bool:
+    return os.path.isfile(os.path.join(folder, "bin", "NEUTRINO.exe"))
 

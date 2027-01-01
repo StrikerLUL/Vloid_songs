@@ -5,7 +5,18 @@ Jede Version hat hier einen Abschnitt. Die App zeigt ihn einmal nach einem Updat
 ## 1.17.0
 
 Striker: „Die Lieder, die da rauskommen, sind immer noch schlecht.“ Diesmal wurde gemessen, warum: in Testsongs aller
-großen Stile, Spur für Spur. Vier Ursachen kamen heraus, jede hat jetzt eine Lösung mit eigenem Schalter.
+großen Stile, Spur für Spur. Fünf Ursachen kamen heraus, jede hat jetzt eine Lösung mit eigenem Schalter.
+
+**Die Instrumente spielten aneinander vorbei**
+
+- Jedes Instrument hatte sein eigenes Takt-Muster und wusste nichts von den anderen. Jetzt kommen Bass, Klavier, Gitarre
+  und Bläser aus einem fertigen Band-Groove, den Musiker für genau diese Besetzung geschrieben haben (27 Grooves aus der
+  freien Sammlung von MMA, Musical MIDI Accompaniment). Die App nimmt den Groove, der zum Schlagzeug des Songs passt, und
+  vom echten Schlagzeuger die Phrase, zu der die Band am besten spielt.
+- Danach hören die Instrumente aufeinander: nur eines spielt schnelle Läufe, Flächen teilen sich die Töne des Akkords,
+  einzelne verirrte Sechzehntel rücken auf den Schlag der Band. Liegt ein Ton einen Halbton neben einem anderen
+  Instrument, weicht er aus: diese Reibungen sind in allen 13 Stilen um 53 bis 90 Prozent seltener.
+- Schalter: Band › Lebendige Band › „Band wie aus einem Guss“.
 
 **Die Band verstummte unter dem Gesang**
 
@@ -39,7 +50,7 @@ großen Stile, Spur für Spur. Vier Ursachen kamen heraus, jede hat jetzt eine L
 - Player und Fortschritt bleiben stehen, während du rechts durch die Einstellungen scrollst. Ohne Song steht dort, wie es
   losgeht, statt eines leeren Players. Auf dem Handy quetschen sich Überschriften und der große Knopf nicht mehr.
 
-Alte Songs aus dem Verlauf klingen beim Wieder-Öffnen wie damals. Im Hör-Duell lassen sich alle vier Neuerungen blind
+Alte Songs aus dem Verlauf klingen beim Wieder-Öffnen wie damals. Im Hör-Duell lassen sich alle fünf Neuerungen blind
 vergleichen.
 
 ## 1.16.0

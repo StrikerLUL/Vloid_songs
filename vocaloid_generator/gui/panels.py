@@ -244,6 +244,10 @@ BAND_SWITCHES = (
                                                          "freien Platz im Akkord, statt zu verschwinden. Gegenstimme, "
                                                          "Synths und Glocken bleiben auch beim Singen hörbar, und "
                                                          "Refrains ohne Fläche bekommen eine leise. Aus = wie 1.16"),
+    ("tight_band", "Band wie aus einem Guss", "Bass, Klavier, Gitarre und Bläser spielen ihre Stimmen aus demselben "
+                                              "fertigen Band-Groove, passend zum Schlagzeug. Nur ein Instrument spielt "
+                                              "schnelle Läufe, Flächen teilen sich die Töne, und Reibungen zwischen "
+                                              "Instrumenten lösen sich auf. Aus: jedes Instrument mit eigenem Muster"),
     ("bass_pattern", "Bass mit eigenem Muster", "Der Bass spielt Achtel, Synkopen oder Oktaven seines Stils und rastet "
                                                 "dabei auf der Bassdrum ein. Aus: nur auf den Schlägen der Bassdrum, "
                                                 "wie 1.16"),

@@ -36,7 +36,12 @@ def bass(pattern: str, section, plan, rng: random.Random, context: dict) -> list
     from parts import bass as play
     shared = context.pop("rhythm")
     try:
-        notes = play(pattern, section, plan, rng, context)
+        written = context.get("band")
+        import bandmuster
+        if written and bandmuster.plays("bass", pattern):
+            notes = bandmuster.bass(pattern, section, written, context)
+        else:
+            notes = play(pattern, section, plan, rng, context)
     finally:
         context["rhythm"] = shared
     kicks = [(t, v) for t, v in shared["kicks"] if section.start <= t < section.end]

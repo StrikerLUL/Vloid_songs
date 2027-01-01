@@ -57,7 +57,7 @@ NEW_1120 = ("melody_shape", "sound_variety")
 # Neuerung aus 1.16.0, die die Noten ändert: jeder Refrain mit eigenem Rhythmus
 NEW_1160 = ("chorus_rhythm",)
 # Neuerungen aus 1.17.0, die die Noten ändern: Melodie aus einem Motiv, Band spielt unter dem Gesang, Bass mit Muster
-NEW_1170 = ("hook_melody", "full_band", "bass_pattern")
+NEW_1170 = ("hook_melody", "full_band", "bass_pattern", "tight_band")
 ALL_EXTRAS = NEW_COMPOSITION + NEW_140 + NEW_150 + NEW_170 + ("musical_coherence",) + NEW_1120 + NEW_1160 + NEW_1170
 COMPOSITION_EXTRAS = ALL_EXTRAS             # die Tests nehmen hier weniger (conftest.py)
 

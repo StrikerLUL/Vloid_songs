@@ -172,7 +172,12 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
     contexts["guitar"]["strums"] = guitar_strums and dice.label("guitar")
     contexts["counter"]["room"] = "vocal_room" in extras         # 1.7.0: die Gegenstimme eine Oktave unter dem Gesang
     drummer = grooves.for_song(bpm, dice.label("drums")) if real_grooves and swing < GROOVE_SWING_UNTIL else None
+    if drummer is not None and "tight_band" in extras:
+        import bandmuster
+        drummer.fit = lambda phrase: bandmuster.suits(phrase, profile.name)
     riff = riffs.compose(plan, random.Random(dice.label("melody") + ":riff"), m.drop) if "intro_riff" in extras else None
+    written = None               # der Band-Groove der Sektion (bandmuster.Score)
+    own_styles = {inst for inst, name in (instrument_styles or {}).items() if name and name != "default"}
     drops = []                   # 3/4: (Anfang, Ende, ausfallender Schlag) je Teil der Sektion, für das Schlagzeug
     chosen_parts = extras.get("part_instruments") or {}      # 1.13.0: wer in welchem Vorkommen spielt (Werkstatt)
     seen = {}
@@ -190,6 +195,11 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
                     piece, groove, rngs["drums"], drummer)
                 shared = ensemble.rhythm(piece, rhythm_drums)
                 contexts["bass"]["rhythm"] = shared
+                if "tight_band" in extras:                   # 1.17.0: alle Stimmen aus einem Groove (bandmuster.py)
+                    import bandmuster
+                    written = bandmuster.choose(piece, rhythm_drums if groove != "build" else [], profile.name,
+                                                dice.label("drums"))
+                    contexts["bass"]["band"] = written if own_styles.isdisjoint(("bass",)) else None
             for inst, part in PARTS.items():
                 if chosen is not None and inst not in chosen:
                     continue
@@ -197,7 +207,10 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
                 if not pattern and chosen is not None and piece.feel != "breakdown":
                     pattern = _borrowed(profile, inst, instrument_styles)
                 for single in (pattern or "").split("+"):
-                    if single:
+                    if single and written and inst not in own_styles and inst != "bass" and \
+                            bandmuster.plays(inst, single):
+                        events[inst] += bandmuster.play(inst, single, piece, written, plan, contexts[inst])
+                    elif single:
                         events[inst] += part(single, piece, plan, rngs[inst], contexts[inst])
             lead = _pattern(profile, piece, "melody") if chosen is None or "melody" in chosen else None
             if lead == "hook" and riff is not None:
@@ -256,6 +269,10 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
         log.info("Spannungskurve: %d Töne der Schmuck-Instrumente fallen in leisen Sektionen weg",
                  spannung.thin(events, tension["thin"]))
     musical_report = {}
+    if "tight_band" in extras:
+        import zusammenspiel
+        done = zusammenspiel.apply(plan, events, own_styles)
+        log.info("Zusammenspiel: %s", done)
     if "musical_coherence" in extras:
         import ensemble
         import volle_band

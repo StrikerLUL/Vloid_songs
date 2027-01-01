@@ -75,6 +75,7 @@ CANDIDATES = (
     Candidate("best_melody", "Beste Melodie suchen", "melodie", hint="dauert länger"),
     # Klang
     Candidate("full_band", "Band spielt unter dem Gesang weiter", "klang", hint="voller oder aufgeräumter"),
+    Candidate("tight_band", "Band wie aus einem Guss", "klang", hint="spielen die Instrumente zusammen?"),
     Candidate("bass_pattern", "Bass mit eigenem Muster", "klang"),
     Candidate("style_sound", "Klangbild je Stil", "klang", hint="Raum, Breite"),
     Candidate("song_character", "Eigene Klänge je Song", "klang"),

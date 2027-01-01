@@ -117,6 +117,7 @@ OFF_1160 = (
 OFF_1170 = (
     ("hook_melody", "--ohne-motiv-melodie", "die Melodie sucht wie bis 1.16 Ton für Ton, ohne Motiv, das wiederkehrt"),
     ("full_band", "--ohne-volle-band", "die Band verstummt unter dem Gesang wie bis 1.16, statt auszuweichen"),
+    ("tight_band", "--ohne-band-grooves", "jedes Instrument spielt sein eigenes Muster, nicht alle denselben Groove"),
     ("bass_pattern", "--ohne-bass-muster", "der Bass spielt nur mit der Bassdrum wie bis 1.16"),
     ("modern_master", "--ohne-klangpolitur", "Mix und Master wie bis 1.16: dunkler, leiser, Strophe so laut wie "
                                              "bisher"),

@@ -168,10 +168,10 @@ def test_the_mix_is_polished_only_with_the_switch(new_1170, tmp_path):
 def test_old_songs_keep_their_sound_when_reopened(tmp_path):
     path = tmp_path / "einstellungen.json"
     data = SongSettings().model_dump()
-    for name in ("hook_melody", "full_band", "bass_pattern", "modern_master"):
+    for name in ("hook_melody", "full_band", "bass_pattern", "tight_band", "modern_master"):
         data.pop(name)
     path.write_text(json.dumps({**data, "verlauf": {}}), encoding="utf-8")
     old = SongSettings.load(str(path))
-    assert not (old.hook_melody or old.full_band or old.bass_pattern or old.modern_master)
+    assert not (old.hook_melody or old.full_band or old.bass_pattern or old.tight_band or old.modern_master)
     path.write_text(json.dumps(data), encoding="utf-8")
     assert SongSettings.load(str(path)).hook_melody                     # die eigenen Einstellungen bekommen das Neue

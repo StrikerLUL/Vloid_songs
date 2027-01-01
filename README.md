@@ -5,8 +5,8 @@ Melodie und Harmonie, die abgestimmte Band, natürliche Stimme und den Ablauf mi
 
 Erzeugt komplette Vocaloid-Songs auf Knopfdruck: Akkorde, Bass, Schlagzeug, Melodie und Begleitung, Gesang mit NEUTRINO oder VOICEVOX (oder einer lokalen Vorschau-Stimme), Mix mit Kompressor und Limiter und am Ende eine fertige MP3.
 
-Läuft unter Windows. Version 1.17.0 baut die Songs besser: die Band spielt unter dem Gesang
-weiter, der Bass hat sein eigenes Muster, Refrains wachsen aus einem Motiv, und der Mix ist heller und dichter. In der
+Läuft unter Windows. Version 1.17.0 baut die Songs besser: alle Instrumente spielen denselben
+Groove und unter dem Gesang weiter, der Bass hat sein eigenes Muster, Refrains wachsen aus einem Motiv, und der Mix ist heller und dichter. In der
 Oberfläche gibt es Stil-Kacheln und eine Suche über alle Einstellungen. Seit 1.16.0 lädt die App Surge XT und Airwindows unter Windows endlich wirklich, repariert den
 Hör-Check und zeigt unter dem Player, wenn ein Baustein ausfällt (mit Grund und Knopf, der hilft). NEUTRINO singt
 nach einer Änderung nur die geänderten Phrasen neu, jeder Refrain bekommt seinen eigenen Rhythmus, und Off-Vocal und

@@ -50,6 +50,7 @@ Lizenz. Was mit „lädt die App“ markiert ist, kommt erst über den Einrichte
 | Growlybass, Emily Guitar (lädt die App) | Karoryfer Samples | CC0 |
 | Surge XT (lädt die App) | Surge Synth Team | GPL-3.0 |
 | Surge-Klänge 96 Osc Supersaw, Gameboy, Super Pluck, Japanese Unison, Primitive Reese (kommen mit Surge XT) | Luna, Vincent Zauhar, Claes Johanson, Vospi | GPL-3.0 |
+| Band-Grooves (`bandmuster.json`, Auszug aus der Groove-Sammlung von MMA, Musical MIDI Accompaniment; gebaut mit `scripts/bandmuster_bauen.py`) | Bob van der Poel, Peter Falk und Mitwirkende | GPL-2.0 oder später |
 | Groove MIDI Dataset (lädt die App) | Google Magenta | CC-BY 4.0 |
 
 ## Mix, Analyse und Modelle

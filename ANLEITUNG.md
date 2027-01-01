@@ -5,7 +5,8 @@ In fünf Schritten zum ersten Song. Alles Weitere steht darunter; wenn etwas nic
 
 ## Neu in 1.17: vollere Band, Refrains mit Motiv, hellerer Mix, Stil-Kacheln und Suche
 
-Die Songs selbst sind anders gebaut. Die **Band spielt unter dem Gesang weiter**, statt zu verstummen, und der **Bass**
+Die Songs selbst sind anders gebaut. Alle Instrumente spielen **denselben Groove**, passend zum Schlagzeug, statt jedes
+sein eigenes Muster („Band wie aus einem Guss“). Die **Band spielt unter dem Gesang weiter**, statt zu verstummen, und der **Bass**
 spielt sein eigenes Muster. Strophe und Refrain wachsen aus einem **Motiv**, das wiederkehrt. Die **Klangpolitur** macht
 den Mix heller und dichter und den Refrain größer. Du musst nichts einstellen; gefällt dir etwas nicht, hat jede
 Neuerung einen Schalter, und das **Hör-Duell** spielt dir beide Fassungen blind vor. Songs aus dem Verlauf klingen wie
@@ -623,7 +624,7 @@ löscht ihn (neu einrichten geht jederzeit). Darunter: wie groß Songs und aufge
 | Stimme je Song abwechseln, Stimmfarbe je Song (1.12) | Tab Gesang |
 | Erklärungen unter den Schaltern (1.15) | Glühbirne oben rechts; Pfade & App › App |
 | Melodie aus einem Motiv (1.17) | Tab Song › Melodie und Akkorde |
-| Band spielt unter dem Gesang weiter, Bass mit eigenem Muster (1.17) | Tab Band › Lebendige Band |
+| Band wie aus einem Guss, Band spielt unter dem Gesang weiter, Bass mit eigenem Muster (1.17) | Tab Band › Lebendige Band |
 | Klangpolitur (1.17) | Tab Mix › Mix-Funktionen |
 | Eigener Refrain-Rhythmus je Song (1.16) | Tab Song › Melodie und Akkorde |
 | Nur Geändertes neu singen (1.16) | Tab Gesang › Gesang wie produziert |
@@ -1047,7 +1048,7 @@ uv run vocaloid_generator\main.py --style Rock --bpm 140 --key E --scale minor -
 | `--oeffnen NR`, `--ohne-projekt` | einen Song aus dem Verlauf wieder öffnen (sein Gesang bleibt), oder den Gesang neuer Songs nicht aufheben |
 | `--ohne-true-peak`, `--ohne-offvocal`, `--ohne-tags` | Limiter nur auf die Samples, keine MP3s ohne Gesang und nur mit Gesang, MP3 ohne Tags |
 | `--mit-offvocal` | auch MP3s ohne Gesang und nur mit Gesang (seit 1.16 sonst nur auf Knopfdruck in der App) |
-| `--ohne-motiv-melodie`, `--ohne-volle-band`, `--ohne-bass-muster`, `--ohne-klangpolitur` | 1.17 einzeln abschalten: Melodie, Band, Bass und Mix wie bis 1.16 |
+| `--ohne-motiv-melodie`, `--ohne-volle-band`, `--ohne-band-grooves`, `--ohne-bass-muster`, `--ohne-klangpolitur` | 1.17 einzeln abschalten: Melodie, Band, Bass und Mix wie bis 1.16 |
 | `--ohne-teilsingen`, `--ohne-refrain-rhythmus` | 1.16 einzeln abschalten: NEUTRINO singt nach einer Änderung alles neu; der Refrain läuft im Rhythmus wie bis 1.15 |
 | `--ohne-band-samples` | Flügel, Bass und Gitarre aus dem SoundFont statt aus den Aufnahmen |
 | `--video-hintergrund BILD`, `--ohne-stilfarben` | eigenes Hintergrundbild fürs Lyric-Video, oder dunkel mit pinkem Text wie bis 1.1 |

@@ -308,10 +308,12 @@ faster-whisper, NEUTRINO beim Teilsingen (hier sang eine Attrappe) und wie die n
 Gemessen habe ich die Songs, gehört hast nur du sie. NEUTRINO hat die neuen Melodien noch nicht gesungen.
 
 - [ ] **Drei neue Songs** in deinen Lieblingsstilen. Bleibt ein Refrain hängen? Klingt die Band voller?
+- [ ] **Spielen die Instrumente zusammen?** Achte im Refrain auf Bassdrum, Bass und Klavier oder Gitarre. Zum
+      Vergleich: Band › Lebendige Band › „Band wie aus einem Guss“ aus, gleicher Seed.
 - [ ] **Gesang verständlich?** Die Band spielt jetzt unter der Stimme weiter. Verdeckt sie den Text? Dann Band ›
       Lebendige Band › „Band spielt unter dem Gesang weiter“ aus, gleicher Seed, und schreib, was besser ist.
 - [ ] **Höhen:** Klingt der Mix heller, oder zischt er? Zum Vergleich: Mix › Mix-Funktionen › „Klangpolitur“ aus.
-- [ ] **Hör-Duell:** „Melodie aus einem Motiv“, „Band spielt unter dem Gesang weiter“, „Bass mit eigenem Muster“ und
+- [ ] **Hör-Duell:** „Melodie aus einem Motiv“, „Band wie aus einem Guss“, „Band spielt unter dem Gesang weiter“, „Bass mit eigenem Muster“ und
       „Klangpolitur“. Welche wählst du blind?
 - [ ] **Oberfläche:** Stil per Kachel wählen; in der Profi-Ansicht „Hall“ suchen und einen Treffer anklicken.
 

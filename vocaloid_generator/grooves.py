@@ -31,6 +31,8 @@ TEMPO_RANGE = (0.8, 1.25)       # Phrasen aus diesem Tempo-Verhältnis klingen n
 FEEL = 0.6                      # so viel vom Timing des Schlagzeugers bleibt (1 = alles, 0 = genau im Raster)
 PICK_SPREAD = 0.15              # wie weit die Wahl um die passende Dichte streut (Anteil aller Phrasen)
 
+FIT_REACH, FIT_BEST = 0.25, 3   # mit fit: aus so vielen ähnlich dichten Phrasen (Anteil je Seite) eine der besten
+
 
 def path() -> str:
     return os.path.join(FOLDER, LIBRARY)
@@ -75,6 +77,7 @@ class Drummer:
     def __init__(self, data: dict, bpm: float, seed: int):
         self.data, self.bpm, self.seed = data, bpm, seed
         self.phrases = {}
+        self.fit = None             # bewertet eine Phrase (bandmuster.suits), None: nur die Dichte zählt
 
     def _fitting(self, items: list, groove: str) -> list:
         styles = FAMILIES.get(groove, ())
@@ -91,7 +94,14 @@ class Drummer:
             found = sorted(self._fitting(self.data["phrases"], groove), key=_density)
             rng = random.Random(f"{self.seed}:{groove}")
             at = energy * (len(found) - 1) + rng.uniform(-PICK_SPREAD, PICK_SPREAD) * len(found)
-            self.phrases[groove] = found[max(0, min(len(found) - 1, round(at)))]
+            at = max(0, min(len(found) - 1, round(at)))
+            if self.fit is not None:             # 1.17.0: unter ähnlich dichten die, zu der die Band am besten passt
+                reach = max(2, round(FIT_REACH * len(found)))
+                near = found[max(0, at - reach):at + reach + 1]
+                best = sorted(near, key=self.fit, reverse=True)[:FIT_BEST]
+                self.phrases[groove] = rng.choice(best)
+            else:
+                self.phrases[groove] = found[at]
         return self.phrases[groove]
 
     def bar(self, groove: str, energy: float, number: int) -> list:

@@ -168,6 +168,7 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
     events = {inst: [] for inst in INSTRUMENTS}
     contexts = {inst: {"vocal": vocal_notes} for inst in PARTS}
     contexts["bass"]["lively"] = lively_bass and dice.label("bass")      # eigener Zufall: aus = wie bisher
+    contexts["bass"]["own_pattern"] = "bass_pattern" in extras           # 1.17.0: volle_band.py
     contexts["guitar"]["strums"] = guitar_strums and dice.label("guitar")
     contexts["counter"]["room"] = "vocal_room" in extras         # 1.7.0: die Gegenstimme eine Oktave unter dem Gesang
     drummer = grooves.for_song(bpm, dice.label("drums")) if real_grooves and swing < GROOVE_SWING_UNTIL else None
@@ -257,8 +258,10 @@ def orchestrate_song(genre: str, bpm: float, structure: list, key: str, mode: st
     musical_report = {}
     if "musical_coherence" in extras:
         import ensemble
+        import volle_band
         from musicality import harmony_scores
-        musical_report = {**harmony_scores(vocal_notes, plan), **ensemble.arrange(plan, events, vocal_notes)}
+        band_under_vocals = volle_band.arrange if "full_band" in extras else ensemble.arrange
+        musical_report = {**harmony_scores(vocal_notes, plan), **band_under_vocals(plan, events, vocal_notes)}
         musical_report["ensemble"] = ensemble.score(events, vocal_notes)
         log.info("Musikalischer Zusammenhang: %s", musical_report)
     _final_chord(plan, events)

@@ -4,6 +4,7 @@ import logging
 import os
 from typing import Optional
 
+import klangpolitur
 import spannung
 from settings import CHANNELS, SongSettings
 from song_plan import chorus_windows, sections_in_seconds
@@ -52,7 +53,8 @@ def mix_arguments(settings: SongSettings, tracks: dict, out: str, has_vocals: bo
         sung_pads=chorus_windows(plan) if has_vocals and os.path.exists(
             os.path.join(out, "vocals_flaechen.wav")) else None,
         vocal_space=sections_in_seconds(plan) if plan is not None else None,
-        tension=spannung.rides(settings, plan) + arc_rides(settings, plan),
+        tension=spannung.rides(settings, plan) + arc_rides(settings, plan) + contrast_rides(settings, plan),
+        modern=settings.modern_master and klangpolitur.ACTIVE,
         vocal_room=chorus_windows(plan) if settings.vocal_room and has_vocals and plan is not None else None,
         fade_out=fade_out(settings, tracks),
         **({} if settings.draft else _reference_targets(settings, tracks, out, has_vocals=has_vocals)),
@@ -86,6 +88,20 @@ def arc_rides(settings: SongSettings, plan) -> list:
         if db:
             out.append((sec.start * spb, sec.end * spb, db))
     return out
+
+
+def contrast_rides(settings: SongSettings, plan) -> list:
+    """1.17.0 (modern_master): Strophe und Pre-Chorus treten zurück, damit der Refrain größer wirkt. Sektionen, die du
+    in der Spannungskurve gezeichnet hast, und der leise Anfang ruhiger Stile (arc_rides) bleiben, wie sie sind."""
+    if not (settings.modern_master and klangpolitur.ACTIVE) or plan is None:
+        return []
+    drawn = (spannung.extras(settings) or {}).get("drawn", {})
+    skip = []
+    for sec in plan.sections:
+        calm = settings.dynamic_arc and settings.style in ARC_CALM_STYLES and (sec.kind, sec.occurrence) in ARC_CALM
+        if calm or spannung.key(sec.kind, sec.occurrence) in drawn:
+            skip.append((sec.kind, sec.occurrence))
+    return klangpolitur.rides(plan, skip)
 
 
 def fade_out(settings: SongSettings, tracks: dict) -> Optional[tuple]:

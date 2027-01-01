@@ -9,6 +9,7 @@
 #   - TABS sagt für jeden Tab Symbol, Namen und was man dort macht; daraus entstehen die Seitenleiste, die Einleitung
 #     oben in jedem Tab und der Überblick im Hilfe-Menü.
 from contextlib import contextmanager
+from dataclasses import dataclass
 from typing import Callable, Optional
 
 from nicegui import ui
@@ -144,7 +145,7 @@ body, .q-field, .q-btn, .q-tab__label, .q-item {
 .q-field--outlined .q-field__control:before { border-color: var(--vg-border-strong); }
 .q-field--dark .q-field__control, .q-field--outlined.q-field--dark .q-field__control { background: rgba(0, 0, 0, .14); }
 .q-btn-toggle { border-radius: 12px; border: 1px solid var(--vg-border-strong); background: rgba(255, 255, 255, .03); }
-.q-btn-toggle .q-btn { border-radius: 10px !important; }
+.q-btn-toggle .q-btn { border-radius: 10px !important; padding: 4px 13px; }
 .q-chip { border-radius: 8px; }
 .q-menu { border-radius: 12px; border: 1px solid var(--vg-border-strong); background: var(--vg-surface-2) !important; }
 .q-tooltip { font-size: 12.5px; max-width: 340px; line-height: 1.4; background: #2d2b44; border-radius: 8px;
@@ -192,6 +193,54 @@ body, .q-field, .q-btn, .q-tab__label, .q-item {
                   background: var(--vg-gradient); color: #fff; font-weight: 700; font-size: 14px; }
 .vg-step-title { font-size: 15px; font-weight: 600; }
 
+/* Stil als Kachel (stilkacheln.py); --tile ist die Farbe des Stils */
+.vg-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 8px; width: 100%; }
+.vg-tile { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 11px; min-height: 58px;
+           border-radius: 12px; cursor: pointer; border: 1px solid var(--vg-border);
+           background: linear-gradient(120deg, color-mix(in srgb, var(--tile) 13%, transparent), transparent 75%),
+                       var(--vg-surface);
+           transition: border-color .15s, transform .15s, box-shadow .15s; }
+.vg-tile:hover { border-color: color-mix(in srgb, var(--tile) 55%, transparent); transform: translateY(-1px); }
+.vg-tile:focus-visible, .vg-hit:focus-visible { outline: 2px solid var(--vg-primary); outline-offset: 2px; }
+.vg-tile.on { border-color: var(--tile); box-shadow: 0 0 0 1px var(--tile), 0 8px 22px
+              color-mix(in srgb, var(--tile) 24%, transparent);
+              background: linear-gradient(120deg, color-mix(in srgb, var(--tile) 30%, transparent), transparent 90%),
+                          var(--vg-surface); }
+.vg-tile-icon { font-size: 22px; color: var(--tile); flex-shrink: 0; }
+.vg-tile-text { min-width: 0; padding-right: 16px; }
+.vg-tile-name { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+.vg-tile-feel { font-size: 11.5px; color: var(--vg-muted); line-height: 1.25; margin-top: 2px; }
+.vg-tile-bpm { position: absolute; top: 7px; right: 9px; font-size: 10.5px; color: var(--vg-faint);
+               font-variant-numeric: tabular-nums; }
+
+/* Einstellungen suchen (einstellungssuche.py) */
+.vg-search { position: relative; width: 100%; margin-bottom: 8px; z-index: 6; }
+.vg-hits { position: absolute; top: 46px; left: 0; right: 0; padding: 6px; border-radius: 12px;
+           background: var(--vg-surface-3); border: 1px solid var(--vg-border-strong);
+           box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
+.vg-hit { padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+.vg-hit:hover { background: rgba(139, 108, 246, .2); }
+.vg-hit-title { font-size: 13.5px; font-weight: 500; }
+.vg-hit-place { font-size: 11.5px; color: var(--vg-muted); }
+@keyframes vg-found { 0%, 60% { background: rgba(139, 108, 246, .32); box-shadow: 0 0 0 6px rgba(139, 108, 246, .32); }
+                      100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
+.vg-found { animation: vg-found 2.5s ease-out; border-radius: 6px; }
+
+/* Der Songtitel bekommt die ganze Breite, die Knöpfe stehen darunter */
+.vg-song-head { flex-wrap: wrap; row-gap: 10px; }
+.vg-song-head > .col { flex: 1 1 calc(100% - 60px); }
+
+/* Noch kein Song: unter dem Hinweis bleibt die Karte leer, ohne Platz für Player und Liedtext */
+.vg-empty:not(.hidden) ~ * { display: none; }
+
+/* Breites Fenster: Player und Fortschritt bleiben stehen, während man rechts durch die Einstellungen scrollt */
+.vg-main > .nicegui-column > .nicegui-column:empty { display: none; }
+@media (min-width: 1100px) {
+  .vg-left { position: sticky; top: 80px; max-height: calc(100vh - 92px); overflow-y: auto; overflow-x: hidden;
+             flex-wrap: nowrap; }
+  .vg-left > * { flex-shrink: 0; }
+}
+
 /* Gruppen zum Auf- und Zuklappen */
 .vg-group { border: 1px solid var(--vg-border); border-radius: 14px; background: var(--vg-surface-2);
             margin: 8px 0; overflow: hidden; width: 100%; }
@@ -237,10 +286,22 @@ body:not(.vg-no-help) .vg-tip-dup { display: none !important; }
   .vg-settings-body { padding: 10px 10px 14px; }
   .vg-option > .vg-help { padding-left: 0; }
   .vg-brand-sub { display: none; }
+  .vg-wrap-phone { flex-wrap: wrap !important; }
+  .vg-wrap-phone > .col { flex: 1 1 200px; }
+  .vg-wrap-phone > .q-btn { width: 100%; }
+  .vg-tiles { grid-template-columns: 1fr 1fr; }
+  .vg-tile { padding: 8px; gap: 8px; }
+  .vg-tile-bpm { display: none; }
+  .vg-tile-text { padding-right: 0; }
+  .vg-card-head, .vg-step > .nicegui-row { flex-wrap: wrap !important; }
+  .vg-card-head > .nicegui-column { flex: 1 1 70%; }
+  .vg-step .vg-cta { flex: 1 1 100%; }
 }
 """
 
 _groups: dict = {}          # Client-ID → [Group]: ihre Zähler „3 von 7 an“ frischt recount() auf
+_entries: dict = {}         # Client-ID → [Entry]: das Verzeichnis für die Suche (einstellungssuche.py)
+_tab: dict = {}             # Client-ID → der Tab, der gerade gebaut wird (intro() setzt ihn)
 _stack: list = []           # die Gruppe, die gerade gebaut wird (option() meldet sich bei ihr)
 
 
@@ -250,6 +311,40 @@ def setup() -> None:
     for kind in (ui.input, ui.select, ui.number):
         kind.default_props("outlined dense")
     ui.textarea.default_props("outlined")
+
+
+@dataclass
+class Entry:
+    """Ein Eintrag der Suche: Schalter, Regler oder Gruppe mit Erklärung und Ort."""
+    title: str
+    about: str
+    tab: str
+    group: Optional["Group"]
+    group_title: str
+    element: object
+
+
+def _register(title: str, about: str, element, group: Optional["Group"] = None) -> None:
+    try:
+        client = ui.context.client.id
+    except RuntimeError:
+        return
+    tab = _tab.get(client)
+    if tab in (None, "Einfach", "Werkstatt") or not title:
+        return                      # Dialoge und die Werkstatt, die sich immer neu baut: dorthin springt die Suche nicht
+    group = group or (_stack[-1] if _stack else None)
+    own = group is not None and group.expansion is element
+    _entries.setdefault(client, []).append(Entry(title, about, tab, group, "" if own or group is None else group.title,
+                                                 element))
+
+
+def entries(client_id) -> list:
+    return list(_entries.get(client_id, []))
+
+
+def end_of_tabs() -> None:
+    """Die Tabs stehen: was jetzt noch gebaut wird (Dialoge), gehört nicht in die Suche."""
+    _tab.pop(ui.context.client.id, None)
 
 
 def tip(element, text: str, duplicate: bool = False, delay: int = 0):
@@ -288,6 +383,7 @@ def card_head(icon: str, title: str, about: str = "", color: str = "", marker: O
 def intro(tab: str, extra: str = "") -> None:
     """Die Einleitung oben in einem Tab: was man hier macht (aus TABS), dazu ein Tipp."""
     icon, name, about = TABS[tab]
+    _tab[ui.context.client.id] = tab
     extra = extra or TIPS.get(tab, "")
     with ui.element("div").classes("vg-intro").mark(f"intro-{tab}"):
         bubble(icon, "pink")
@@ -313,6 +409,7 @@ class Group:
 
     def __init__(self, title: str, icon: str, about: str = "", opened: bool = False, marker: Optional[str] = None,
                  color: str = "") -> None:
+        self.title = title
         self.items: list = []            # (Objekt, Feld) der Schalter in der Gruppe
         self.expansion = ui.expansion(value=opened).classes("vg-group").props("expand-separator")
         if marker:
@@ -326,6 +423,7 @@ class Group:
                         ui.label(about).classes("vg-group-about")
                 self.badge = ui.label("").classes("vg-count")
                 self.badge.set_visibility(False)
+        _register(title, about, self.expansion, self)
         try:
             client = ui.context.client
             _groups.setdefault(client.id, []).append(self)
@@ -373,6 +471,8 @@ def recount() -> None:
 
 def forget(client_id) -> None:
     _groups.pop(client_id, None)
+    _entries.pop(client_id, None)
+    _tab.pop(client_id, None)
 
 
 def counted(target, attr: str) -> None:
@@ -385,7 +485,7 @@ def option(target, attr: str, text: str, about: str = "", marker: Optional[str] 
            on_change: Optional[Callable] = None, dense: bool = True, value=None):
     """Ein Schalter mit seiner Erklärung darunter (sichtbar, solange die Erklärungen an sind; sonst als Tooltip).
     Die Hülle heißt option-<Feld>, der Schalter selbst switch-<Feld> (oder marker), wie bis 1.14."""
-    with ui.column().classes("vg-option w-full gap-0").mark(f"option-{attr}"):
+    with ui.column().classes("vg-option w-full gap-0").mark(f"option-{attr}") as box:
         switch = ui.switch(text)
         if value is None:
             switch.bind_value(target, attr)
@@ -399,6 +499,7 @@ def option(target, attr: str, text: str, about: str = "", marker: Optional[str] 
         if about:
             tip(switch, about, duplicate=True)
             ui.label(about).classes("vg-help")
+    _register(text, about, box)
     if _stack and value is None and isinstance(getattr(target, attr, None), bool):
         _stack[-1].items.append((target, attr))
     return switch
@@ -419,6 +520,7 @@ def slider_row(target, attr: str, text: str, lo: float, hi: float, step: float, 
             tip(name, about, duplicate=True)
             tip(slider, about, duplicate=True)
             ui.label(about).classes("vg-help vg-row-help")
+    _register(text, about, box)
     return slider
 
 

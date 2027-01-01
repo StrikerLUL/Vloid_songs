@@ -64,6 +64,7 @@ CANDIDATES = (
     Candidate("breaths", "Hörbare Atmer", "stimme"),
     Candidate("formant_fx", "Formanten je Stil", "stimme", hint="kindlicher oder dunkler"),
     # Melodie
+    Candidate("hook_melody", "Melodie aus einem Motiv", "melodie", hint="was eher hängen bleibt"),
     Candidate("melody_character", "Melodie je Stil", "melodie", hint="was eingängiger ist"),
     Candidate("style_chords", "Akkorde je Stil", "melodie"),
     Candidate("chord_spice", "Akkord-Würze", "melodie", off=0.0, hint="bunter oder schlichter"),
@@ -73,6 +74,8 @@ CANDIDATES = (
     Candidate("key_words", "Kernwort hoch oder lang", "melodie"),
     Candidate("best_melody", "Beste Melodie suchen", "melodie", hint="dauert länger"),
     # Klang
+    Candidate("full_band", "Band spielt unter dem Gesang weiter", "klang", hint="voller oder aufgeräumter"),
+    Candidate("bass_pattern", "Bass mit eigenem Muster", "klang"),
     Candidate("style_sound", "Klangbild je Stil", "klang", hint="Raum, Breite"),
     Candidate("song_character", "Eigene Klänge je Song", "klang"),
     Candidate("surge_sounds", "Surge-XT-Klänge", "klang"),
@@ -84,6 +87,7 @@ CANDIDATES = (
     Candidate("kime", "Gemeinsame Akzente und Stopps", "klang"),
     Candidate("anison_grooves", "Anison-Grooves", "klang", hint="schnelle Stile"),
     # Mix
+    Candidate("modern_master", "Klangpolitur", "mix", sections=("PreChorus", "Chorus"), hint="heller und dichter"),
     Candidate("mix_punch", "Druck", "mix"),
     Candidate("mix_movement", "Bewegung im Mix", "mix", sections=("PreChorus", "Chorus"), hint="Anlauf zum Refrain"),
     Candidate("vocal_unmask", "Band macht Platz für den Gesang", "mix"),

@@ -369,6 +369,22 @@ def new_150(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def without_modern_master(monkeypatch):
+    """Die Klangpolitur (1.17.0) ändert Mix und Spannungskurve der Tests nicht; test_lieder_1170.py holt sie zurück."""
+    import klangpolitur
+    monkeypatch.setattr(klangpolitur, "ACTIVE", False)
+
+
+@pytest.fixture
+def new_1170(monkeypatch):
+    """Alle Neuerungen in den Noten an, auch die aus 1.17.0 (Motiv-Melodie, volle Band, Bass-Muster)."""
+    import klangpolitur
+    import pipeline
+    monkeypatch.setattr(pipeline, "COMPOSITION_EXTRAS", pipeline.ALL_EXTRAS)
+    monkeypatch.setattr(klangpolitur, "ACTIVE", True)
+
+
+@pytest.fixture(autouse=True)
 def without_partial_resing(monkeypatch):
     """Nur Geändertes neu singen (1.16.0 Nr. 4) ist in den Tests aus: NEUTRINO (die Attrappe) singt jede Aufnahme
     ganz, wie bisher; test_teilsingen.py holt es sich zurück."""

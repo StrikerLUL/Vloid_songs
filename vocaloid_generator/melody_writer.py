@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Optional
 
+import hook_melodie
 from lyrics import Mora, for_occurrence, vowel
 from meter import END_RHYTHMS_34, RHYTHMS_34
 from song_plan import BEATS_PER_BAR, VOCAL_RANGE, Section, SongPlan
@@ -409,6 +410,8 @@ class SectionMelodyWriter:
         onsets = []
         for b, c in enumerate(counts):
             variant = b % 2 if len(counts) > 2 else 0
+            if hook_melodie.wanted(self):
+                variant = hook_melodie.rhythm_variant(self, role, b, phrase_bars)
             onsets.extend(b * self.bar_steps + s for s in self._motif(c, variant))
         last_bar = len(counts) * self.bar_steps
         onsets.extend(last_bar + s for s in self._end_rhythm(end, role))
@@ -512,6 +515,10 @@ class SectionMelodyWriter:
                        reference: Optional[list] = None, words: Optional[list] = None) -> list:
         """Tonhöhen für alle Einsätze. Mit reference werden Takte übernommen, deren Rhythmus gleich ist.
         words: die Silben der Phrase; ihr Tonhöhenakzent lenkt die Richtung der Melodie."""
+        if slots and hook_melodie.wanted(self):          # 1.17.0: das Motiv zuerst
+            found = hook_melodie.phrase(self, slots, phrase_start, role, prev, words)
+            if found:
+                return found
         if "musical_coherence" in self.extras and slots:
             from musicality import phrase_path
             found = phrase_path(self, slots, phrase_start, role, prev, reference, words)
@@ -603,7 +610,7 @@ class SectionMelodyWriter:
                 keep_hook = self.kind == "Chorus" and role in ("H", "H2") and "musical_coherence" in self.extras
                 pitches = self.phrase_pitches(slots, phrase_start, role, prev,
                                               reference if same_rhythm or keep_hook else None, chunk)
-                if role == "H":
+                if role == "H" and not hook_melodie.wanted(self):
                     pitches = self.sequence_bars(slots, pitches, phrase_start)
             written.setdefault(role, list(zip(slots, pitches)))
             phrase = [MelNote(start=phrase_start + float(slot.step) / STEPS_PER_BEAT,
@@ -751,6 +758,9 @@ class SectionMelodyWriter:
         chord = self.sec.chord_at(heard_at(note))
         scale = _local_scale(self.sec.tonic, self.sec.mode, chord)
         upper = next((p for p in (note.pitch + 1, note.pitch + 2) if p % 12 in scale), None)
+        if "hook_melody" in self.extras and upper is not None \
+                and upper % 12 not in scale_pcs(self.sec.tonic, self.sec.mode):
+            return [note]                        # 1.17.0: kein leiterfremder Vorhalt
         if upper is None or upper % 12 in chord.pcs or upper > self.hi or note.pitch % 12 not in chord.pcs:
             return [note]
         first = max(0.5, math.floor(note.dur) / 2)
@@ -960,11 +970,12 @@ def _finish_section(plan, notes, extras):
     """Alle Korrekturen VOR der Wertung; Text und bewusst gesetzte Spannungen bleiben erhalten."""
     from musicality import fit_harmony
     _fit_to_chords(plan, notes)
-    notes = fit_harmony(plan, notes)
+    diatonic = "hook_melody" in extras           # 1.17.0: Korrekturen bleiben in der Tonart, wenn es geht
+    notes = fit_harmony(plan, notes, diatonic)
     if not isinstance(extras, dict) or extras.get("singable", True):
         make_singable(plan, notes)
     # Die Sprungkorrektur kann einen Akkordton verlassen; den gesamten Klang erneut prüfen.
-    return fit_harmony(plan, notes)
+    return fit_harmony(plan, notes, diatonic)
 
 
 def _plan_climax(plan: SongPlan, notes: list, composed: list) -> None:

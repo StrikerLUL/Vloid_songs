@@ -2,6 +2,46 @@
 
 Jede Version hat hier einen Abschnitt. Die App zeigt ihn einmal nach einem Update (Hilfe › Was ist neu).
 
+## 1.17.0
+
+Striker: „Die Lieder, die da rauskommen, sind immer noch schlecht.“ Diesmal wurde gemessen, warum: in Testsongs aller
+großen Stile, Spur für Spur. Vier Ursachen kamen heraus, jede hat jetzt eine Lösung mit eigenem Schalter.
+
+**Die Band verstummte unter dem Gesang**
+
+- Seit 1.9 machte die App der Stimme Platz, indem sie Töne löschte: 150 bis 1500 pro Song. Von der Gegenstimme blieben
+  0 bis 8 Prozent übrig, Synths und Glocken spielten nur in den Gesangspausen, aus Akkorden fehlten Töne. Jetzt weicht
+  ein Ton, der sich mit dem Gesang reibt, auf einen freien Platz im Akkord aus, und die Begleitung spielt leiser weiter.
+  Es geht kein Ton mehr verloren, und die Reibung ist gleich groß oder kleiner. Refrains ohne gehaltenen Klang bekommen
+  eine leise Fläche. Schalter: Band › Lebendige Band › „Band spielt unter dem Gesang weiter“.
+- Der Bass spielte nur auf den Schlägen der Bassdrum. Jetzt spielt er Achtel, Synkopen oder Oktaven seines Stils und
+  rastet dabei auf der Bassdrum ein. Schalter: „Bass mit eigenem Muster“.
+
+**Refrains ohne roten Faden**
+
+- Die Melodie suchte Ton für Ton den nächsten passenden; viele Refrains pendelten zwischen zwei, drei Tönen. Jetzt steht
+  zuerst ein Motiv, zum Beispiel ein Sprung hinauf und in Stufen zurück. Es kehrt wieder und wandert mit den Akkorden.
+  Schiefe Töne, die nicht zur Tonart gehören, sind seltener (City Pop: 3 statt 13 Prozent im Refrain). Schalter: Song ›
+  Melodie und Akkorde › „Melodie aus einem Motiv“.
+
+**Dumpf, zu leise, Refrain kaum größer als die Strophe**
+
+- „Klangpolitur“ (Mix › Mix-Funktionen) gibt dumpfen Instrumenten leise Obertöne, füllt fehlende Höhen auf und begrenzt
+  Spitzen vorausschauend. Bisher zog eine einzige Spitze den ganzen Song leiser, er verfehlte seine Ziel-Lautheit um bis
+  zu 1 dB. Die Strophe tritt etwas zurück, dadurch ist der Refrain 1 dB deutlicher lauter als sie.
+
+**Oberfläche**
+
+- **Stil als Kachel:** In der einfachen Ansicht siehst du alle Stile auf einmal, mit Farbe, Tempo und ein paar Worten
+  zum Klang, statt einer Klappliste.
+- **Einstellung suchen:** In der Profi-Ansicht steht über den Einstellungen ein Suchfeld. „Hall“ oder „Atmer“ tippen,
+  Treffer anklicken: Tab und Gruppe gehen auf, und die Stelle leuchtet kurz.
+- Player und Fortschritt bleiben stehen, während du rechts durch die Einstellungen scrollst. Ohne Song steht dort, wie es
+  losgeht, statt eines leeren Players. Auf dem Handy quetschen sich Überschriften und der große Knopf nicht mehr.
+
+Alte Songs aus dem Verlauf klingen beim Wieder-Öffnen wie damals. Im Hör-Duell lassen sich alle vier Neuerungen blind
+vergleichen.
+
 ## 1.16.0
 
 Diesmal geht es um Dinge, die still kaputt waren, um Zeit und um den Refrain. Grundlage war das Protokoll von

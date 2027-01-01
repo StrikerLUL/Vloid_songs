@@ -156,6 +156,9 @@ def piano(pattern: str, sec: Section, plan: SongPlan, rng: random.Random, ctx: d
 # ── Bass ─────────────────────────────────────────────────────────────────────────
 def bass(pattern: str, sec: Section, plan: SongPlan, rng: random.Random, ctx: dict) -> list:
     if ctx.get("rhythm") is not None and pattern != "walking":
+        if ctx.get("own_pattern"):               # 1.17.0: das Muster des Stils statt nur der Bassdrum
+            from volle_band import bass as locked
+            return locked(pattern, sec, plan, rng, ctx)
         from ensemble import bass_line
         return bass_line(pattern, sec, plan, ctx)
     out = []

@@ -152,6 +152,10 @@ ELSEWHERE = {
     "voice_color": "test_vielfalt_1120.py::test_each_song_colors_the_voice_a_little",
     # 1.16.0
     "partial_resing": "test_teilsingen.py::test_switched_off_neutrino_sings_everything_again",
+    "hook_melody": "test_lieder_1170.py::test_the_chorus_grows_from_a_motif_only_with_the_switch",
+    "full_band": "test_lieder_1170.py::test_the_band_keeps_playing_under_the_voice_only_with_the_switch",
+    "bass_pattern": "test_lieder_1170.py::test_the_bass_plays_its_pattern_only_with_the_switch",
+    "modern_master": "test_lieder_1170.py::test_the_mix_is_polished_only_with_the_switch",
     "chorus_rhythm": "test_refrain_rhythmus.py::test_each_song_has_its_own_chorus_rhythm_and_the_switch_turns_it_off",
 }
 # Bedienung der App, ändert den Song nicht

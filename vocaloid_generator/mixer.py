@@ -11,6 +11,7 @@ import soundfile as sf
 from pedalboard import (Compressor, Delay, HighpassFilter, HighShelfFilter, Limiter, LowpassFilter, LowShelfFilter,
                         Pedalboard, PeakFilter, Reverb, load_plugin)
 
+import klangpolitur
 from config import SOUNDFONT_PFAD
 
 log = logging.getLogger(__name__)
@@ -559,6 +560,7 @@ def mische_spuren(
     tension: list = None,
     vocal_room: list = None,
     fade_out: tuple = None,
+    modern: bool = False,
 ) -> Optional["Level"]:
     """
     Mischt die Spuren zu einem Stereo-Master:
@@ -601,6 +603,8 @@ def mische_spuren(
     vocal_room: (1.7.0) Platz für die Stimme: [(Start, Ende in Sekunden)] der Refrains. Dort steht die Hauptstimme
     lauter und Flächen-Stimmen leiser, die Band macht ihr mehr Platz, Band und Hall sind schmaler; None = aus.
     fade_out: (1.7.0) (Anfang, Ende in Sekunden), über die der ganze Song bis FADE_OUT_DB leiser wird.
+    modern: (1.17.0) klangpolitur.py: Obertöne für dumpfe Instrumente, Höhen der Summe im Gleichgewicht, Spitzen werden
+    gekappt und vorausschauend begrenzt, damit der Song seine Ziel-Lautheit wirklich erreicht.
     level_of: der Pegel des ganzen Songs (der Rückgabewert seines Mixes); dann ist dieser Mix ein Teil davon
     (Off-Vocal, A-cappella) und geht mit derselben Verstärkung durch den Master, so klingt er so laut wie im Song,
     statt auf target_lufs zu kommen.
@@ -656,6 +660,8 @@ def mische_spuren(
         audio = _channel_chain("vocals" if key == "double" else key, vocal_tone)(audio, SAMPLE_RATE)
         if sound is not None and key not in VOCAL_KEYS and key != "fx":
             audio = _band_color(audio, key, sound)
+        if modern and key in klangpolitur.SPARKLE_KEYS and texture != "lofi":
+            audio = klangpolitur.sparkle(audio, SAMPLE_RATE)
         if punch and key == "drums":
             audio = parallel_compress(audio)
         if console is not None:
@@ -774,11 +780,18 @@ def mische_spuren(
         level_of = None
     if reference and _master_like(mix, reference, output_pfad, target_lufs, limiter_threshold, true_peak):
         return Level(premaster)
-    mix, gain_db, scale = _master(mix, compressor_threshold, compressor_ratio, limiter_threshold, target_lufs,
-                                  true_peak, punch, level_of)
+    eq = ()
+    if modern:
+        brighter = (sound.high_db if sound is not None else 0.0) - (6.0 if texture == "lofi" else 0.0)
+        mix, gain_db, eq = _master_modern(mix, compressor_threshold, compressor_ratio, limiter_threshold, target_lufs,
+                                          true_peak, punch, level_of, brighter)
+        scale = 1.0
+    else:
+        mix, gain_db, scale = _master(mix, compressor_threshold, compressor_ratio, limiter_threshold, target_lufs,
+                                      true_peak, punch, level_of)
     sf.write(output_pfad, mix.T, SAMPLE_RATE, subtype="PCM_24")
     log.info("Mix fertig: %s (%.1f LUFS)", output_pfad, _loudness(mix))
-    return Level(premaster, gain_db, scale)
+    return Level(premaster, gain_db, scale, eq)
 
 
 @dataclass(frozen=True)
@@ -789,6 +802,7 @@ class Level:
     premaster: float
     gain_db: Optional[float] = None     # vor dem Limiter; None nach dem Mastering nach Vorbild
     scale: float = 1.0                  # nach dem Limiter, damit keine Spitze über die Grenze kommt
+    eq: tuple = ()                      # 1.17.0: so viel heller wurde der Song (klangpolitur.balance_gains)
 
 
 def _hall(sound, width: float = 1.0) -> Pedalboard:
@@ -1193,9 +1207,33 @@ def _master(mix: np.ndarray, compressor_threshold: float, compressor_ratio: floa
             target_lufs: float, true_peak: bool, punch: bool, like: Optional[Level] = None) -> tuple:
     """master(); like: der Pegel des ganzen Songs, dann mit dessen Verstärkungen statt auf target_lufs.
     Rückgabe: (Mix, Verstärkung vor dem Limiter in dB, Faktor danach)."""
+    out = _bus(mix, compressor_threshold, compressor_ratio, punch, like)
+    if out is None:
+        return mix, None, 1.0
+    return _limit(out, target_lufs, limiter_threshold, true_peak, like)
+
+
+def _master_modern(mix: np.ndarray, compressor_threshold: float, compressor_ratio: float, limiter_threshold: float,
+                   target_lufs: float, true_peak: bool, punch: bool, like: Optional[Level], brighter_db: float) -> tuple:
+    """_master() mit klangpolitur.py (1.17.0). Rückgabe: (Mix, Verstärkung in dB, Höhen-Anhebung)."""
+    out = _bus(mix, compressor_threshold, compressor_ratio, punch, like)
+    if out is None:
+        return mix, None, ()
+    eq = like.eq if like is not None and like.eq else klangpolitur.balance_gains(out, SAMPLE_RATE, brighter_db)
+    out = klangpolitur.balance(out, SAMPLE_RATE, eq)
+    ceiling = min(limiter_threshold, TRUE_PEAK_DB) if true_peak else limiter_threshold
+    out, gain_db = klangpolitur.limit(out, SAMPLE_RATE, target_lufs, ceiling, _loudness,
+                                      true_peak_db if true_peak else None, like.gain_db if like is not None else None)
+    log.info("Klangpolitur: Präsenz %+.1f dB, Höhen %+.1f dB", *eq)
+    return out, gain_db, eq
+
+
+def _bus(mix: np.ndarray, compressor_threshold: float, compressor_ratio: float, punch: bool,
+         like: Optional[Level]) -> Optional[np.ndarray]:
+    """Die Summe auf MIX_REFERENCE_LUFS, durch Bus-Kompressor, EQ und (punch) Mehrband; None bei Stille."""
     loud = _loudness(mix)
     if loud == float("-inf"):
-        return mix, None, 1.0
+        return None
     mix = mix * 10 ** ((MIX_REFERENCE_LUFS - (loud if like is None else like.premaster)) / 20)
     chain = Pedalboard([
         HighpassFilter(25),
@@ -1207,7 +1245,7 @@ def _master(mix: np.ndarray, compressor_threshold: float, compressor_ratio: floa
     out = chain(mix, SAMPLE_RATE)
     if punch:
         out = multiband(out)
-    return _limit(out, target_lufs, limiter_threshold, true_peak, like)
+    return out
 
 
 def _limit_to(mix: np.ndarray, target_lufs: float, limiter_threshold: float, true_peak: bool = False) -> np.ndarray:

@@ -86,8 +86,9 @@ def harmony_scores(notes, plan) -> dict:
     return {"harmony": 1.0 - cost / total, "resolution": 1.0 - unresolved / total}
 
 
-def fit_harmony(plan, notes) -> list:
-    """Ungewollte lange Reibungen korrigieren; gebundene Vokale erhalten den Text beim Akkordwechsel."""
+def fit_harmony(plan, notes, diatonic=False) -> list:
+    """Ungewollte lange Reibungen korrigieren; gebundene Vokale erhalten den Text beim Akkordwechsel.
+    diatonic (1.17.0): unter den Akkordtönen gewinnen die der Tonart (kein Ais über der Zwischendominante)."""
     from lyrics import Mora
     ordered = sorted(notes, key=lambda n: n.start)
     out = []
@@ -114,7 +115,9 @@ def fit_harmony(plan, notes) -> list:
                 options = [p for p in range(max(lo, pitch - 5), min(hi, pitch + 5) + 1) if p % 12 in chord.pcs]
                 if options:
                     previous = out[-1].pitch if out else pitch
-                    pitch = min(options, key=lambda p: (abs(p - pitch) + 0.15 * abs(p - previous), p))
+                    home = set(scale_pcs(sec.tonic, sec.mode)) if diatonic else ()
+                    pitch = min(options, key=lambda p: (abs(p - pitch) + 0.15 * abs(p - previous)
+                                                        + (1.5 if home and p % 12 not in home else 0), p))
             if j == 0:
                 current = replace(note, start=a, dur=b - a, pitch=pitch,
                                   tension=getattr(note, "tension", False) and pitch == note.pitch)

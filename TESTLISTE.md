@@ -1,4 +1,4 @@
-# Testliste für Vloid Songs 1.16.0
+# Testliste für Vloid Songs 1.17.0
 
 ## Noch offen aus 1.8: gezielte Reparatur und Vergleich
 
@@ -14,8 +14,8 @@
 
 Etwa zwei Stunden auf deinem PC, davon viel Warten. 1.1 bis 1.7 sind noch nicht ganz getestet, deshalb stehen
 ihre Punkte (A bis N) weiter hier; neu sind Teil O (die Song-Werkstatt, 1.13), Teil P (die Werkstatt fragt, 1.14),
-Teil Q (die neue Oberfläche, 1.15) und Teil R (Plugins, Hör-Check, Ausfälle, Teilsingen, Refrain-Rhythmus, 1.16),
-und die sind die wichtigsten. Wenig Zeit: A, R, Q, P und O.
+Teil Q (die neue Oberfläche, 1.15), Teil R (Plugins, Hör-Check, Ausfälle, Teilsingen, Refrain-Rhythmus, 1.16) und
+Teil S (bessere Songs, 1.17), und die sind die wichtigsten. Wenig Zeit: nur S.
 Hak ab, was klappt, und schreib zu allem anderen eine Zeile, was passiert ist. Am Ende **Hilfe › Fehlerbericht speichern** und das ZIP zusammen mit der
 Liste zurückschicken.
 
@@ -24,7 +24,7 @@ genannten Schalter aus erzeugen und im Tab Verlauf mit A und B hin- und herschal
 
 ## A. Installieren (5 Minuten)
 
-- [ ] `VloidSongs-Setup-1.16.0.exe` von der Release-Seite starten, durchklicken. Am Ende startet die App von selbst.
+- [ ] `VloidSongs-Setup-1.17.0.exe` von der Release-Seite starten, durchklicken. Am Ende startet die App von selbst.
 - [ ] Im Startmenü gibt es „Vloid Songs“, und es startet die App.
 - [ ] `Dokumente\Vloid Songs` gibt es, mit `Songs` und `Einstellungen.json`.
 - [ ] Hattest du vorher den entpackten Ordner: In Einrichten unter „Deine Daten“ den alten Ordner wählen,
@@ -302,6 +302,20 @@ faster-whisper, NEUTRINO beim Teilsingen (hier sang eine Attrappe) und wie die n
       im Protokoll? Unter Pfade & App steht jetzt der Ordner im Programmordner.
 - [ ] **Aufräumen:** Hilfe › Einrichten, unten bei Speicher: Zeigen „Hör-Duell“ und „Alte Gesangsaufnahmen“ eine
       Größe? „Löschen“: bleiben deine Songs und die Ergebnisse der Hör-Duelle?
+
+## S. Neu in 1.17: bessere Songs, Stil-Kacheln, Suche (20 Minuten)
+
+Gemessen habe ich die Songs, gehört hast nur du sie. NEUTRINO hat die neuen Melodien noch nicht gesungen.
+
+- [ ] **Drei neue Songs** in deinen Lieblingsstilen. Bleibt ein Refrain hängen? Klingt die Band voller?
+- [ ] **Spielen die Instrumente zusammen?** Achte im Refrain auf Bassdrum, Bass und Klavier oder Gitarre. Zum
+      Vergleich: Band › Lebendige Band › „Band wie aus einem Guss“ aus, gleicher Seed.
+- [ ] **Gesang verständlich?** Die Band spielt jetzt unter der Stimme weiter. Verdeckt sie den Text? Dann Band ›
+      Lebendige Band › „Band spielt unter dem Gesang weiter“ aus, gleicher Seed, und schreib, was besser ist.
+- [ ] **Höhen:** Klingt der Mix heller, oder zischt er? Zum Vergleich: Mix › Mix-Funktionen › „Klangpolitur“ aus.
+- [ ] **Hör-Duell:** „Melodie aus einem Motiv“, „Band wie aus einem Guss“, „Band spielt unter dem Gesang weiter“, „Bass mit eigenem Muster“ und
+      „Klangpolitur“. Welche wählst du blind?
+- [ ] **Oberfläche:** Stil per Kachel wählen; in der Profi-Ansicht „Hall“ suchen und einen Treffer anklicken.
 
 ## Q. Neu in 1.15: die neue Oberfläche (15 Minuten)
 

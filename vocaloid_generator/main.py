@@ -113,7 +113,16 @@ OFF_1160 = (
     ("chorus_rhythm", "--ohne-refrain-rhythmus", "der Refrain läuft im Rhythmus wie bis 1.15, ohne eigenen Rhythmus "
                                                  "je Song"),
 )
-OFF_ALL = OFF_130 + OFF_140 + OFF_150 + OFF_160 + OFF_170 + OFF_1160
+# Neuerungen aus 1.17.0
+OFF_1170 = (
+    ("hook_melody", "--ohne-motiv-melodie", "die Melodie sucht wie bis 1.16 Ton für Ton, ohne Motiv, das wiederkehrt"),
+    ("full_band", "--ohne-volle-band", "die Band verstummt unter dem Gesang wie bis 1.16, statt auszuweichen"),
+    ("tight_band", "--ohne-band-grooves", "jedes Instrument spielt sein eigenes Muster, nicht alle denselben Groove"),
+    ("bass_pattern", "--ohne-bass-muster", "der Bass spielt nur mit der Bassdrum wie bis 1.16"),
+    ("modern_master", "--ohne-klangpolitur", "Mix und Master wie bis 1.16: dunkler, leiser, Strophe so laut wie "
+                                             "bisher"),
+)
+OFF_ALL = OFF_130 + OFF_140 + OFF_150 + OFF_160 + OFF_170 + OFF_1160 + OFF_1170
 
 
 def _off(name: str):

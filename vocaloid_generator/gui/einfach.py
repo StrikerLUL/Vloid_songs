@@ -9,8 +9,8 @@ from nicegui import ui
 import laufzeit
 import qualitaet
 from gui import labels
+from gui.stilkacheln import style_tiles
 from settings import SongSettings
-from styles import STYLES
 
 MOODS = {0.0: "ruhig", 0.25: "sanft", 0.5: "normal", 0.75: "kräftig", 1.0: "wild"}
 
@@ -79,8 +79,7 @@ def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Call
                          "wie es dort eingestellt ist.").classes("vg-intro-tip vg-help")
         with ui.column().classes("vg-step"):
             step(1, "Stil und Stimme", "Wie der Song klingen soll, wer singt und wie lang er wird.")
-            ui.select(list(STYLES), label="Stil").bind_value(s, "style").classes("w-full").mark("simple-style") \
-                .on("update:model-value", lambda: ui.timer(0.05, style_changed, once=True))
+            paint_style = style_tiles(s, lambda: style_changed())          # 1.17.0: Kacheln statt Klappliste
             explain("Der Stil bringt Band, Klang, Tempo und Tonart mit, z. B. Rock, Ballade oder Kawaii Chiptune.")
             with ui.row().classes("w-full items-center no-wrap gap-3"):
                 ui.label("Stimmung").classes("w-24 vg-label")
@@ -139,7 +138,7 @@ def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Call
                         "„Song machen“ erzeugt auch direkt einen Song. Im Hör-Duell vergleichst du blind zwei "
                         "Fassungen, und die App lernt, was dir gefällt.")
         if on_werkstatt is not None:          # 1.13.0
-            with ui.row().classes("w-full items-center no-wrap gap-3 vg-step"):
+            with ui.row().classes("w-full items-center no-wrap gap-3 vg-step vg-wrap-phone"):
                 bubble("construction")
                 with ui.column().classes("gap-0 col"):
                     ui.label("Lieber selbst bauen?").classes("vg-step-title")
@@ -149,6 +148,7 @@ def simple_panel(s: SongSettings, singers: Callable[[], list], on_generate: Call
                     .props("outline no-caps").mark("simple-werkstatt")
 
     def refresh() -> None:
+        paint_style()
         names = sorted(set(singers()) | {s.singer})
         voice.set_options(names, value=s.singer)
         length.set_value(length_of(s.active_sections) or None)

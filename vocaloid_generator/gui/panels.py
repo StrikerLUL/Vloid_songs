@@ -239,6 +239,18 @@ BAND_SWITCHES = (
                                            "App würfelt Klänge, Grooves, Spielweisen und Akkordfolgen danach öfter, "
                                            "was dir gefiel, und seltener, was nicht. Ist für einen Stil keine "
                                            "Stimme gemerkt, singt die mit den meisten Daumen hoch"),
+    # 1.17.0
+    ("full_band", "Band spielt unter dem Gesang weiter", "Reibt sich ein Ton mit dem Gesang, wandert er auf einen "
+                                                         "freien Platz im Akkord, statt zu verschwinden. Gegenstimme, "
+                                                         "Synths und Glocken bleiben auch beim Singen hörbar, und "
+                                                         "Refrains ohne Fläche bekommen eine leise. Aus = wie 1.16"),
+    ("tight_band", "Band wie aus einem Guss", "Bass, Klavier, Gitarre und Bläser spielen ihre Stimmen aus demselben "
+                                              "fertigen Band-Groove, passend zum Schlagzeug. Nur ein Instrument spielt "
+                                              "schnelle Läufe, Flächen teilen sich die Töne, und Reibungen zwischen "
+                                              "Instrumenten lösen sich auf. Aus: jedes Instrument mit eigenem Muster"),
+    ("bass_pattern", "Bass mit eigenem Muster", "Der Bass spielt Achtel, Synkopen oder Oktaven seines Stils und rastet "
+                                                "dabei auf der Bassdrum ein. Aus: nur auf den Schlägen der Bassdrum, "
+                                                "wie 1.16"),
     # 1.12.0
     ("sound_variety", "Klangvielfalt je Song", "Jeder Song würfelt aus mehr Klangsets (vier bis sechs je Stil, mit "
                                                "eigenem Bass), dazu Schlagzeug-Kit, Grooves und Spielweisen auch in "
@@ -252,6 +264,10 @@ BAND_SWITCHES = (
 
 # Melodie 1.3.0 und 1.4.0, jede Neuerung mit Schalter
 MELODY_SWITCHES = (
+    ("hook_melody", "Melodie aus einem Motiv", "Strophe, Pre-Chorus und Refrain bauen auf einer kurzen Figur auf, zum "
+                                               "Beispiel Sprung hinauf und in Stufen zurück. Sie kehrt wieder und "
+                                               "wandert mit den Akkorden, daran erkennt man den Refrain. Aus: die "
+                                               "Melodie sucht Ton für Ton, wie 1.16"),
     ("musical_coherence", "Musikalischer Zusammenhang", "Ganze Phrasen suchen, alle klingenden Akkorde prüfen, "
                                                      "erst nach Korrekturen auswählen; Band und Klangsets abstimmen"),
     ("best_melody", "Beste Melodie suchen", "Jede Sektion wird 30-mal geschrieben; es singt die Fassung mit den meisten "
@@ -1443,6 +1459,10 @@ def mix_panel(s: SongSettings) -> None:
         hint("Die Lautheit gilt immer, auch beim Mastering nach Vorbild-Songs; der Limiter hält die Spitzen unten.")
     with group("Mix-Funktionen", "auto_awesome", "Bewegung, Lautstärke-Bogen, Klangbild je Stil und Druck.",
                marker="group-mix"):
+        option(s, "modern_master", "Klangpolitur: heller, dichter, größerer Refrain",
+               "Dumpfe Instrumente bekommen leise Obertöne, fehlende Höhen werden aufgefüllt, und einzelne Spitzen "
+               "ziehen nicht mehr den ganzen Song leiser: er erreicht seine Ziel-Lautheit. Die Strophe tritt etwas "
+               "zurück, damit der Refrain aufgeht. Aus = wie 1.16")
         option(s, "mix_movement", "Bewegung im Mix",
                "Anlauf mit Filter vor jedem Refrain, Hall je nach Sektion, breitere Refrains")
         option(s, "dynamic_arc", "Lautstärke-Bogen",

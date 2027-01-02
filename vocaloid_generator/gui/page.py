@@ -30,7 +30,7 @@ import rating
 import resume
 import updates
 import youtube
-from gui import ausfall, aussehen, dialogs, einfach, hoerduell, labels, media, panels
+from gui import ausfall, aussehen, dialogs, einfach, einstellungssuche, hoerduell, labels, media, panels
 from gui import werkstatt as werkstatt_gui
 from gui.components import Karaoke, PianoRoll, WavePlayer, add_style
 from settings import ChannelSettings, SongSettings, edit_key
@@ -252,10 +252,10 @@ def build() -> None:
 
     with ui.row().classes("w-full no-wrap items-start gap-4 q-pa-md vg-main"):
         # ── Links: anhören, Fortschritt, verwenden, neu würfeln, Noten ──────────────
-        with ui.column().classes("gap-4").style("flex: 5; min-width: 0"):
+        with ui.column().classes("gap-4 vg-left").style("flex: 5; min-width: 0"):
             resume_box = ui.column().classes("w-full")
             with ui.card().classes("w-full vg-card").mark("song-card"):
-                with ui.row().classes("vg-card-head no-wrap"):
+                with ui.row().classes("vg-card-head vg-song-head"):
                     aussehen.bubble("graphic_eq", "pink")
                     with ui.column().classes("gap-0 col min-w-0"):
                         song_label = ui.label("Noch kein Song. Klick oben auf „Song erzeugen“.") \
@@ -272,7 +272,13 @@ def build() -> None:
                     ui.button("Seed festhalten", icon="lock", on_click=lambda: lock_seed()) \
                         .props("flat dense no-caps").mark("lock-seed") \
                         .tooltip("Der Song bleibt, auch wenn du Mix, Gesang oder Text änderst.")
+                # 1.17.0: ohne Song steht hier, wie es losgeht, statt eines leeren Players
+                with ui.element("div").classes("vg-empty").mark("empty-song") as empty_song:
+                    ui.icon("arrow_forward").classes("text-h6")
+                    ui.label("Stil und Stimmung wählen, dann „Song erzeugen“. Mit „Entwurf“ hörst du nach ein, "
+                             "zwei Minuten, ob dir die Melodie gefällt.")
                 player = WavePlayer().classes("w-full").mark("player")
+                player.set_visibility(False)
                 sung_label = ui.label().classes("text-caption text-grey-5").mark("sung-by")
                 profile_label = ui.label().classes("text-caption text-grey-4").mark("song-profile")
                 profile_label.set_visibility(False)
@@ -439,6 +445,7 @@ def build() -> None:
                                  refresh_simple() if e.value == "Einfach" else
                                  refresh_werkstatt() if e.value == "Werkstatt" else None)
             with ui.column().classes("vg-settings-body"):
+                search_box = einstellungssuche.search_box(lambda name: panel_box.set_value(name))     # 1.17.0
                 with ui.tab_panels(tabs, value="Einfach" if settings.simple_view else "Song") \
                         .classes("w-full bg-transparent") as panel_box:
                     with ui.tab_panel("Einfach"):
@@ -503,6 +510,7 @@ def build() -> None:
                             paths_status = ui.column().classes("gap-0")
                         panels.paths_panel(settings, picker, lambda: show_status(), lambda: tidy(),
                                            lambda: show_help())
+                aussehen.end_of_tabs()
 
     def toggle_help() -> None:
         """1.15.0: Erklärtexte ein- oder ausblenden (settings.show_help)."""
@@ -814,7 +822,8 @@ def build() -> None:
         simple = settings.simple_view
         for name, tab in tab_items.items():
             tab.set_visibility(name in ("Einfach", "Werkstatt", "Verlauf") if simple else name != "Einfach")
-        for element in (notes_card, reroll_card, album_button, count, zip_button, notes_button):
+        for element in (notes_card, reroll_card, album_button, count, zip_button, notes_button,
+                        search_box):
             element.set_visibility(not simple)
         if simple and panel_box.value not in ("Einfach", "Werkstatt", "Verlauf"):
             panel_box.set_value("Einfach")
@@ -1377,6 +1386,8 @@ def build() -> None:
         loaded = await run.io_bound(media.peaks, path)
         if loaded is None:      # die App wird gerade beendet
             return
+        empty_song.set_visibility(False)
+        player.set_visibility(True)
         player.show(file_url(path), name, *loaded)
 
     def toggle_track(chip, index: int) -> None:

@@ -194,9 +194,8 @@ async def test_song_machen_takes_quality_and_length_but_keeps_the_switches(simpl
 
 async def test_the_style_brings_its_tempo_and_key(simple_user):
     await simple_user.open("/")
-    await simple_user.should_see(marker="simple-style")
-    simple_user.find(marker="simple-style").elements.pop().value = "Rock"
-    simple_user.find(marker="simple-style").trigger("update:modelValue")        # so heißt das Ereignis intern
+    await simple_user.should_see(marker="style-tiles")
+    simple_user.find(marker="style-tile-Rock").click()                          # 1.17.0: Kacheln statt Klappliste
     await until(lambda: SongSettings.load().bpm == 130 and SongSettings.load().key == "E")
 
 

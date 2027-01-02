@@ -413,6 +413,12 @@ class SongSettings(BaseModel):
     remember_neutrino: bool = True     # findet die App NEUTRINO woanders, merkt sie sich den Ordner (neutrino_pfad)
     partial_resing: bool = True        # NEUTRINO singt nur die Phrasen neu, die sich geändert haben (teilsingen.py)
     chorus_rhythm: bool = True         # jeder Refrain mit eigenem Rhythmus: Synkopen, Auftakte, Haltetöne (refrain_rhythmus.py)
+    # 1.17.0
+    hook_melody: bool = True           # Strophe und Refrain aus einem Motiv, das wiederkehrt und wandert (hook_melodie.py)
+    full_band: bool = True             # die Band weicht dem Gesang aus, statt unter ihm zu verstummen (volle_band.py)
+    tight_band: bool = True            # alle Instrumente aus einem Band-Groove (bandmuster.py, zusammenspiel.py)
+    bass_pattern: bool = True          # der Bass spielt das Muster des Stils, an die Bassdrum gebunden (volle_band.py)
+    modern_master: bool = True         # lauter, heller, dichter und mehr Abstand Strophe zu Refrain (klangpolitur.py)
     # wer in einem Vorkommen spielt: {„Verse#1“: [„piano“, „bass“]}; fehlt es, entscheidet der Stil wie bisher
     part_instruments: dict[str, list[str]] = Field(default_factory=dict)
 
@@ -649,6 +655,8 @@ class SongSettings(BaseModel):
                     # Gespeicherte Songs aus älteren Versionen behalten ihre Kompositions- und Gesangskette.
                     data.setdefault("musical_coherence", False)
                     data.setdefault("selective_vocals", False)
+                    for name in ("hook_melody", "full_band", "bass_pattern", "tight_band", "modern_master"):
+                        data.setdefault(name, False)         # 1.17.0
                 if "channels" in data:
                     return cls._validate_leniently(data)
                 return cls.from_flat(data)
